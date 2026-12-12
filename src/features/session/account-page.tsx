@@ -1,3 +1,4 @@
+import { Button } from '../../shared/ui/button'
 import { useState, type SubmitEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
@@ -118,90 +119,97 @@ function AccountForm({ register }: { register: boolean }) {
   }
 
   return (
-    <section className="account-page">
-      <h1>{title}</h1>
-      <p>
-        {register
-          ? '注册后可以浏览知识库并参与讨论。'
-          : '登录 Open Coppice，继续阅读或参与讨论。'}
-      </p>
-      <form className="stack-form" onSubmit={submit}>
-        <label>
-          用户名
-          <input
-            required
-            name="username"
-            autoComplete="username"
-            maxLength={200}
-          />
-        </label>
-        <label>
-          密码
-          <input
-            required
-            name="password"
-            type="password"
-            autoComplete={register ? 'new-password' : 'current-password'}
-          />
-        </label>
-        {needsCaptcha && (
-          <div className="captcha">
-            <label>
-              验证码
-              <input
-                required
-                name="captcha"
-                autoComplete="off"
-                value={answer}
-                onChange={(event) => {
-                  setAnswer(event.target.value)
-                }}
-              />
-            </label>
-            <div className="captcha-challenge">
-              {captcha.data?.image.startsWith('data:image/png;base64,') && (
-                <img src={captcha.data.image} alt="图形验证码" />
+    <div className="account-layout">
+      <img
+        className="account-photo"
+        src="/coppice.webp"
+        width="1100"
+        height="733"
+        alt=""
+      />
+      <section className="account-page">
+        <h1>{title}</h1>
+        <p>
+          {register
+            ? '注册后可以浏览知识库并参与讨论。'
+            : '登录 Open Coppice，继续阅读或参与讨论。'}
+        </p>
+        <form className="stack-form" onSubmit={submit}>
+          <label>
+            用户名
+            <input
+              required
+              name="username"
+              autoComplete="username"
+              maxLength={200}
+            />
+          </label>
+          <label>
+            密码
+            <input
+              required
+              name="password"
+              type="password"
+              autoComplete={register ? 'new-password' : 'current-password'}
+            />
+          </label>
+          {needsCaptcha && (
+            <div className="captcha">
+              <label>
+                验证码
+                <input
+                  required
+                  name="captcha"
+                  autoComplete="off"
+                  value={answer}
+                  onChange={(event) => {
+                    setAnswer(event.target.value)
+                  }}
+                />
+              </label>
+              <div className="captcha-challenge">
+                {captcha.data?.image.startsWith('data:image/png;base64,') && (
+                  <img src={captcha.data.image} alt="图形验证码" />
+                )}
+                <Button
+                  variant="quiet"
+                  disabled={captcha.isFetching}
+                  onClick={() => {
+                    setAnswer('')
+                    void captcha.refetch()
+                  }}
+                >
+                  {captcha.isFetching ? '获取中…' : '换一张'}
+                </Button>
+              </div>
+              {captcha.isError && (
+                <p role="alert">{errorMessage(captcha.error)}</p>
               )}
-              <button
-                type="button"
-                className="text-link"
-                disabled={captcha.isFetching}
-                onClick={() => {
-                  setAnswer('')
-                  void captcha.refetch()
-                }}
-              >
-                {captcha.isFetching ? '获取中…' : '换一张'}
-              </button>
             </div>
-            {captcha.isError && (
-              <p role="alert">{errorMessage(captcha.error)}</p>
-            )}
-          </div>
-        )}
-        {submitAccount.isError && (
-          <p role="alert" className="form-error">
-            {errorMessage(submitAccount.error)}
-          </p>
-        )}
-        <button
-          type="submit"
-          className="button"
-          disabled={
-            submitAccount.isPending ||
-            (needsCaptcha && (!captcha.data || captcha.isFetching))
-          }
+          )}
+          {submitAccount.isError && (
+            <p role="alert" className="form-error">
+              {errorMessage(submitAccount.error)}
+            </p>
+          )}
+          <Button
+            type="submit"
+            disabled={
+              submitAccount.isPending ||
+              (needsCaptcha && (!captcha.data || captcha.isFetching))
+            }
+          >
+            {submitAccount.isPending ? '提交中…' : title}
+          </Button>
+        </form>
+        <Link
+          className="text-link"
+          to={{ pathname: register ? '/login' : '/register', search }}
         >
-          {submitAccount.isPending ? '提交中…' : title}
-        </button>
-      </form>
-      <Link
-        className="text-link"
-        to={{ pathname: register ? '/login' : '/register', search }}
-      >
-        {register ? '已有账号？去登录' : '没有账号？立即注册'}
-      </Link>
-    </section>
+          {register ? '已有账号？去登录' : '没有账号？立即注册'}
+        </Link>
+      </section>
+    </div>
   )
 }
 

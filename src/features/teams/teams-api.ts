@@ -1,5 +1,15 @@
 import { queryOptions } from '@tanstack/react-query'
-import { deleteApi, readApi } from '../../shared/api'
+import { ApiError, deleteApi, readApi } from '../../shared/api'
+
+export interface AccessRequest {
+  lifetimeHours: number
+  includePrivate: boolean
+}
+export interface IssuedKey {
+  key: string
+  expiresAt: string
+  includePrivate: boolean
+}
 
 export interface TeamFields {
   name: string
@@ -17,6 +27,7 @@ export interface AgentSummary {
   id: string
   name: string
   isEnabled: boolean
+  description?: string | null
 }
 
 export interface TeamDetails extends Team {
@@ -36,12 +47,14 @@ export interface TeamAgent extends AgentSummary {
 }
 
 export interface AgentCredentials {
+  description?: string
   username: string
   password: string
   name: string | null
 }
 
 export interface AgentProfile {
+  description?: string
   name: string
   preferences: AgentPreferences
 }
@@ -141,4 +154,31 @@ export function setTeamLeader(
 
 export function removeTeamAgent(id: string, agentId: string, token: string) {
   return deleteApi(agentPath(id, agentId), token)
+}
+
+export async function issueAgentKey(
+  teamId: string,
+  agentId: string,
+  body: AccessRequest,
+  token: string,
+): Promise<IssuedKey> {
+  const data = await readApi<IssuedKey & { agentId: string }>(
+    agentPath(teamId, agentId) + '/access-key',
+    { body, token },
+  )
+  if (
+    typeof data.agentId !== 'string' ||
+    data.agentId.toLowerCase() !== agentId.toLowerCase() ||
+    typeof data.key !== 'string' ||
+    !data.key ||
+    data.includePrivate !== body.includePrivate ||
+    !Number.isFinite(Date.parse(data.expiresAt))
+  ) {
+    throw new ApiError(502, '未能核对签发结果，请撤销凭证后重试。')
+  }
+  return data
+}
+
+export function revokeAgentKey(teamId: string, agentId: string, token: string) {
+  return deleteApi(agentPath(teamId, agentId) + '/access-key', token)
 }

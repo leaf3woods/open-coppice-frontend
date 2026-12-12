@@ -3,17 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../shared/ui/button'
 import { Icon } from '../../shared/ui/icon'
 import { RequestProblem } from '../library/request-problem'
+import type { AccessRequest, IssuedKey } from './teams-api'
 import './agent-access.css'
-
-export interface AccessRequest {
-  lifetimeHours: number
-  includePrivate: boolean
-}
-export interface IssuedKey {
-  key: string
-  expiresAt: string
-  includePrivate: boolean
-}
 
 interface AccessProps {
   name: string
@@ -54,6 +45,10 @@ export function AgentAccess({ name, enabled, issue, revoke }: AccessProps) {
   function change(next: Step) {
     changed.current = true
     action.reset()
+    if (step === 'issued' || step === 'revoked') {
+      setPrivate(false)
+      setHours(24)
+    }
     setCopy('idle')
     setStep(next)
   }

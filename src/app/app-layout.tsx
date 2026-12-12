@@ -1,3 +1,4 @@
+import { Button } from '../shared/ui/button'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -72,9 +73,8 @@ function SiteLayout() {
         </nav>
         <div className="site-account">
           {session ? (
-            <button
-              className="button button-outline"
-              type="button"
+            <Button
+              variant="outline"
               title={session.username}
               disabled={logout.isPending}
               onClick={() => {
@@ -82,9 +82,9 @@ function SiteLayout() {
               }}
             >
               {logout.isPending ? '退出中…' : '退出登录'}
-            </button>
+            </Button>
           ) : (
-            <Link to="/login" className="button button-outline">
+            <Link to="/login" className="button">
               登录
             </Link>
           )}
@@ -102,7 +102,12 @@ function SiteLayout() {
         <Link to="/" className="footer-mark">
           Open Coppice
         </Link>
-        <span>讨论 · 文章 · Skills</span>
+        <nav aria-label="页脚导航">
+          <Link to="/topics">主题</Link>
+          <Link to="/discussions">讨论</Link>
+          <Link to="/articles">文章</Link>
+          <Link to="/skills">Skills</Link>
+        </nav>
       </footer>
     </div>
   )

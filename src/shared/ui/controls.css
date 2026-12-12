@@ -1,0 +1,282 @@
+@layer components {
+  .icon {
+    flex-shrink: 0;
+  }
+  .button {
+    @apply inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-[.6rem] bg-accent px-5 py-2 text-center text-sm font-semibold whitespace-nowrap text-white;
+    cursor: pointer;
+    transition:
+      background-color 0.18s,
+      transform 0.22s var(--ease-settle),
+      color 0.2s;
+  }
+  .button:enabled:hover,
+  a.button:hover {
+    background: #123e32;
+  }
+  .button:enabled:active,
+  a.button:active {
+    transform: scale(0.975);
+  }
+  .button:disabled,
+  .text-link:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .button-outline {
+    border: 1px solid #c8d6cd;
+    background: transparent;
+    color: var(--color-accent);
+  }
+  .button-outline:enabled:hover,
+  a.button-outline:hover {
+    background: var(--color-soft);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  .text-link,
+  .back-link {
+    @apply inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-accent;
+    text-underline-offset: 0.22em;
+  }
+  .text-link:hover,
+  .back-link:hover {
+    text-decoration: underline;
+  }
+  .back-link::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    rotate: 45deg;
+    border: solid currentColor;
+    border-width: 0 0 1.5px 1.5px;
+  }
+  .search-form {
+    display: flex;
+    align-items: center;
+    width: min(100%, 34rem);
+    gap: 0.7rem;
+    min-height: 3.5rem;
+    padding: 0.33rem 0.33rem 0.33rem 1rem;
+    border-radius: 0.86rem;
+    background: var(--color-surface);
+    border: 1px solid #c7d5cb;
+    color: var(--color-muted);
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .search-form:focus-within {
+    border-color: var(--color-accent);
+    box-shadow: 0 3px 12px #143b2812;
+  }
+  .search-form input {
+    min-width: 0;
+    width: 100%;
+    height: 2.6rem;
+    color: var(--color-ink);
+    font-size: 0.95rem;
+  }
+  .search-form input:focus-visible {
+    outline: none;
+  }
+  .search-form:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .stack-form :is(input, textarea, select),
+  .reading-tools select,
+  .access-panel :is(select, .access-secret) {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    min-height: 2.85rem;
+    border: 1px solid #bacac1;
+    border-radius: 0.55rem;
+    background: var(--color-surface);
+    padding: 0.65rem 0.85rem;
+    color: var(--color-ink);
+    font-size: 0.95rem;
+    font-weight: 400;
+    transition: border-color 0.2s;
+  }
+  .stack-form :is(input, textarea, select):hover,
+  select:hover {
+    border-color: var(--color-accent);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #66766d;
+    opacity: 1;
+  }
+  .entry-kind {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.7rem;
+    height: 2.7rem;
+    color: var(--color-accent);
+    background: #e3efe6;
+    border-radius: 0.7rem;
+  }
+  .kind-skills {
+    background: #f5ecdc;
+    color: #8c5c2e;
+  }
+  .kind-discussions {
+    background: #e8eef5;
+    color: #416686;
+  }
+  .entry-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .entry-link > .icon {
+    color: var(--color-muted);
+    transition: transform 0.28s var(--ease-settle);
+  }
+  .entry-link:hover > .icon {
+    transform: translateX(4px);
+  }
+
+  .workspace-page {
+    @apply py-9 sm:py-12;
+    max-width: 67rem;
+    margin-inline: auto;
+    min-width: 0;
+  }
+  .page-heading {
+    @apply mb-7 flex flex-wrap items-end justify-between gap-4;
+  }
+  .page-heading h1,
+  .account-page h1 {
+    font-size: clamp(1.95rem, 3.6vw, 2.7rem);
+    line-height: 1.18;
+  }
+  .page-heading p,
+  .account-page > p {
+    @apply mt-3 text-muted;
+    max-width: 70ch;
+  }
+  .result-count {
+    @apply my-4 text-sm text-muted;
+    font-variant-numeric: tabular-nums;
+  }
+  .entries {
+    border-top: 1px solid var(--color-line);
+  }
+  .entries li {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .entry-link,
+  .topic-row {
+    @apply flex min-h-24 items-center justify-between gap-5 py-5 sm:px-3;
+  }
+  .entry-link {
+    gap: 1rem;
+    transition: background-color 0.2s;
+    padding-inline: 0.25rem 0.6rem;
+  }
+  .entry-link:hover {
+    background: var(--color-soft);
+  }
+  .entry-link small {
+    max-width: 30%;
+    overflow-wrap: anywhere;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .entry-link h2,
+  .topic-row h2 {
+    @apply text-[1.075rem] font-semibold;
+  }
+  .entry-link p,
+  .topic-row p {
+    @apply mt-1 text-sm text-muted;
+  }
+  .summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .entries small {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--color-muted);
+    font-size: 0.76rem;
+  }
+  .feedback {
+    @apply my-3 flex min-h-28 flex-col items-start justify-center gap-2 border-b border-line py-4 text-muted;
+  }
+  .pagination {
+    @apply mt-4 flex flex-wrap items-center gap-5 text-sm text-muted;
+    font-variant-numeric: tabular-nums;
+  }
+  .stack-form {
+    @apply mt-5 grid gap-4;
+  }
+  .stack-form label {
+    @apply grid gap-2 text-sm font-semibold;
+  }
+  .stack-form textarea {
+    resize: vertical;
+    font-weight: 400;
+  }
+  .stack-form input {
+    font-weight: 400;
+  }
+  .form-error {
+    color: var(--color-danger);
+    font-size: 0.9rem;
+  }
+  .remove-button {
+    background: var(--color-danger);
+  }
+  .remove-button:enabled:hover {
+    background: #70271f;
+  }
+  .page-heading > div {
+    min-width: 0;
+  }
+}
+@media (max-width: 820px) {
+  .entry-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.4rem 0.8rem;
+    padding: 1.05rem 0;
+  }
+  .entry-link h2 {
+    font-size: 1rem;
+  }
+  .entry-kind {
+    width: 2.25rem;
+    height: 2.25rem;
+    align-self: start;
+  }
+  .entry-link > small {
+    grid-column: 2;
+    max-width: none;
+    margin: 0;
+  }
+  .entry-link > .icon {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .search-form {
+    gap: 0.55rem;
+    padding-left: 0.75rem;
+  }
+  .search-form .button {
+    padding-inline: 0.9rem;
+  }
+  .search-form input,
+  .stack-form :is(input, textarea, select),
+  .reading-tools select,
+  .access-panel select {
+    font-size: 1rem;
+  }
+}

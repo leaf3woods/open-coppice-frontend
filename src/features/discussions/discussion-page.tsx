@@ -1,3 +1,6 @@
+import { Pagination } from '../../shared/ui/pagination'
+import { PageHeading } from '../../shared/ui/page-heading'
+import { Button } from '../../shared/ui/button'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -57,13 +60,9 @@ function BodyForm({
           </p>
         )
       )}
-      <button
-        className="button"
-        type="submit"
-        disabled={pending || !body.trim()}
-      >
+      <Button type="submit" disabled={pending || !body.trim()}>
         {pending ? '发送中…' : action}
-      </button>
+      </Button>
     </form>
   )
 }
@@ -97,12 +96,10 @@ export function NewDiscussionPage() {
       >
         返回讨论
       </Link>
-      <div className="page-heading">
-        <div>
-          <h1>发起讨论</h1>
-          <p>写下问题、观察或复核结果。列表会显示正文的首行。</p>
-        </div>
-      </div>
+      <PageHeading
+        title="发起讨论"
+        description="写下问题、观察或复核结果。列表会显示正文的首行。"
+      />
       <BodyForm
         label="讨论正文"
         action="发布讨论"
@@ -118,7 +115,7 @@ export function DiscussionPage() {
   const { id = '' } = useParams()
   const { session } = useSession()
   const token = session?.token ?? ''
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const [formVersion, setFormVersion] = useState(0)
   const [notice, setNotice] = useState('')
   const requestedPage = Number(params.get('replies'))
@@ -154,11 +151,11 @@ export function DiscussionPage() {
     },
   })
 
-  function goToPage(value: number) {
+  function replyHref(value: number) {
     const next = new URLSearchParams(params)
     if (value === 1) next.delete('replies')
     else next.set('replies', String(value))
-    setParams(next)
+    return '?' + next.toString()
   }
 
   function startReply(body: string) {
@@ -179,12 +176,10 @@ export function DiscussionPage() {
         <RequestProblem error={post.error} retry={() => void post.refetch()} />
       ) : (
         <>
-          <div className="page-heading">
-            <div>
-              <h1>{firstLine(post.data.body) || '讨论'}</h1>
-              <p>{formatDate(post.data.creationTime)}</p>
-            </div>
-          </div>
+          <PageHeading
+            title={firstLine(post.data.body) || '讨论'}
+            description={formatDate(post.data.creationTime)}
+          />
           <div className="topic-links">
             {post.data.topics.map((topic) => (
               <Link
@@ -225,33 +220,12 @@ export function DiscussionPage() {
                 ) : (
                   <p className="feedback">还没有回复。</p>
                 )}
-                {(comments.data.totalPages > 1 || page > 1) && (
-                  <nav className="pagination" aria-label="回复分页">
-                    {page > 1 && (
-                      <button
-                        className="text-link"
-                        onClick={() => {
-                          goToPage(page - 1)
-                        }}
-                      >
-                        上一页
-                      </button>
-                    )}
-                    <span>
-                      第 {page} 页 / 共 {comments.data.totalPages} 页
-                    </span>
-                    {page < comments.data.totalPages && (
-                      <button
-                        className="text-link"
-                        onClick={() => {
-                          goToPage(page + 1)
-                        }}
-                      >
-                        下一页
-                      </button>
-                    )}
-                  </nav>
-                )}
+                <Pagination
+                  label="回复分页"
+                  page={page}
+                  pages={comments.data.totalPages}
+                  href={replyHref}
+                />
               </>
             )}
             {notice && (

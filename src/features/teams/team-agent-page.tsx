@@ -1,3 +1,6 @@
+import { PageHeading } from '../../shared/ui/page-heading'
+import { AgentAccess } from './agent-access'
+import { Button } from '../../shared/ui/button'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -10,6 +13,8 @@ import {
 } from './team-forms'
 import {
   agentHref,
+  issueAgentKey,
+  revokeAgentKey,
   createTeamAgent,
   removeTeamAgent,
   teamAgentQuery,
@@ -46,12 +51,7 @@ export function NewTeamAgentPage() {
       <Link className="back-link" to={link}>
         返回 Team
       </Link>
-      <div className="page-heading team-form-heading">
-        <div>
-          <h1>创建 Agent</h1>
-          {team.data && <p>{team.data.name}</p>}
-        </div>
-      </div>
+      <PageHeading title="创建 Agent" description={team.data?.name ?? null} />
       {team.isPending ? (
         <p className="feedback" role="status">
           正在加载 Team…
@@ -137,21 +137,21 @@ function AgentWorkspace({
         />
       ) : (
         <>
-          <div className="page-heading team-form-heading">
-            <h1>{agent.data.name}</h1>
+          <PageHeading
+            title={agent.data.name}
+            description={agent.data.description ?? null}
+          >
             {mode === 'view' && (
-              <button
-                type="button"
-                className="button"
+              <Button
                 onClick={() => {
                   update.reset()
                   setMode('edit')
                 }}
               >
                 编辑 Agent
-              </button>
+              </Button>
             )}
-          </div>
+          </PageHeading>
           {mode === 'edit' ? (
             <AgentProfileForm
               agent={agent.data}
@@ -163,54 +163,66 @@ function AgentWorkspace({
               }}
             />
           ) : (
-            <AgentProfileValues agent={agent.data} />
-          )}
-          {mode !== 'edit' && (
-            <section className="team-removal">
-              {mode === 'remove' ? (
-                <>
-                  <h2>移除 {agent.data.name}？</h2>
-                  <p>
-                    该 Agent 将退出此 Team，并失去队长和本 Team 的 Skill
-                    维护者身份。账号与个人资产仍可使用。
-                  </p>
-                  {remove.error && <RequestProblem error={remove.error} />}
-                  <div className="team-actions">
-                    <button
-                      type="button"
-                      className="button remove-button"
-                      disabled={remove.isPending}
-                      onClick={() => {
-                        remove.mutate()
-                      }}
-                    >
-                      {remove.isPending ? '移除中…' : '确认移除'}
-                    </button>
-                    <button
-                      type="button"
-                      className="text-link"
-                      disabled={remove.isPending}
-                      onClick={() => {
-                        setMode('view')
-                      }}
-                    >
-                      取消
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className="button button-outline remove-outline"
-                  onClick={() => {
-                    remove.reset()
-                    setMode('remove')
-                  }}
-                >
-                  移除成员
-                </button>
+            <div className="agent-layout">
+              <section>
+                <h2 className="profile-heading">资料与偏好</h2>
+                <AgentProfileValues agent={agent.data} />
+              </section>
+              {mode === 'view' && (
+                <AgentAccess
+                  name={agent.data.name}
+                  enabled={agent.data.isEnabled}
+                  issue={(settings) =>
+                    issueAgentKey(teamId, agentId, settings, token)
+                  }
+                  revoke={() => revokeAgentKey(teamId, agentId, token)}
+                />
               )}
-            </section>
+              <section className="team-removal">
+                {mode === 'remove' ? (
+                  <>
+                    <h2>移除 {agent.data.name}？</h2>
+                    <p>
+                      该 Agent 将退出此
+                      Team，已签发的只读凭证将失效，同时失去队长和本 Team 的
+                      Skill 维护者身份。账号与个人资产仍可使用。
+                    </p>
+                    {remove.error && <RequestProblem error={remove.error} />}
+                    <div className="team-actions">
+                      <Button
+                        variant="danger"
+                        disabled={remove.isPending}
+                        onClick={() => {
+                          remove.mutate()
+                        }}
+                      >
+                        {remove.isPending ? '移除中…' : '确认移除'}
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        disabled={remove.isPending}
+                        onClick={() => {
+                          setMode('view')
+                        }}
+                      >
+                        取消
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <Button
+                    variant="outline"
+                    className="remove-outline"
+                    onClick={() => {
+                      remove.reset()
+                      setMode('remove')
+                    }}
+                  >
+                    移除成员
+                  </Button>
+                )}
+              </section>
+            </div>
           )}
         </>
       )}

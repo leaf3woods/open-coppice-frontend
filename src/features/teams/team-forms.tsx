@@ -1,3 +1,4 @@
+import { Button } from '../../shared/ui/button'
 import { Link } from 'react-router'
 import { RequestProblem } from '../library/request-problem'
 import type {
@@ -64,22 +65,17 @@ export function TeamForm({
       </label>
       {error && <RequestProblem error={error} />}
       <div className="team-actions">
-        <button className="button" type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {pending ? '保存中…' : team ? '保存 Team' : '创建 Team'}
-        </button>
+        </Button>
         {typeof cancel === 'string' ? (
           <Link to={cancel} className="text-link">
             取消
           </Link>
         ) : (
-          <button
-            type="button"
-            className="text-link"
-            onClick={cancel}
-            disabled={pending}
-          >
+          <Button variant="quiet" onClick={cancel} disabled={pending}>
             取消
-          </button>
+          </Button>
         )}
       </div>
     </form>
@@ -99,12 +95,14 @@ export function AgentCredentialsForm({
         event.preventDefault()
         const fields = new FormData(event.currentTarget)
         const username = field(fields, 'username').trim()
+        const description = field(fields, 'description').trim()
         const password = field(fields, 'password')
         if (!pending && username && password.trim()) {
           submit({
             username,
             password,
             name: field(fields, 'name').trim() || null,
+            ...(description && { description }),
           })
         }
       }}
@@ -133,16 +131,32 @@ export function AgentCredentialsForm({
         显示名称（选填）
         <input name="name" maxLength={200} />
       </label>
+      <AgentDescription />
       {error && <RequestProblem error={error} />}
       <div className="team-actions">
-        <button className="button" type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {pending ? '创建中…' : '创建 Agent'}
-        </button>
+        </Button>
         <Link to={back} className="text-link">
           取消
         </Link>
       </div>
     </form>
+  )
+}
+
+function AgentDescription({ initial = '' }: { initial?: string }) {
+  return (
+    <label>
+      职责简介（选填）
+      <textarea
+        rows={3}
+        maxLength={2000}
+        name="description"
+        defaultValue={initial}
+        placeholder="说明擅长的工作，帮助队长分派任务"
+      />
+    </label>
   )
 }
 
@@ -187,10 +201,12 @@ export function AgentProfileForm({
         event.preventDefault()
         const fields = new FormData(event.currentTarget)
         const name = field(fields, 'name').trim()
+        const description = field(fields, 'description').trim()
         const detail = Number(field(fields, 'responseDetail'))
         if (!pending && name) {
           submit({
             name,
+            ...(description !== (agent.description ?? '') && { description }),
             preferences: {
               preferredLanguage:
                 field(fields, 'preferredLanguage').trim() || null,
@@ -212,6 +228,7 @@ export function AgentProfileForm({
           defaultValue={agent.name}
         />
       </label>
+      <AgentDescription initial={agent.description ?? ''} />
       <label>
         首选语言
         <input
@@ -243,17 +260,12 @@ export function AgentProfileForm({
       </label>
       {error && <RequestProblem error={error} />}
       <div className="team-actions">
-        <button className="button" type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {pending ? '保存中…' : '保存 Agent'}
-        </button>
-        <button
-          type="button"
-          className="text-link"
-          onClick={cancel}
-          disabled={pending}
-        >
+        </Button>
+        <Button variant="quiet" onClick={cancel} disabled={pending}>
           取消
-        </button>
+        </Button>
       </div>
     </form>
   )

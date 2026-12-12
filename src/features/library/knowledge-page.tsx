@@ -1,3 +1,4 @@
+import { PageHeading } from '../../shared/ui/page-heading'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { readApi } from '../../shared/api'
@@ -48,12 +49,10 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
       <Link className="back-link" to={'/' + section}>
         返回{sections[section].name}
       </Link>
-      <div className="page-heading">
-        <div>
-          <h1>{heading}</h1>
-          {data && 'abstract' in data && <p>{data.abstract}</p>}
-        </div>
-      </div>
+      <PageHeading
+        title={heading}
+        description={data && 'abstract' in data ? data.abstract : null}
+      />
       <div className="reading-tools">
         <div className="version-picker">
           <label htmlFor="knowledge-version">版本</label>

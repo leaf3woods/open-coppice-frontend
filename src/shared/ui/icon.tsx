@@ -12,8 +12,6 @@ const paths = {
   copy: 'M10 8h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Zm6-4V3a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1',
   check: 'm4 12 5 5L20 6',
   plus: 'M5 12h14M12 5v14',
-  close: 'M5 5l14 14M19 5 5 19',
-  topics: 'M4 4h7v7H4zM15 4h5v5h-5zM4 15h5v5H4zM13 13h7v7h-7z',
 }
 
 export type IconName = keyof typeof paths

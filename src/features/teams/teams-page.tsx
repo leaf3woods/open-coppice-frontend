@@ -1,3 +1,7 @@
+import { PageHeading } from '../../shared/ui/page-heading'
+import { EntryLink } from '../../shared/ui/entry-link'
+import { Icon } from '../../shared/ui/icon'
+import { Pagination } from '../../shared/ui/pagination'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { RequestProblem } from '../library/request-problem'
@@ -22,15 +26,12 @@ export function TeamsPage() {
   const teams = useQuery(teamListQuery(page, session?.token ?? ''))
   return (
     <section className="workspace-page team-workspace">
-      <div className="page-heading">
-        <div>
-          <h1>我的 Team</h1>
-          <p>查看和管理你拥有的团队。</p>
-        </div>
+      <PageHeading title="我的 Team" description="查看和管理你拥有的团队。">
         <Link className="button" to="/teams/new">
+          <Icon name="plus" size={18} />
           创建 Team
         </Link>
-      </div>
+      </PageHeading>
       {teams.isPending ? (
         <p className="feedback" role="status">
           正在加载 Team…
@@ -55,36 +56,22 @@ export function TeamsPage() {
             <ul className="entries">
               {teams.data.content.map((team) => (
                 <li key={team.id}>
-                  <Link className="entry-link" to={teamHref(team.id)}>
-                    <div>
-                      <h2>{team.name}</h2>
-                      {team.description && (
-                        <p className="summary">{team.description}</p>
-                      )}
-                    </div>
-                    <span className="arrow" aria-hidden="true" />
-                  </Link>
+                  <EntryLink
+                    icon="team"
+                    title={team.name}
+                    summary={team.description}
+                    to={teamHref(team.id)}
+                  />
                 </li>
               ))}
             </ul>
           )}
-          {(page > 1 || teams.data.totalPages > 1) && (
-            <nav className="pagination" aria-label="Team 列表分页">
-              {page > 1 && (
-                <Link className="text-link" to={'?page=' + String(page - 1)}>
-                  上一页
-                </Link>
-              )}
-              <span>
-                第 {page} 页 / 共 {teams.data.totalPages} 页
-              </span>
-              {page < teams.data.totalPages && (
-                <Link className="text-link" to={'?page=' + String(page + 1)}>
-                  下一页
-                </Link>
-              )}
-            </nav>
-          )}
+          <Pagination
+            page={page}
+            pages={teams.data.totalPages}
+            label="Team 列表分页"
+            href={(value) => '?page=' + String(value)}
+          />
         </>
       )}
     </section>
@@ -107,9 +94,7 @@ export function NewTeamPage() {
       <Link to="/teams" className="back-link">
         返回我的 Team
       </Link>
-      <div className="page-heading team-form-heading">
-        <h1>创建 Team</h1>
-      </div>
+      <PageHeading title="创建 Team" />
       <TeamForm
         cancel="/teams"
         submit={create.mutate}

@@ -429,3 +429,81 @@ test('direct Team detail returns after login and surfaces missing Team access', 
   await expect(page.getByRole('link', { name: '创建 Agent' })).toHaveCount(0)
   expect(hydrationWarnings).toEqual([])
 })
+
+test('agent keys need confirmation, stay out of storage and can be revoked', async ({
+  page,
+}) => {
+  await mockLogin(page)
+  const url = '/teams/' + id + '/agents/' + older
+  const api = '/api/agent-team/' + id + '/agents/' + older
+  const demo = 'test-only-credential-not-a-real-key'
+  let issued = 0
+  let revoked = 0
+  await page.route('**' + api, (route) =>
+    respond(route, {
+      id: older,
+      name: '知识助理',
+      isEnabled: true,
+      description: '查找资料，复核来源。',
+      preferences: {},
+    }),
+  )
+  await page.route('**' + api + '/access-key', (route) => {
+    const request = route.request()
+    expect(request.headers().authorization).toBe('Bearer test-token')
+    if (request.method() === 'POST') {
+      issued++
+      expect(request.postDataJSON()).toEqual({
+        lifetimeHours: 168,
+        includePrivate: true,
+      })
+      return respond(route, {
+        agentId: older,
+        key: demo,
+        expiresAt: '2027-01-01T00:00:00Z',
+        includePrivate: true,
+      })
+    }
+    expect(request.method()).toBe('DELETE')
+    revoked++
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto(url)
+  await logIn(page)
+  const click = (name: string) =>
+    page.getByRole('button', { name, exact: true }).click()
+  await expect(page.getByText('查找资料，复核来源。')).toBeVisible()
+  const scope = page.getByRole('switch')
+  await expect(scope).not.toBeChecked()
+  await expect(page.getByLabel('有效期')).toHaveValue('24')
+  await page.getByLabel('有效期').selectOption('168')
+  await scope.press('Space')
+  await click('签发凭证')
+  await expect(page.getByText(/签发后旧凭证立即失效/)).toBeVisible()
+  await click('取消')
+  expect(issued).toBe(0)
+  await click('签发凭证')
+  await click('确认签发')
+  await expect(page.getByLabel('新凭证')).toHaveValue(demo)
+  expect(issued).toBe(1)
+  expect(
+    await page.evaluate(() =>
+      JSON.stringify([sessionStorage, localStorage, location.href]),
+    ),
+  ).not.toContain(demo)
+  await click('完成')
+  await expect(page.getByLabel('新凭证')).toHaveCount(0)
+  await page.reload()
+  await click('撤销凭证')
+  await click('取消')
+  expect(revoked).toBe(0)
+  await click('撤销凭证')
+  await click('确认撤销')
+  await expect(page.getByRole('status')).toContainText('只读授权已撤销')
+  expect(revoked).toBe(1)
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true)
+})

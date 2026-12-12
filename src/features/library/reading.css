@@ -1,0 +1,74 @@
+@layer components {
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    margin-bottom: 1.6rem;
+  }
+  .reading-tools {
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-y border-line py-4;
+  }
+  .topic-filter,
+  .topic-links {
+    @apply flex flex-wrap items-center gap-x-4;
+  }
+  .topic-filter {
+    @apply text-sm text-muted;
+  }
+  .topic-row small {
+    margin-top: 0.35rem;
+  }
+  .topic-row .topic-links {
+    flex-shrink: 0;
+  }
+  .reading-page {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+  .reading-page .back-link {
+    margin-block: -0.65rem 1rem;
+  }
+  .version-picker {
+    @apply flex items-center gap-3 text-sm font-semibold;
+    min-width: 0;
+  }
+  .reading-tools select {
+    width: min(45vw, 16rem);
+  }
+  .reading-note {
+    @apply my-3 text-sm text-muted;
+  }
+  .reading-note strong {
+    margin-right: 0.5rem;
+    color: var(--color-ink);
+  }
+  .prose-text {
+    @apply my-7 text-base leading-8 sm:text-[1.075rem] sm:leading-9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .replies h2 {
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+  }
+  .replies {
+    @apply mt-8 border-t border-line pt-6;
+  }
+  .replies h2 {
+    margin-bottom: 1rem;
+  }
+  .reply {
+    @apply py-4;
+  }
+  .reply .prose-text {
+    margin-block: 0.3rem 0;
+  }
+}
+@media (max-width: 820px) {
+  .topic-row {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+}

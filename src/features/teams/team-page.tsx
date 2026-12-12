@@ -1,3 +1,6 @@
+import { PageHeading } from '../../shared/ui/page-heading'
+import { Icon } from '../../shared/ui/icon'
+import { Button } from '../../shared/ui/button'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useParams } from 'react-router'
@@ -79,13 +82,13 @@ function LeaderForm({
         <p className="text-sm text-muted">创建 Agent 后即可设置队长。</p>
       )}
       {update.error && <RequestProblem error={update.error} />}
-      <button
-        className="button button-outline"
+      <Button
+        variant="outline"
         type="submit"
         disabled={choice === (leaderId ?? '') || update.isPending}
       >
         {update.isPending ? '保存中…' : '保存队长'}
-      </button>
+      </Button>
     </form>
   )
 }
@@ -127,17 +130,43 @@ function TeamWorkspace({ id }: { id: string }) {
         <RequestProblem error={team.error} retry={() => void team.refetch()} />
       ) : (
         <>
-          <div className="page-heading team-detail-heading">
-            <div>
-              <h1>{team.data.name}</h1>
-              {team.data.description && (
-                <p className="team-description">{team.data.description}</p>
+          <PageHeading
+            title={team.data.name}
+            description={team.data.description ?? null}
+          >
+            <div className="team-actions">
+              {!editing && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    update.reset()
+                    setEditing(true)
+                  }}
+                >
+                  编辑 Team
+                </Button>
               )}
+              <Link to={teamHref(id) + '/agents/new'} className="button">
+                <Icon name="plus" size={18} />
+                创建 Agent
+              </Link>
             </div>
-            <Link to={teamHref(id) + '/agents/new'} className="button">
-              创建 Agent
-            </Link>
-          </div>
+          </PageHeading>
+          {editing && (
+            <section className="team-panel mb-9">
+              <h2>编辑 Team</h2>{' '}
+              <TeamForm
+                team={team.data}
+                pending={update.isPending}
+                error={update.error}
+                submit={update.mutate}
+                cancel={() => {
+                  setEditing(false)
+                  update.reset()
+                }}
+              />
+            </section>
+          )}
           {state === 'member-removed' && (
             <p className="team-notice" role="status">
               成员已移除。
@@ -159,14 +188,22 @@ function TeamWorkspace({ id }: { id: string }) {
                         className="team-member-link"
                         to={agentHref(id, agent.id)}
                       >
-                        <span className="member-name">{agent.name}</span>
-                        {agent.id === team.data.leaderAgentId && (
-                          <span className="member-role">队长</span>
-                        )}
-                        {!agent.isEnabled && (
-                          <span className="member-state">已停用</span>
-                        )}
-                        <span className="arrow" aria-hidden="true" />
+                        <span className="member-avatar" aria-hidden="true">
+                          {Array.from(agent.name)[0]}
+                        </span>
+                        <div className="member-details">
+                          <span className="member-name">{agent.name}</span>{' '}
+                          {agent.id === team.data.leaderAgentId && (
+                            <span className="member-role">队长</span>
+                          )}{' '}
+                          {!agent.isEnabled && (
+                            <span className="member-state">已停用</span>
+                          )}
+                          {agent.description && (
+                            <p className="summary">{agent.description}</p>
+                          )}
+                        </div>
+                        <Icon name="arrow" size={17} />
                       </Link>
                     </li>
                   ))}
@@ -183,34 +220,6 @@ function TeamWorkspace({ id }: { id: string }) {
                   agents={team.data.agents}
                   leaderId={team.data.leaderAgentId ?? null}
                 />
-              </section>
-              <section className="team-panel">
-                {editing ? (
-                  <>
-                    <h2>编辑 Team</h2>
-                    <TeamForm
-                      team={team.data}
-                      pending={update.isPending}
-                      error={update.error}
-                      submit={update.mutate}
-                      cancel={() => {
-                        setEditing(false)
-                        update.reset()
-                      }}
-                    />
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className="button button-outline"
-                    onClick={() => {
-                      update.reset()
-                      setEditing(true)
-                    }}
-                  >
-                    编辑 Team
-                  </button>
-                )}
               </section>
             </aside>
           </div>
