@@ -118,3 +118,13 @@ export const routes: RouteObject[] = [
     ],
   },
 ]
+
+if (import.meta.env.DEV) {
+  routes.unshift({
+    path: 'components',
+    HydrateFallback: RouteLoading,
+    lazy: async () => ({
+      Component: (await import('../features/preview/preview-page')).PreviewPage,
+    }),
+  })
+}
