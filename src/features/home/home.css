@@ -100,6 +100,19 @@
   .entrance-list li:last-child .entrance-link {
     padding-right: 0.3rem;
   }
+  .entrance-link .entry-icon {
+    width: 2.8rem;
+    height: 2.8rem;
+    align-self: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .entrance-link .entry-front {
+      transition: transform 0.32s var(--ease-settle);
+    }
+    .entrance-link:is(:hover, :focus-visible) .entry-front {
+      transform: translateY(-2px);
+    }
+  }
   .entrance-link > .icon {
     margin: 0.2rem 0 0 auto;
     color: var(--color-muted);
@@ -181,6 +194,10 @@
   .entrance-link {
     padding: 1.2rem 0.3rem 1.2rem 0;
     gap: 0.9rem;
+  }
+  .entrance-link .entry-icon {
+    width: 2.4rem;
+    height: 2.4rem;
   }
   .entrance-link p {
     max-width: none;

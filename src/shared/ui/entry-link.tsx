@@ -1,9 +1,10 @@
 import { Link } from 'react-router'
-import { Icon, type IconName } from './icon'
+import { EntryIcon, type EntryIconName } from './entry-icon'
+import { Icon } from './icon'
 
 interface EntryProps {
   to: string
-  icon: IconName
+  icon: EntryIconName
   title: string
   summary: string | null | undefined
   meta?: string | undefined
@@ -12,9 +13,7 @@ interface EntryProps {
 export function EntryLink({ to, icon, title, summary, meta }: EntryProps) {
   return (
     <Link to={to} className="entry-link">
-      <span className={'entry-kind kind-' + icon}>
-        <Icon name={icon} size={22} />
-      </span>
+      <EntryIcon name={icon} />
       <div className="entry-info">
         <h2>{title}</h2>
         {summary && <p className="summary">{summary}</p>}

@@ -111,23 +111,10 @@
     color: #66766d;
     opacity: 1;
   }
-  .entry-kind {
-    display: grid;
-    place-items: center;
+  .entry-icon {
     flex: none;
-    width: 2.7rem;
-    height: 2.7rem;
-    color: var(--color-accent);
-    background: #e3efe6;
-    border-radius: 0.7rem;
-  }
-  .kind-skills {
-    background: #f5ecdc;
-    color: #8c5c2e;
-  }
-  .kind-discussions {
-    background: #e8eef5;
-    color: #416686;
+    width: 2.25rem;
+    height: 2.25rem;
   }
   .entry-info {
     min-width: 0;
@@ -137,7 +124,7 @@
     color: var(--color-muted);
     transition: transform 0.28s var(--ease-settle);
   }
-  .entry-link:hover > .icon {
+  .entry-link:is(:hover, :focus-visible) > .icon {
     transform: translateX(4px);
   }
 
@@ -252,10 +239,9 @@
   .entry-link h2 {
     font-size: 1rem;
   }
-  .entry-kind {
-    width: 2.25rem;
-    height: 2.25rem;
-    align-self: start;
+  .entry-link .entry-icon {
+    width: 2rem;
+    height: 2rem;
   }
   .entry-link > small {
     grid-column: 2;

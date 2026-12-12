@@ -89,13 +89,13 @@ test('homepage search resumes after login and a selected article version survive
   await expect(
     page.getByRole('heading', { name: /共同积累知识/ }),
   ).toBeVisible()
-  expect(
-    await page
-      .locator('.hero-photo')
-      .evaluate(
-        (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
-      ),
-  ).toBe(true)
+  for (const selector of ['.wordmark img', '.hero-photo']) {
+    const image = page.locator(selector)
+    await expect(image).toHaveJSProperty('complete', true)
+    expect(
+      await image.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ).toBeGreaterThan(0)
+  }
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

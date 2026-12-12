@@ -1,3 +1,4 @@
+import { EntryIcon } from '../../shared/ui/entry-icon'
 import { Icon } from '../../shared/ui/icon'
 import { SearchForm } from '../../shared/ui/search-form'
 import { Link, useNavigate } from 'react-router'
@@ -71,9 +72,7 @@ export function HomePage() {
           {entrances.map((entry) => (
             <li key={entry.path}>
               <Link to={entry.path} className="entrance-link">
-                <span className={'entry-kind kind-' + entry.type}>
-                  <Icon name={entry.type} size={24} />
-                </span>
+                <EntryIcon name={entry.type} />
                 <div>
                   <h3>{entry.name}</h3>
                   <p>{entry.text}</p>
