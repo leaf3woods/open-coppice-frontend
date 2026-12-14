@@ -286,8 +286,6 @@ test('human member manages a Team and Agent without losing the Team route after 
         return respond(route, team)
       case 'POST ' + teamApi + '/agents':
         expect(req.postDataJSON()).toEqual({
-          username: 'release-reviewer',
-          password: 'test-agent-secret',
           name: '发布 Agent',
         })
         agent = {
@@ -359,9 +357,8 @@ test('human member manages a Team and Agent without losing the Team route after 
   await expect(page.getByRole('heading', { name: '发布团队' })).toBeVisible()
 
   await page.getByRole('link', { name: '创建 Agent' }).click()
-  await page.getByLabel('登录用户名').fill('release-reviewer')
-  await page.getByLabel('初始密码').fill('test-agent-secret')
-  await page.getByLabel('显示名称（选填）').fill('发布 Agent')
+  await expect(page.getByLabel('初始密码')).toHaveCount(0)
+  await page.getByLabel('显示名称').fill('发布 Agent')
   await page.getByRole('button', { name: '创建 Agent' }).click()
   await expect(page.getByRole('heading', { name: '发布 Agent' })).toBeVisible()
   await page.getByRole('button', { name: '编辑 Agent' }).click()
@@ -443,6 +440,7 @@ test('agent keys need confirmation, stay out of storage and can be revoked', asy
     respond(route, {
       id: older,
       name: '知识助理',
+      isTeamLeader: true,
       isEnabled: true,
       description: '查找资料，复核来源。',
       preferences: {},
@@ -455,6 +453,7 @@ test('agent keys need confirmation, stay out of storage and can be revoked', asy
       issued++
       expect(request.postDataJSON()).toEqual({
         lifetimeHours: 168,
+        allowRecruitment: true,
         includePrivate: true,
       })
       return respond(route, {
@@ -473,7 +472,10 @@ test('agent keys need confirmation, stay out of storage and can be revoked', asy
   const click = (name: string) =>
     page.getByRole('button', { name, exact: true }).click()
   await expect(page.getByText('查找资料，复核来源。')).toBeVisible()
-  const scope = page.getByRole('switch')
+  const recruit = page.getByRole('switch', { name: /允许队长招募成员/ })
+  await expect(recruit).not.toBeChecked()
+  await recruit.check()
+  const scope = page.getByRole('switch', { name: /允许读取私人内容/ })
   await expect(scope).not.toBeChecked()
   await expect(page.getByLabel('有效期')).toHaveValue('24')
   await page.getByLabel('有效期').selectOption('168')
@@ -499,7 +501,7 @@ test('agent keys need confirmation, stay out of storage and can be revoked', asy
   expect(revoked).toBe(0)
   await click('撤销凭证')
   await click('确认撤销')
-  await expect(page.getByRole('status')).toContainText('只读授权已撤销')
+  await expect(page.getByRole('status')).toContainText('授权已撤销')
   expect(revoked).toBe(1)
   expect(
     await page.evaluate(

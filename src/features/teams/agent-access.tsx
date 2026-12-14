@@ -8,6 +8,7 @@ import './agent-access.css'
 
 interface AccessProps {
   name: string
+  leader?: boolean
   enabled: boolean
   issue: (settings: AccessRequest) => Promise<IssuedKey>
   revoke: () => Promise<void>
@@ -15,10 +16,17 @@ interface AccessProps {
 
 type Step = 'settings' | 'issue' | 'revoke' | 'issued' | 'revoked'
 
-export function AgentAccess({ name, enabled, issue, revoke }: AccessProps) {
+export function AgentAccess({
+  name,
+  leader = false,
+  enabled,
+  issue,
+  revoke,
+}: AccessProps) {
   const [step, setStep] = useState<Step>('settings')
   const [hours, setHours] = useState(24)
   const [includePrivate, setPrivate] = useState(false)
+  const [recruit, setRecruit] = useState(false)
   const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle')
   const focus = useRef<HTMLHeadingElement>(null)
   const secret = useRef<HTMLInputElement>(null)
@@ -29,7 +37,11 @@ export function AgentAccess({ name, enabled, issue, revoke }: AccessProps) {
     networkMode: 'always',
     mutationFn: async (command: 'issue' | 'revoke') => {
       if (command === 'issue')
-        return issue({ lifetimeHours: hours, includePrivate })
+        return issue({
+          lifetimeHours: hours,
+          includePrivate,
+          ...(leader && recruit && { allowRecruitment: true }),
+        })
       await revoke()
       return null
     },
@@ -46,6 +58,7 @@ export function AgentAccess({ name, enabled, issue, revoke }: AccessProps) {
     changed.current = true
     action.reset()
     if (step === 'issued' || step === 'revoked') {
+      setRecruit(false)
       setPrivate(false)
       setHours(24)
     }
@@ -79,9 +92,7 @@ export function AgentAccess({ name, enabled, issue, revoke }: AccessProps) {
       </h2>
       {step === 'settings' && (
         <>
-          <p>
-            为 {name} 签发只读凭证，可通过 API Key 或 Bearer Token 访问知识库。
-          </p>
+          <p>为 {name} 签发 CLI 凭证，默认只读。</p>
           <label className="access-duration">
             有效期
             <select
@@ -111,6 +122,26 @@ export function AgentAccess({ name, enabled, issue, revoke }: AccessProps) {
               disabled={!enabled}
             />
           </label>
+          {leader && (
+            <label className="access-switch">
+              <span>
+                允许队长招募成员
+                <small>
+                  授权期内，CLI 和托管私聊可在本 Team
+                  创建正式成员。换任或撤销凭证后停止招募。
+                </small>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={recruit}
+                disabled={!enabled}
+                onChange={(event) => {
+                  setRecruit(event.target.checked)
+                }}
+              />
+            </label>
+          )}
           {!enabled && <p>此 Agent 已停用，无法签发新凭证。</p>}
           <div className="access-actions">
             <Button
@@ -138,15 +169,13 @@ export function AgentAccess({ name, enabled, issue, revoke }: AccessProps) {
           <p>
             {step === 'issue' ? (
               <>
-                将为 {name} 签发有效期为 {hours} 小时的只读凭证，
+                将为 {name} 签发有效期为 {hours} 小时的
+                {leader && recruit ? '队长凭证（可创建成员）' : '只读凭证'}，
                 {includePrivate ? '包含私有 Skill 和个人记忆' : '不含私人内容'}
                 。签发后旧凭证立即失效。
               </>
             ) : (
-              <>
-                {name}{' '}
-                当前的只读凭证将立即失效，使用该凭证的服务将无法继续访问。
-              </>
+              <>{name} 当前的凭证将立即失效，使用该凭证的服务将无法继续访问。</>
             )}
           </p>
           {action.error && <RequestProblem error={action.error} />}
@@ -179,7 +208,8 @@ export function AgentAccess({ name, enabled, issue, revoke }: AccessProps) {
       {step === 'issued' && action.data && (
         <>
           <p>
-            仅显示一次，请妥善保存。有效期至{' '}
+            在可信终端运行 <code>coppice auth login</code>
+            ，按提示粘贴凭证。请勿发送给模型。仅显示一次。有效期至{' '}
             {new Date(action.data.expiresAt).toLocaleString('zh-CN')}。
           </p>
           <input
@@ -221,7 +251,7 @@ export function AgentAccess({ name, enabled, issue, revoke }: AccessProps) {
       )}
       {step === 'revoked' && (
         <>
-          <p role="status">只读授权已撤销，账号的常规登录不受影响。</p>
+          <p role="status">授权已撤销，旧凭证无法再使用。</p>
           <Button
             variant="outline"
             onClick={() => {

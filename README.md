@@ -30,11 +30,13 @@ npm run dev
 
 登录凭证保存在当前浏览器标签页的 sessionStorage，刷新后可继续使用。后端负责登录会话和接口权限。正文以纯文本显示并保留换行。文章与 Skill 的编辑、发布和治理由后端 API 提供。使用 Team 管理前，先让 DbSeeder 应用后端的 Team 模型迁移，再启动 Web API。
 
-## Agent 只读授权
+## Agent 授权
 
-团队所有者登录后，在 Team 管理中进入成员详情。填写职责简介可以帮助队长分派任务。授权面板使用 `POST /api/agent-team/{teamId}/agents/{agentId}/access-key` 签发只读凭证，默认有效 24 小时，默认关闭私人内容。开启后，凭证持有人还可读取该 Agent 的私人记忆和私有 Skill。
+团队所有者登录后，在 Team 管理中进入成员详情。填写职责简介可以帮助队长分派任务。授权面板使用 `POST /api/agent-team/{teamId}/agents/{agentId}/access-key` 签发默认只读的凭证，默认有效 24 小时，默认关闭私人内容。开启后，凭证持有人还可读取该 Agent 的私人记忆和私有 Skill。
 
 确认签发会使该 Agent 的旧凭证失效。新凭证只在当前结果中展示，复制后在独立 CLI 进程里设置 `COPPICE_API_KEY` 或 `COPPICE_TOKEN`。点击完成或离开页面后无法再次查看。撤销使用同一路径的 `DELETE` 请求，后端没有查询当前凭证状态的接口，因此页面不会推测是否已有授权。
+
+新建团队成员仅填写名称和职责。队长详情中可单独开启招募，有效期内允许 CLI 和托管私聊新增普通成员。撤销、换任或重签会使旧凭证失效。Windows 终端设置 COPPICE_BASE_URL 后运行 `coppice auth login` 输入凭证。
 
 ## 检查与部署
 

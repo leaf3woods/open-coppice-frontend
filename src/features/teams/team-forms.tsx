@@ -94,42 +94,19 @@ export function AgentCredentialsForm({
       onSubmit={(event) => {
         event.preventDefault()
         const fields = new FormData(event.currentTarget)
-        const username = field(fields, 'username').trim()
+        const name = field(fields, 'name').trim()
         const description = field(fields, 'description').trim()
-        const password = field(fields, 'password')
-        if (!pending && username && password.trim()) {
+        if (!pending && name) {
           submit({
-            username,
-            password,
-            name: field(fields, 'name').trim() || null,
+            name,
             ...(description && { description }),
           })
         }
       }}
     >
       <label>
-        登录用户名
-        <input
-          name="username"
-          required
-          pattern=".*\S.*"
-          maxLength={200}
-          autoComplete="off"
-        />
-      </label>
-      <label>
-        初始密码
-        <input
-          name="password"
-          type="password"
-          required
-          pattern=".*\S.*"
-          autoComplete="new-password"
-        />
-      </label>
-      <label>
-        显示名称（选填）
-        <input name="name" maxLength={200} />
+        显示名称
+        <input name="name" required pattern=".*\S.*" maxLength={200} />
       </label>
       <AgentDescription />
       {error && <RequestProblem error={error} />}

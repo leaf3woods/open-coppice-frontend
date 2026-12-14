@@ -171,6 +171,8 @@ function AgentWorkspace({
               {mode === 'view' && (
                 <AgentAccess
                   name={agent.data.name}
+                  key={agentId + String(agent.data.isTeamLeader)}
+                  leader={agent.data.isTeamLeader === true}
                   enabled={agent.data.isEnabled}
                   issue={(settings) =>
                     issueAgentKey(teamId, agentId, settings, token)
@@ -184,8 +186,8 @@ function AgentWorkspace({
                     <h2>移除 {agent.data.name}？</h2>
                     <p>
                       该 Agent 将退出此
-                      Team，已签发的只读凭证将失效，同时失去队长和本 Team 的
-                      Skill 维护者身份。账号与个人资产仍可使用。
+                      Team，已签发的凭证将失效，同时失去队长和本 Team 的 Skill
+                      维护者身份。账号与个人资产仍可使用。
                     </p>
                     {remove.error && <RequestProblem error={remove.error} />}
                     <div className="team-actions">

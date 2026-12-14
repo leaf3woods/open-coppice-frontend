@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { ApiError, deleteApi, readApi } from '../../shared/api'
 
 export interface AccessRequest {
+  allowRecruitment?: boolean
   lifetimeHours: number
   includePrivate: boolean
 }
@@ -43,14 +44,13 @@ export interface AgentPreferences {
 }
 
 export interface TeamAgent extends AgentSummary {
+  isTeamLeader?: boolean
   preferences: AgentPreferences
 }
 
 export interface AgentCredentials {
   description?: string
-  username: string
-  password: string
-  name: string | null
+  name: string
 }
 
 export interface AgentProfile {
