@@ -110,6 +110,7 @@ function TeamWorkspace({ id }: { id: string }) {
             ...current,
             name: saved.name,
             description: saved.description ?? null,
+            workspace: saved.workspace ?? null,
           },
       )
       setEditing(false)
@@ -152,6 +153,11 @@ function TeamWorkspace({ id }: { id: string }) {
               </Link>
             </div>
           </PageHeading>
+          {!editing && team.data.workspace && (
+            <p className="mb-6 text-sm wrap-anywhere text-muted">
+              工作区 {team.data.workspace}
+            </p>
+          )}
           {editing && (
             <section className="team-panel mb-9">
               <h2>编辑 Team</h2>{' '}

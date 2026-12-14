@@ -4,6 +4,7 @@ import { RequestProblem } from '../library/request-problem'
 import type {
   AgentCredentials,
   AgentProfile,
+  AgentPreferences,
   TeamAgent,
   TeamFields,
   Team,
@@ -27,7 +28,7 @@ export function TeamForm({
   submit,
   cancel,
 }: MutationForm<TeamFields> & {
-  team?: Pick<Team, 'name' | 'description'>
+  team?: Pick<Team, 'name' | 'description' | 'workspace'>
   cancel: string | (() => void)
 }) {
   return (
@@ -41,6 +42,7 @@ export function TeamForm({
           submit({
             name,
             description: field(fields, 'description').trim() || null,
+            workspace: field(fields, 'workspace').trim() || null,
           })
       }}
     >
@@ -63,6 +65,19 @@ export function TeamForm({
           defaultValue={team?.description ?? ''}
         />
       </label>
+      <label>
+        工作区（选填）
+        <input
+          name="workspace"
+          maxLength={1024}
+          defaultValue={team?.workspace ?? ''}
+          aria-describedby="workspace-help"
+          placeholder="例如 projects/release"
+        />
+      </label>
+      <p id="workspace-help" className="text-sm text-muted">
+        填写相对宿主工作目录的路径，或宿主允许的绝对路径。留空使用默认目录。
+      </p>
       {error && <RequestProblem error={error} />}
       <div className="team-actions">
         <Button type="submit" disabled={pending}>
@@ -99,6 +114,7 @@ export function AgentCredentialsForm({
         if (!pending && name) {
           submit({
             name,
+            preferences: runtimeFields(fields),
             ...(description && { description }),
           })
         }
@@ -109,6 +125,7 @@ export function AgentCredentialsForm({
         <input name="name" required pattern=".*\S.*" maxLength={200} />
       </label>
       <AgentDescription />
+      <RuntimeFields />
       {error && <RequestProblem error={error} />}
       <div className="team-actions">
         <Button type="submit" disabled={pending}>
@@ -119,6 +136,46 @@ export function AgentCredentialsForm({
         </Link>
       </div>
     </form>
+  )
+}
+
+function runtimeFields(fields: FormData) {
+  return {
+    model: field(fields, 'model').trim() || null,
+    reasoningEffort: field(fields, 'reasoningEffort') || null,
+  }
+}
+
+function RuntimeFields({ initial }: { initial?: AgentPreferences }) {
+  return (
+    <>
+      <label>
+        模型（选填）
+        <input
+          name="model"
+          maxLength={128}
+          pattern="\S+"
+          defaultValue={initial?.model ?? ''}
+          placeholder="使用宿主默认模型"
+        />
+      </label>
+      <label>
+        推理强度
+        <select
+          name="reasoningEffort"
+          defaultValue={initial?.reasoningEffort ?? ''}
+        >
+          <option value="">使用宿主默认值</option>
+          {['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].map(
+            (level) => (
+              <option key={level} value={level}>
+                {level}
+              </option>
+            ),
+          )}
+        </select>
+      </label>
+    </>
   )
 }
 
@@ -146,6 +203,14 @@ export function AgentProfileValues({ agent }: { agent: TeamAgent }) {
       <div>
         <dt>账号状态</dt>
         <dd>{agent.isEnabled ? '已启用' : '已停用'}</dd>
+      </div>
+      <div>
+        <dt>模型</dt>
+        <dd>{agent.preferences.model ?? '宿主默认'}</dd>
+      </div>
+      <div>
+        <dt>推理强度</dt>
+        <dd>{agent.preferences.reasoningEffort ?? '宿主默认'}</dd>
       </div>
       <div>
         <dt>首选语言</dt>
@@ -185,6 +250,7 @@ export function AgentProfileForm({
             name,
             ...(description !== (agent.description ?? '') && { description }),
             preferences: {
+              ...runtimeFields(fields),
               preferredLanguage:
                 field(fields, 'preferredLanguage').trim() || null,
               responseDetail:
@@ -206,6 +272,7 @@ export function AgentProfileForm({
         />
       </label>
       <AgentDescription initial={agent.description ?? ''} />
+      <RuntimeFields initial={prefs} />
       <label>
         首选语言
         <input

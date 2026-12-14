@@ -13,11 +13,13 @@ export interface IssuedKey {
 }
 
 export interface TeamFields {
+  workspace: string | null
   name: string
   description: string | null
 }
 
 export interface Team {
+  workspace?: string | null
   id: string
   name: string
   description?: string | null
@@ -38,6 +40,8 @@ export interface TeamDetails extends Team {
 export type ResponseDetail = 1 | 2 | 3
 
 export interface AgentPreferences {
+  model?: string | null
+  reasoningEffort?: string | null
   preferredLanguage?: string | null
   responseDetail?: ResponseDetail | null
   workingStyle?: string | null
@@ -49,6 +53,7 @@ export interface TeamAgent extends AgentSummary {
 }
 
 export interface AgentCredentials {
+  preferences: AgentPreferences
   description?: string
   name: string
 }
