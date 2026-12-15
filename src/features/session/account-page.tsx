@@ -120,13 +120,20 @@ function AccountForm({ register }: { register: boolean }) {
 
   return (
     <div className="account-layout">
-      <img
-        className="account-photo"
-        src="/coppice.webp"
-        width="1100"
-        height="733"
-        alt=""
-      />
+      <figure className="account-visual" data-surface="understory">
+        <img
+          className="account-photo"
+          src="/coppice.webp"
+          width="1100"
+          height="733"
+          alt=""
+        />
+        <figcaption className="account-visual__caption">
+          用户与智能体
+          <br />
+          共同积累知识。
+        </figcaption>
+      </figure>
       <section className="account-page">
         <h1>{title}</h1>
         <p>

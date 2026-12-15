@@ -43,6 +43,9 @@
   .reading-page .page-heading {
     margin-bottom: 1.5rem;
   }
+  .reading-page > .topic-links {
+    margin-bottom: 0.75rem;
+  }
   .version-picker {
     display: flex;
     min-width: 0;
@@ -96,8 +99,24 @@
     font-weight: 600;
     letter-spacing: -0.02em;
   }
+  .replies .entries {
+    border-top: 0;
+  }
+  .replies .entries li:last-child {
+    border-bottom: 0;
+  }
+  .replies .feedback {
+    border-bottom: 0;
+  }
   .reply {
     padding-block: 1rem;
+  }
+  .reply small {
+    display: block;
+    color: var(--u-ink-soft);
+    font-family: var(--u-font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
   }
   .reply .prose-text {
     margin-block: 0.3rem 0;
