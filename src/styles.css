@@ -88,8 +88,8 @@
   }
   body {
     margin: 0;
-    background: var(--color-paper);
-    color: var(--color-ink);
+    background: var(--u-bg);
+    color: var(--u-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -104,7 +104,7 @@
   input,
   textarea,
   select {
-    caret-color: var(--color-accent);
+    caret-color: var(--u-link);
   }
   button:not(:disabled),
   a {

@@ -70,10 +70,19 @@
     gap: 0.5rem;
     min-height: 2.75rem;
     width: fit-content;
-    background-image: linear-gradient(currentColor, currentColor);
-    background-repeat: no-repeat;
-    background-position: left 100%;
-    background-size: 0 1px;
+    background-image:
+      linear-gradient(
+        color-mix(in srgb, currentColor 42%, transparent),
+        color-mix(in srgb, currentColor 42%, transparent)
+      ),
+      linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat, no-repeat;
+    background-position:
+      left 100%,
+      left 100%;
+    background-size:
+      100% 1px,
+      0 1px;
     color: var(--u-link);
     font-family: var(--u-font-sans);
     font-size: 0.86rem;
@@ -86,7 +95,9 @@
   }
   .text-link:hover,
   .back-link:hover {
-    background-size: 100% 1px;
+    background-size:
+      100% 1px,
+      100% 1px;
   }
   .text-link:focus-visible,
   .back-link:focus-visible {

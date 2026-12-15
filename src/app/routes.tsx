@@ -127,11 +127,4 @@ if (import.meta.env.DEV) {
       Component: (await import('../features/lab/understory-lab')).UnderstoryLab,
     }),
   })
-  routes.unshift({
-    path: 'components',
-    HydrateFallback: RouteLoading,
-    lazy: async () => ({
-      Component: (await import('../features/preview/preview-page')).PreviewPage,
-    }),
-  })
 }

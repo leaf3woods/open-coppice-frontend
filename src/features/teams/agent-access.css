@@ -65,7 +65,11 @@
 .access-switch {
   flex-wrap: nowrap;
   min-height: 44px;
+  border-radius: 10px;
   cursor: pointer;
+}
+.access-switch:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--u-focus);
 }
 .access-switch small {
   display: block;
@@ -108,8 +112,7 @@
   transform: translateX(1.15rem);
 }
 .access-switch input:focus-visible {
-  outline: 2px solid var(--u-focus);
-  outline-offset: 3px;
+  outline: none;
 }
 .access-switch input:disabled {
   cursor: not-allowed;
