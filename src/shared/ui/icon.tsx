@@ -22,6 +22,14 @@ const glyphs = {
   ),
   check: <path d="m4 12.5 5.25 5.25L20 6.5" />,
   plus: <path d="M4 12h16M12 4v16" />,
+  group: (
+    <>
+      <circle cx="9" cy="8" r="3.25" />
+      <path d="M3 19.5c0-3 2.6-5 6-5s6 2 6 5" />
+      <path d="M16.5 5.5a3.25 3.25 0 0 1 0 5.5" />
+      <path d="M17 14.75c2.3.4 4 2.2 4 4.75" />
+    </>
+  ),
 }
 
 export type IconName = keyof typeof glyphs

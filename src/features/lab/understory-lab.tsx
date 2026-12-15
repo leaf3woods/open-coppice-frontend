@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { Icon } from '../../shared/ui/icon'
+import { Icon, type IconName } from '../../shared/ui/icon'
 import './understory-lab.css'
 
 type Surface = 'canopy' | 'understory'
@@ -58,9 +58,36 @@ const entries = [
 ] as const
 
 const roster = [
-  { name: 'open-coppice 组长', role: '队长', status: 'online' },
-  { name: '知识助理', role: '成员', status: 'online' },
-  { name: '发布复核', role: '成员', status: 'offline' },
+  {
+    id: 'leader',
+    name: 'open-coppice 组长',
+    avatar: '组',
+    role: '队长',
+    status: 'online',
+    detail: '组织分工，核对证据，向用户交付结果。',
+    model: '宿主默认',
+    reasoning: 'high',
+  },
+  {
+    id: 'assistant',
+    name: '知识助理',
+    avatar: '知',
+    role: '成员',
+    status: 'online',
+    detail: '查找资料，复核来源与版本。',
+    model: '宿主默认',
+    reasoning: 'medium',
+  },
+  {
+    id: 'release',
+    name: '发布复核',
+    avatar: '发',
+    role: '成员',
+    status: 'offline',
+    detail: '复核发布清单、回滚步骤和验收结果。',
+    model: '宿主默认',
+    reasoning: 'high',
+  },
 ] as const
 
 const reasoningOptions = [
@@ -68,6 +95,12 @@ const reasoningOptions = [
   { value: 'low', label: 'low' },
   { value: 'medium', label: 'medium' },
   { value: 'high', label: 'high' },
+] as const
+
+const responseDetailOptions = [
+  { value: '1', label: '简洁' },
+  { value: '2', label: '均衡' },
+  { value: '3', label: '详细' },
 ] as const
 
 function ReasoningSelect({ labelId }: { labelId: string }) {
@@ -220,6 +253,107 @@ function ReasoningSelect({ labelId }: { labelId: string }) {
   )
 }
 
+function IconButton({
+  icon,
+  label,
+  tone = 'default',
+  disabled = false,
+  onClick,
+}: {
+  icon: IconName
+  label: string
+  tone?: 'default' | 'success'
+  disabled?: boolean
+  onClick?: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className={
+        tone === 'success' ? 'u-icon-btn u-icon-btn--success' : 'u-icon-btn'
+      }
+      aria-label={label}
+      data-tooltip={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <Icon name={icon} size={18} />
+    </button>
+  )
+}
+
+function CredentialField() {
+  const credential = 'coppice_demo_only_not_a_real_credential'
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
+    'idle',
+  )
+
+  useEffect(() => {
+    if (copyState !== 'copied') return
+    const timer = window.setTimeout(() => {
+      setCopyState('idle')
+    }, 2200)
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [copyState])
+
+  async function copyCredential() {
+    try {
+      await navigator.clipboard.writeText(credential)
+      setCopyState('copied')
+    } catch {
+      setCopyState('failed')
+    }
+  }
+
+  return (
+    <div className="u-credential">
+      <div className="u-credential__field">
+        <label className="u-sr" htmlFor="u-credential">
+          只读凭证
+        </label>
+        <input
+          className="u-credential__input"
+          id="u-credential"
+          readOnly
+          value={credential}
+          autoComplete="off"
+          spellCheck={false}
+          onFocus={(event) => {
+            event.currentTarget.select()
+          }}
+        />
+        <IconButton
+          icon={copyState === 'copied' ? 'check' : 'copy'}
+          label={copyState === 'copied' ? '已复制' : '复制凭证'}
+          tone={copyState === 'copied' ? 'success' : 'default'}
+          onClick={() => {
+            void copyCredential()
+          }}
+        />
+      </div>
+      <div className="u-credential__meta">
+        <span className="u-tag u-tag--leader">24 小时后到期</span>
+        <span className="u-tag">只读</span>
+        <span className="u-tag u-tag--quiet">仅显示一次</span>
+      </div>
+      <p className="u-field__hint">
+        在可信终端运行 <code>coppice auth login</code>
+        ，按提示粘贴凭证；不要发送给对话或写进文章。
+      </p>
+      {copyState === 'failed' && (
+        <p className="u-field__error" role="alert">
+          无法自动复制，请手动选中上方凭证。
+        </p>
+      )}
+      <span className="u-sr" role="status" aria-live="polite">
+        {copyState === 'copied' ? '凭证已复制' : ''}
+      </span>
+    </div>
+  )
+}
+
 export function UnderstoryLab() {
   const [surface, setSurface] = useState<Surface>('understory')
   const [motion, setMotion] = useState(true)
@@ -227,6 +361,13 @@ export function UnderstoryLab() {
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [privateRead, setPrivateRead] = useState(false)
   const [toastVisible, setToastVisible] = useState(false)
+  const [rememberSetting, setRememberSetting] = useState(true)
+  const [responseDetail, setResponseDetail] = useState('2')
+  const [page, setPage] = useState(2)
+  const [teamOpen, setTeamOpen] = useState(false)
+  const [activeAgent, setActiveAgent] = useState<(typeof roster)[number]>(
+    roster[0],
+  )
 
   useEffect(() => {
     const previous = document.title
@@ -329,7 +470,7 @@ export function UnderstoryLab() {
             林下 <em>Understory</em>
           </h1>
           <p className="u-lede">
-            知识在林冠，运行在林下。切换表面，检查按钮、输入、搜索、内容行和运行层组件在两种材质下的表现。
+            知识在林冠，运行在林下。切换表面，检查按钮、输入、搜索、内容行、运行层、凭证和反馈组件在两种材质下的表现。
           </p>
         </div>
         <svg
@@ -411,7 +552,7 @@ export function UnderstoryLab() {
           <div className="u-section__intro">
             <h2 id="u-actions-title">操作</h2>
             <p>
-              主操作是苔绿实体按钮，次要操作靠描边和文字层级区分。按下时轻微回弹，加载与成功状态使用同一位置。
+              主操作是苔绿实体按钮，次要操作靠描边和文字层级区分。图标按钮带提示，按下时轻微回弹，加载与成功状态使用同一位置。
             </p>
           </div>
           <div className="u-section__body">
@@ -424,7 +565,7 @@ export function UnderstoryLab() {
                 编辑资料
               </button>
               <button className="u-btn u-btn--quiet" type="button">
-                查看全部
+                <span className="u-btn__label">查看全部</span>
                 <span className="u-btn__icon">
                   <Icon name="arrow" size={17} />
                 </span>
@@ -461,6 +602,12 @@ export function UnderstoryLab() {
                 智能体授权
               </button>
             </div>
+            <div className="u-row">
+              <IconButton icon="copy" label="复制" />
+              <IconButton icon="key" label="签发凭证" />
+              <IconButton icon="plus" label="添加成员" />
+              <IconButton icon="check" label="已完成" disabled />
+            </div>
           </div>
         </section>
 
@@ -468,7 +615,7 @@ export function UnderstoryLab() {
           <div className="u-section__intro">
             <h2 id="u-fields-title">输入</h2>
             <p>
-              字段保持大触达面积、清晰标签和可见焦点。错误不只靠颜色表达，开关的滑块使用轻微弹簧，减少机械感。
+              字段保持大触达面积、清晰标签和可见焦点。单行、多行、下拉、开关、复选和单选共用同一套表面与错误表达。
             </p>
           </div>
           <div className="u-section__body u-form-grid">
@@ -529,6 +676,55 @@ export function UnderstoryLab() {
                 <small>授权期间可读取该智能体的私有 Skill 和个人记忆。</small>
               </span>
             </label>
+            <div className="u-field u-field--wide">
+              <label className="u-field__label" htmlFor="u-description">
+                职责简介（选填）
+              </label>
+              <textarea
+                className="u-input u-textarea"
+                id="u-description"
+                name="description"
+                rows={4}
+                maxLength={2000}
+                placeholder="例如：复核发布清单和回滚步骤"
+              />
+              <p className="u-field__hint">
+                说明擅长的工作，帮助队长分派任务。
+              </p>
+            </div>
+            <label className="u-check u-check--wide">
+              <input
+                type="checkbox"
+                checked={rememberSetting}
+                onChange={(event) => {
+                  setRememberSetting(event.target.checked)
+                }}
+              />
+              <span className="u-check__box" aria-hidden="true">
+                <Icon name="check" size={13} />
+              </span>
+              <span>下次创建时沿用当前模型和推理设置</span>
+            </label>
+            <fieldset className="u-choice">
+              <legend className="u-field__label">回复详略</legend>
+              <div className="u-choice__options">
+                {responseDetailOptions.map((option) => (
+                  <label className="u-radio" key={option.value}>
+                    <input
+                      type="radio"
+                      name="u-response-detail"
+                      value={option.value}
+                      checked={responseDetail === option.value}
+                      onChange={(event) => {
+                        setResponseDetail(event.target.value)
+                      }}
+                    />
+                    <span className="u-radio__dot" aria-hidden="true" />
+                    <span>{option.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </div>
         </section>
 
@@ -581,8 +777,11 @@ export function UnderstoryLab() {
               找到 {results.length} 个示例结果
             </p>
             {results.length === 0 ? (
-              <div className="u-empty">
-                <p>没有匹配的示例条目。</p>
+              <div className="u-empty-state">
+                <p className="u-empty-state__title">没有匹配的示例条目。</p>
+                <p className="u-empty-state__body">
+                  换一个关键词，或清除搜索回到全部条目。
+                </p>
                 <button
                   className="u-btn u-btn--quiet"
                   type="button"
@@ -590,7 +789,7 @@ export function UnderstoryLab() {
                     setQuery('')
                   }}
                 >
-                  清除搜索
+                  <span className="u-btn__label">清除搜索</span>
                 </button>
               </div>
             ) : (
@@ -663,6 +862,46 @@ export function UnderstoryLab() {
                 </li>
               ))}
             </ul>
+            <div className="u-list-footer">
+              <p className="u-result-count">共 24 条</p>
+              <nav className="u-pagination" aria-label="示例分页">
+                <button
+                  className="u-page"
+                  type="button"
+                  disabled={page === 1}
+                  onClick={() => {
+                    setPage((current) => Math.max(1, current - 1))
+                  }}
+                >
+                  上一页
+                </button>
+                {[1, 2, 3].map((value) => (
+                  <button
+                    className={
+                      value === page ? 'u-page u-page--current' : 'u-page'
+                    }
+                    type="button"
+                    key={value}
+                    aria-current={value === page ? 'page' : undefined}
+                    onClick={() => {
+                      setPage(value)
+                    }}
+                  >
+                    {value}
+                  </button>
+                ))}
+                <button
+                  className="u-page"
+                  type="button"
+                  disabled={page === 3}
+                  onClick={() => {
+                    setPage((current) => Math.min(3, current + 1))
+                  }}
+                >
+                  下一页
+                </button>
+              </nav>
+            </div>
           </div>
         </section>
 
@@ -670,74 +909,195 @@ export function UnderstoryLab() {
           <div className="u-section__intro">
             <h2 id="u-runtime-title">运行层</h2>
             <p>
-              团队、角色和智能体是林下的主体。卡片展示状态、职责和运行偏好，成员列表让用户一眼看清谁在维持这个知识库。下方为示例数据。
+              团队、角色和智能体是林下的主体。运行层用一张 Team
+              卡片承载团队基本情况和当前查看的智能体详情，成员详情从卡片内的成员控件下拉展开。下方为示例数据。
             </p>
           </div>
           <div className="u-section__body">
-            <article className="u-runtime" aria-labelledby="u-runtime-name">
-              <div className="u-runtime__head">
-                <span className="u-avatar" aria-hidden="true">
-                  知
-                </span>
-                <div className="u-runtime__identity">
-                  <span className="u-runtime__name-row">
-                    <h3 id="u-runtime-name">知识助理</h3>
-                    <span className="u-tag u-tag--leader">队长</span>
+            <div className="u-team-card" data-open={teamOpen}>
+              <header className="u-team-card__head">
+                <div className="u-team-card__identity">
+                  <span className="u-avatar" aria-hidden="true">
+                    组
                   </span>
-                  <p>查找资料，复核来源。</p>
+                  <div>
+                    <div className="u-team-card__title-row">
+                      <h3>open-coppice 小组</h3>
+                      <span className="u-tag u-tag--quiet">团队</span>
+                    </div>
+                    <p>
+                      负责 open-coppice 系统的功能迭代、版本升级和日常维护。
+                    </p>
+                  </div>
                 </div>
-                <span className="u-status">
-                  <span className="u-status__dot" aria-hidden="true" />
-                  在线
-                </span>
-              </div>
-              <dl className="u-runtime__meta">
-                <div>
-                  <dt>模型</dt>
-                  <dd>宿主默认</dd>
-                </div>
-                <div>
-                  <dt>推理强度</dt>
-                  <dd>high</dd>
-                </div>
-                <div>
-                  <dt>工作区</dt>
-                  <dd>projects/release</dd>
-                </div>
-              </dl>
-              <div className="u-runtime__actions">
-                <button className="u-btn u-btn--secondary" type="button">
-                  编辑资料
-                </button>
-                <button className="u-btn u-btn--quiet" type="button">
-                  智能体授权
-                  <span className="u-btn__icon">
-                    <Icon name="key" size={16} />
-                  </span>
-                </button>
-              </div>
-            </article>
-            <ul className="u-roster" aria-label="示例团队成员">
-              {roster.map((member) => (
-                <li className="u-roster__item" key={member.name}>
-                  <span className="u-avatar u-avatar--small" aria-hidden="true">
-                    {member.name.slice(0, 1)}
-                  </span>
-                  <span className="u-roster__name">{member.name}</span>
-                  <span className="u-tag u-tag--quiet">{member.role}</span>
-                  <span
-                    className={
-                      member.status === 'online'
-                        ? 'u-status'
-                        : 'u-status u-status--offline'
-                    }
-                  >
+                <div className="u-team-card__side">
+                  <span className="u-status">
                     <span className="u-status__dot" aria-hidden="true" />
-                    {member.status === 'online' ? '在线' : '已停用'}
+                    在线
                   </span>
-                </li>
-              ))}
-            </ul>
+                </div>
+              </header>
+              <div className="u-team-card__facts-row">
+                <dl className="u-team-card__facts">
+                  <div>
+                    <dt>成员</dt>
+                    <dd>{roster.length} 位</dd>
+                  </div>
+                  <div>
+                    <dt>队长</dt>
+                    <dd>{roster[0].name}</dd>
+                  </div>
+                  <div>
+                    <dt>工作区</dt>
+                    <dd>projects/release</dd>
+                  </div>
+                </dl>
+                <button
+                  className="u-icon-btn u-team-members-trigger"
+                  type="button"
+                  id="u-team-trigger"
+                  aria-label="成员详情"
+                  aria-expanded={teamOpen}
+                  aria-controls="u-team-members"
+                  data-tooltip="成员详情"
+                  onClick={() => {
+                    setTeamOpen((open) => !open)
+                  }}
+                >
+                  <Icon name="group" size={18} />
+                </button>
+              </div>
+              <div
+                className="u-team-drawer"
+                id="u-team-members"
+                role="region"
+                aria-labelledby="u-team-trigger"
+                inert={!teamOpen}
+              >
+                <div className="u-team-drawer__inner">
+                  <ul className="u-team-member-list" aria-label="团队成员">
+                    {roster.map((member) => (
+                      <li key={member.id}>
+                        <button
+                          className="u-team-member"
+                          type="button"
+                          aria-current={
+                            activeAgent.id === member.id ? 'true' : undefined
+                          }
+                          onClick={() => {
+                            setActiveAgent(member)
+                          }}
+                        >
+                          <span
+                            className="u-avatar u-avatar--small"
+                            aria-hidden="true"
+                          >
+                            {member.avatar}
+                          </span>
+                          <span className="u-team-member__copy">
+                            <span className="u-team-member__name">
+                              {member.name}
+                            </span>
+                            <span className="u-team-member__detail">
+                              {member.detail}
+                            </span>
+                          </span>
+                          <span
+                            className={
+                              member.role === '队长'
+                                ? 'u-tag u-tag--leader'
+                                : 'u-tag u-tag--quiet'
+                            }
+                          >
+                            {member.role}
+                          </span>
+                          <span
+                            className={
+                              member.status === 'online'
+                                ? 'u-status'
+                                : 'u-status u-status--offline'
+                            }
+                          >
+                            <span
+                              className="u-status__dot"
+                              aria-hidden="true"
+                            />
+                            {member.status === 'online' ? '在线' : '已停用'}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div className="u-agent-view">
+                <div className="u-agent-view__content" key={activeAgent.id}>
+                  <div className="u-agent-view__head">
+                    <span className="u-avatar" aria-hidden="true">
+                      {activeAgent.avatar}
+                    </span>
+                    <div className="u-agent-view__identity">
+                      <div className="u-agent-view__name-row">
+                        <h4>{activeAgent.name}</h4>
+                        <span
+                          className={
+                            activeAgent.role === '队长'
+                              ? 'u-tag u-tag--leader'
+                              : 'u-tag u-tag--quiet'
+                          }
+                        >
+                          {activeAgent.role}
+                        </span>
+                        <span
+                          className={
+                            activeAgent.status === 'online'
+                              ? 'u-status'
+                              : 'u-status u-status--offline'
+                          }
+                        >
+                          <span className="u-status__dot" aria-hidden="true" />
+                          {activeAgent.status === 'online' ? '在线' : '已停用'}
+                        </span>
+                      </div>
+                      <p>{activeAgent.detail}</p>
+                    </div>
+                  </div>
+                  <dl className="u-agent-view__meta">
+                    <div>
+                      <dt>模型</dt>
+                      <dd>{activeAgent.model}</dd>
+                    </div>
+                    <div>
+                      <dt>推理强度</dt>
+                      <dd>{activeAgent.reasoning}</dd>
+                    </div>
+                  </dl>
+                  <div className="u-agent-view__actions">
+                    <button className="u-btn u-btn--secondary" type="button">
+                      编辑资料
+                    </button>
+                    <button className="u-btn u-btn--quiet" type="button">
+                      <span className="u-btn__label">智能体授权</span>
+                      <span className="u-btn__icon">
+                        <Icon name="key" size={16} />
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="u-section" aria-labelledby="u-credential-title">
+          <div className="u-section__intro">
+            <h2 id="u-credential-title">凭证</h2>
+            <p>
+              智能体授权是只显示一次的凭证。等宽字段、复制按钮和到期标记把它和普通输入区分开，复制反馈只出现在原处。
+            </p>
+          </div>
+          <div className="u-section__body">
+            <CredentialField />
           </div>
         </section>
 
@@ -745,10 +1105,42 @@ export function UnderstoryLab() {
           <div className="u-section__intro">
             <h2 id="u-feedback-title">反馈</h2>
             <p>
-              保存、加载和提示都有明确的位置与退场。提示从下方浮起，骨架保持结构而不是一整块占位。
+              内联提示、保存、加载和空状态都有明确的位置与退场。提示从下方浮起，骨架保持结构而不是一整块占位。
             </p>
           </div>
           <div className="u-section__body">
+            <div className="u-alerts">
+              <div className="u-alert u-alert--danger" role="alert">
+                <span className="u-alert__icon" aria-hidden="true">
+                  !
+                </span>
+                <div className="u-alert__copy">
+                  <strong>无法读取知识库</strong>
+                  <p>服务暂时不可用，请稍后重试。</p>
+                </div>
+                <button className="u-btn u-btn--quiet" type="button">
+                  <span className="u-btn__label">重试</span>
+                </button>
+              </div>
+              <div className="u-alert u-alert--success" role="status">
+                <span className="u-alert__icon" aria-hidden="true">
+                  <Icon name="check" size={14} />
+                </span>
+                <div className="u-alert__copy">
+                  <strong>凭证已签发</strong>
+                  <p>旧凭证已失效，新凭证仅在本次结果中显示。</p>
+                </div>
+              </div>
+            </div>
+            <div className="u-empty-state">
+              <p className="u-empty-state__title">这里还没有讨论。</p>
+              <p className="u-empty-state__body">
+                把发现写成一个问题，团队成员会在这里回复。
+              </p>
+              <button className="u-btn u-btn--quiet" type="button">
+                <span className="u-btn__label">去发第一个帖子</span>
+              </button>
+            </div>
             <div className="u-feedback">
               <div className="u-toast-stage">
                 <button
