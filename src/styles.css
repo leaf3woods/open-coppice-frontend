@@ -1,27 +1,4 @@
 @import 'tailwindcss' source('./');
-@import './shared/ui/controls.css';
-@import './app/layout.css';
-@import './features/home/home.css';
-@import './features/library/reading.css';
-@import './features/session/account.css';
-@import './features/teams/teams.css';
-
-@theme {
-  --font-sans:
-    'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', ui-sans-serif, sans-serif;
-  --font-display:
-    'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia,
-    serif;
-  --color-paper: #f4ede0;
-  --color-ink: #1d1712;
-  --color-muted: #5c5044;
-  --color-accent: #3e5a35;
-  --color-line: #d8cbb8;
-  --color-soft: #e9e1d2;
-  --color-danger: #9e3b2e;
-  --color-surface: #fbf7ee;
-  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
-}
 
 :root {
   --u-font-display:
@@ -82,7 +59,6 @@
 @layer base {
   html {
     color-scheme: light;
-    scroll-padding-top: 2rem;
     scrollbar-color: var(--u-line-strong) var(--u-bg);
     accent-color: var(--u-focus);
   }
@@ -90,7 +66,7 @@
     margin: 0;
     background: var(--u-bg);
     color: var(--u-ink);
-    font-family: var(--font-sans);
+    font-family: var(--u-font-sans);
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
@@ -109,20 +85,6 @@
   button:not(:disabled),
   a {
     touch-action: manipulation;
-  }
-  h1,
-  h2,
-  h3,
-  p {
-    overflow-wrap: anywhere;
-  }
-  h1 {
-    font-weight: 600;
-    text-wrap: balance;
-    letter-spacing: -0.03em;
-  }
-  p {
-    line-height: 1.75;
   }
 }
 

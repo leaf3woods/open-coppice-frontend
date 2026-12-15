@@ -1136,7 +1136,7 @@ export function UnderstoryLab() {
         <div className="u-masthead__bar">
           <span className="u-brand">Open Coppice</span>
           <div className="u-controls">
-            <span className="u-dev-badge">仅开发模式</span>
+            <span className="u-dev-badge">设计工作台</span>
             <div
               className="u-surface-switch"
               role="group"
