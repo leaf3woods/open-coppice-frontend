@@ -1,10 +1,18 @@
 import { Link } from 'react-router'
-import { EntryIcon, type EntryIconName } from './entry-icon'
-import { Icon } from './icon'
+import { Icon, type IconName } from './icon'
+
+export type EntryLinkIcon = 'discussions' | 'articles' | 'skills' | 'team'
+
+const entryIcons: Record<EntryLinkIcon, IconName> = {
+  discussions: 'discussion',
+  articles: 'article',
+  skills: 'skill',
+  team: 'group',
+}
 
 interface EntryProps {
   to: string
-  icon: EntryIconName
+  icon: EntryLinkIcon
   title: string
   summary: string | null | undefined
   meta?: string | undefined
@@ -13,7 +21,9 @@ interface EntryProps {
 export function EntryLink({ to, icon, title, summary, meta }: EntryProps) {
   return (
     <Link to={to} className="entry-link">
-      <EntryIcon name={icon} />
+      <span className="entry-icon" aria-hidden="true">
+        <Icon name={entryIcons[icon]} size={20} />
+      </span>
       <div className="entry-info">
         <h2>{title}</h2>
         {summary && <p className="summary">{summary}</p>}

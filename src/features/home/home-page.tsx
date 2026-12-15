@@ -57,6 +57,7 @@ export function HomePage() {
         </div>
         <div className="home-hero__media" aria-hidden="true">
           <img
+            className="hero-photo"
             src="/coppice.webp"
             alt=""
             width="1100"
