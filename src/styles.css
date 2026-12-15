@@ -23,6 +23,10 @@
   --u-danger-bg: #f5e1da;
   --u-focus: #2f5239;
   --u-hover: rgb(29 23 18 / 5.5%);
+  --u-switch-off: #b7a88f;
+  --u-toast-bg: #1d1712;
+  --u-toast-ink: #f4ede0;
+  --u-toast-line: #4a3627;
   --u-shadow: 0 18px 50px -22px rgb(35 24 14 / 55%);
   --u-radius-control: 10px;
   --u-radius-card: 14px;
@@ -52,8 +56,16 @@
   --u-danger-bg: #3a1e18;
   --u-focus: #c7f36b;
   --u-hover: rgb(244 237 224 / 6%);
+  --u-switch-off: #5a4432;
+  --u-toast-bg: #f4ede0;
+  --u-toast-ink: #1d1712;
+  --u-toast-line: #d8cbb8;
   --u-shadow: 0 24px 70px -30px rgb(0 0 0 / 85%);
   color-scheme: dark;
+}
+
+[data-surface='canopy'] {
+  color-scheme: light;
 }
 
 @layer base {
@@ -64,10 +76,14 @@
   }
   body {
     margin: 0;
+    min-height: 100vh;
     background: var(--u-bg);
     color: var(--u-ink);
     font-family: var(--u-font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  #root {
+    min-height: 100vh;
   }
   ::selection {
     color: var(--u-on-primary);

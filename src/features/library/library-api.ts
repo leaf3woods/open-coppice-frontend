@@ -63,7 +63,7 @@ export interface Article {
   topics: Topic[]
   publishedVersion?: ArticleHeader | null
 }
-interface Skill {
+export interface Skill {
   id: string
   title: string
   description: string
@@ -179,6 +179,13 @@ export async function listContent(
       }
     }
   }
+}
+
+export function listTopicOptions(token: string, signal: AbortSignal) {
+  return readApi<Page<Topic>>('forum/topic?pageSize=100&pageIndex=0', {
+    token,
+    signal,
+  }).then((page) => page.content)
 }
 
 export function readVersions(

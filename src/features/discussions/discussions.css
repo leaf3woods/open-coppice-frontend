@@ -1,0 +1,216 @@
+.oc-discussion {
+  width: min(100% - 2.5rem, 78rem);
+  margin-inline: auto;
+  padding-block: clamp(1.8rem, 4vw, 3rem) clamp(4rem, 8vw, 6rem);
+}
+
+.oc-discussion--new {
+  padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(4rem, 8vw, 6rem);
+}
+
+.oc-discussion__section {
+  padding-block: clamp(2.2rem, 4.5vw, 3.6rem);
+  border-top: 1px solid var(--u-line);
+}
+
+.oc-discussion__section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.oc-discussion__section:last-child {
+  padding-bottom: 0;
+}
+
+.oc-discussion .oc-module__intro h1 {
+  font-family: var(--u-font-display);
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.oc-discussion .oc-module__intro h2 {
+  font-family: var(--u-font-display);
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.oc-discussion__date {
+  color: var(--u-ink-soft);
+  font: 0.7rem/1.5 var(--u-font-mono);
+}
+
+.oc-discussion__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.oc-discussion__topics .oc-tag {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.65rem;
+  transition:
+    border-color var(--u-dur-2) var(--u-ease-out),
+    color var(--u-dur-2) var(--u-ease-out);
+}
+
+.oc-discussion__topics .oc-tag:hover {
+  border-color: var(--u-line-strong);
+  color: var(--u-ink);
+}
+
+.oc-discussion__post {
+  max-width: 70ch;
+}
+
+.oc-discussion__post .oc-prose,
+.oc-reply .oc-prose {
+  max-width: none;
+}
+
+.oc-discussion__jump {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 2.75rem;
+  padding: 0;
+  color: var(--u-link);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  text-underline-offset: 0.25em;
+}
+
+.oc-discussion__jump:hover {
+  text-decoration-color: currentColor;
+}
+
+.oc-replies {
+  display: grid;
+  margin-left: 0.35rem;
+  border-left: 1px solid var(--u-line-strong);
+}
+
+.oc-reply {
+  position: relative;
+  padding: 0 0 1.6rem 1.7rem;
+}
+
+.oc-reply + .oc-reply {
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--u-line);
+}
+
+.oc-reply:last-child {
+  padding-bottom: 0;
+}
+
+.oc-reply__dot {
+  position: absolute;
+  top: 0.5rem;
+  left: -0.27rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--u-primary);
+}
+
+.oc-reply + .oc-reply .oc-reply__dot {
+  top: 1.9rem;
+}
+
+.oc-reply__content {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.oc-reply__meta {
+  color: var(--u-ink-soft);
+  font: 0.68rem/1.5 var(--u-font-mono);
+  letter-spacing: 0.02em;
+}
+
+.oc-reply .oc-prose {
+  font-size: 0.96rem;
+  line-height: 1.85;
+}
+
+.oc-discussion__replies-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  min-height: 2.75rem;
+  padding-top: 1rem;
+}
+
+.oc-discussion__replies-footer .oc-result-count {
+  margin-right: auto;
+}
+
+.oc-discussion__notice {
+  margin-top: 1.2rem;
+}
+
+.oc-discussion__composer {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--u-line);
+  scroll-margin-top: calc(var(--oc-header-height) + 1.5rem);
+}
+
+.oc-discussion__composer h3 {
+  font-family: var(--u-font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.oc-discussion-form {
+  display: grid;
+  gap: 1.35rem;
+  max-width: 46rem;
+}
+
+.oc-discussion-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.oc-discussion-form .oc-failure {
+  border-top: 0;
+  padding-top: 0;
+}
+
+@media (max-width: 640px) {
+  .oc-discussion {
+    width: min(100% - 2rem, 78rem);
+    padding-top: 1.5rem;
+  }
+
+  .oc-discussion__section {
+    padding-block: 1.8rem;
+  }
+
+  .oc-discussion .oc-module__intro h1 {
+    font-size: clamp(1.8rem, 9vw, 2.4rem);
+  }
+
+  .oc-discussion__composer {
+    margin-top: 1.5rem;
+  }
+
+  .oc-discussion__replies-footer {
+    align-items: flex-start;
+  }
+}

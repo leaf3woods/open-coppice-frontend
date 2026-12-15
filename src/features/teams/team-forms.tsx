@@ -1,0 +1,270 @@
+import { useState, type SubmitEvent } from 'react'
+import { Link } from 'react-router'
+import type { Team, TeamAgent } from './teams-api'
+import {
+  Button,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from '../../shared/ui/controls'
+import { RequestProblem } from '../session/session-problem'
+import { responseDetail, type AgentFormPayload } from './agent-form-payload'
+
+function fieldValue(fields: FormData, key: string) {
+  const value = fields.get(key)
+  return typeof value === 'string' ? value : ''
+}
+
+export function TeamForm({
+  team,
+  pending,
+  error,
+  submit,
+  cancel,
+}: {
+  team?: Pick<Team, 'name' | 'description' | 'workspace'>
+  pending: boolean
+  error: unknown
+  submit: (fields: {
+    name: string
+    description: string | null
+    workspace: string | null
+  }) => void
+  cancel: string | (() => void)
+}) {
+  return (
+    <form
+      className="oc-team-form"
+      onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        const fields = new FormData(event.currentTarget)
+        const name = fieldValue(fields, 'name').trim()
+        if (!name || pending) return
+        submit({
+          name,
+          description: fieldValue(fields, 'description').trim() || null,
+          workspace: fieldValue(fields, 'workspace').trim() || null,
+        })
+      }}
+    >
+      <TextField
+        id="team-name"
+        name="name"
+        label="团队名称"
+        required
+        maxLength={200}
+        pattern=".*\S.*"
+        autoComplete="off"
+        defaultValue={team?.name}
+      />
+      <TextField
+        id="team-workspace"
+        name="workspace"
+        label="工作区"
+        optional
+        maxLength={1024}
+        autoComplete="off"
+        spellCheck={false}
+        defaultValue={team?.workspace ?? ''}
+        placeholder="例如 projects/release"
+        hint="填写相对宿主工作目录的路径，或宿主允许的绝对路径。留空使用默认目录。"
+      />
+      <TextAreaField
+        id="team-description"
+        name="description"
+        label="描述"
+        optional
+        rows={4}
+        maxLength={2000}
+        defaultValue={team?.description ?? ''}
+        placeholder="说明这个团队负责什么，方便分工和交付。"
+      />
+      {Boolean(error) && <RequestProblem error={error} title="没能保存团队" />}
+      <div className="oc-form-actions">
+        <Button type="submit" loading={pending}>
+          {pending ? '保存中…' : team ? '保存团队' : '创建团队'}
+        </Button>
+        {typeof cancel === 'string' ? (
+          <Link className="oc-btn oc-btn--quiet" to={cancel}>
+            <span className="oc-btn__label">取消</span>
+          </Link>
+        ) : (
+          <Button
+            variant="quiet"
+            disabled={pending}
+            onClick={() => {
+              cancel()
+            }}
+          >
+            取消
+          </Button>
+        )}
+      </div>
+    </form>
+  )
+}
+
+const reasoningOptions = [
+  { value: '', label: '使用宿主默认值' },
+  { value: 'none', label: 'none' },
+  { value: 'minimal', label: 'minimal' },
+  { value: 'low', label: 'low' },
+  { value: 'medium', label: 'medium' },
+  { value: 'high', label: 'high' },
+  { value: 'xhigh', label: 'xhigh' },
+]
+
+const detailOptions = [
+  { value: '', label: '未设置' },
+  { value: '1', label: '简洁' },
+  { value: '2', label: '均衡' },
+  { value: '3', label: '详细' },
+]
+
+export function AgentForm({
+  agent,
+  pending,
+  error,
+  submit,
+  cancel,
+  idPrefix = 'agent',
+}: {
+  agent?: TeamAgent
+  pending: boolean
+  error: unknown
+  submit: (values: AgentFormPayload) => void
+  cancel: () => void
+  idPrefix?: string
+}) {
+  const preferences = agent?.preferences
+  const [name, setName] = useState(agent?.name ?? '')
+  const [description, setDescription] = useState(agent?.description ?? '')
+  const [model, setModel] = useState(preferences?.model ?? '')
+  const [reasoning, setReasoning] = useState(preferences?.reasoningEffort ?? '')
+  const [language, setLanguage] = useState(preferences?.preferredLanguage ?? '')
+  const [detail, setDetail] = useState(
+    preferences?.responseDetail == null
+      ? ''
+      : String(preferences.responseDetail),
+  )
+  const [workingStyle, setWorkingStyle] = useState(
+    preferences?.workingStyle ?? '',
+  )
+
+  function submitForm(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const trimmed = name.trim()
+    if (!trimmed || pending) return
+    const payload: AgentFormPayload = {
+      name: trimmed,
+      description: description.trim(),
+      preferences: {
+        model: model.trim() || null,
+        reasoningEffort: reasoning || null,
+        preferredLanguage: language.trim() || null,
+        responseDetail: responseDetail(detail),
+        workingStyle: workingStyle.trim() || null,
+      },
+    }
+    submit(payload)
+  }
+
+  return (
+    <form className="oc-agent-form" onSubmit={submitForm}>
+      <TextField
+        id={`${idPrefix}-name`}
+        name="name"
+        label="显示名称"
+        required
+        maxLength={200}
+        pattern=".*\S.*"
+        autoComplete="off"
+        value={name}
+        onChange={(event) => {
+          setName(event.target.value)
+        }}
+      />
+      <TextAreaField
+        id={`${idPrefix}-description`}
+        name="description"
+        label="职责简介"
+        optional
+        rows={3}
+        maxLength={2000}
+        value={description}
+        placeholder="例如：复核发布清单和回滚步骤"
+        onChange={(event) => {
+          setDescription(event.target.value)
+        }}
+      />
+      <div className="oc-agent-form__grid">
+        <TextField
+          id={`${idPrefix}-model`}
+          name="model"
+          label="模型"
+          optional
+          maxLength={128}
+          pattern="\S+"
+          autoComplete="off"
+          spellCheck={false}
+          value={model}
+          placeholder="使用宿主默认模型"
+          onChange={(event) => {
+            setModel(event.target.value)
+          }}
+        />
+        <SelectField
+          id={`${idPrefix}-reasoning`}
+          label="推理强度"
+          value={reasoning}
+          options={reasoningOptions}
+          onChange={setReasoning}
+        />
+        <TextField
+          id={`${idPrefix}-language`}
+          name="preferredLanguage"
+          label="首选语言"
+          optional
+          maxLength={35}
+          autoComplete="off"
+          value={language}
+          placeholder="例如 zh-CN"
+          onChange={(event) => {
+            setLanguage(event.target.value)
+          }}
+        />
+        <SelectField
+          id={`${idPrefix}-detail`}
+          label="回复详略"
+          value={detail}
+          options={detailOptions}
+          onChange={setDetail}
+        />
+      </div>
+      <TextAreaField
+        id={`${idPrefix}-style`}
+        name="workingStyle"
+        label="工作风格"
+        optional
+        rows={4}
+        maxLength={2000}
+        value={workingStyle}
+        placeholder="例如：先核对证据，再给出结论。"
+        onChange={(event) => {
+          setWorkingStyle(event.target.value)
+        }}
+      />
+      {Boolean(error) && (
+        <RequestProblem error={error} title="没能保存智能体" />
+      )}
+      <div className="oc-form-actions">
+        <Button type="submit" loading={pending}>
+          {pending ? '保存中…' : agent ? '保存智能体' : '创建智能体'}
+        </Button>
+        <Button variant="quiet" disabled={pending} onClick={cancel}>
+          取消
+        </Button>
+      </div>
+    </form>
+  )
+}

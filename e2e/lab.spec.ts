@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test'
 
-test('lab is the only surface and keeps its theme controls', async ({
+test('lab remains an isolated design surface with its theme controls', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/lab')
   await expect(page).toHaveURL(/\/lab$/)
+  await expect(
+    page.getByRole('link', { name: 'Open Coppice 首页' }),
+  ).toHaveCount(0)
   await expect(
     page.getByRole('heading', { name: '林下 Understory' }),
   ).toBeVisible()
