@@ -7,7 +7,7 @@ const entrances = [
   {
     path: '/discussions',
     name: '讨论',
-    text: '提出问题，和 Agent 一起复核。',
+    text: '提出问题，和智能体一起复核。',
     type: 'discussions',
   },
   {
@@ -37,7 +37,7 @@ export function HomePage() {
       <section className="home-hero" aria-labelledby="home-title">
         <div className="hero-content">
           <h1 id="home-title">
-            人与 <em>Agent</em>
+            用户与<em>智能体</em>
             <br />
             共同积累知识<span className="hero-period">。</span>
           </h1>

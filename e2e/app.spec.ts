@@ -299,12 +299,12 @@ test('human member manages a Team and Agent without losing the Team route after 
         return respond(route, team)
       case 'POST ' + teamApi + '/agents':
         expect(req.postDataJSON()).toEqual({
-          name: '发布 Agent',
+          name: '发布智能体',
           preferences: { model: 'custom', reasoningEffort: 'medium' },
         })
         agent = {
           id: older,
-          name: '发布 Agent',
+          name: '发布智能体',
           isEnabled: true,
           preferences: { model: 'custom', reasoningEffort: 'medium' },
         }
@@ -316,7 +316,7 @@ test('human member manages a Team and Agent without losing the Team route after 
         return respond(route, agent)
       case 'PUT ' + agentApi:
         expect(req.postDataJSON()).toEqual({
-          name: '复核 Agent',
+          name: '复核智能体',
           preferences: {
             model: null,
             reasoningEffort: 'high',
@@ -327,7 +327,7 @@ test('human member manages a Team and Agent without losing the Team route after 
         })
         agent = {
           id: older,
-          name: '复核 Agent',
+          name: '复核智能体',
           isEnabled: true,
           preferences: {
             model: null,
@@ -360,60 +360,60 @@ test('human member manages a Team and Agent without losing the Team route after 
   })
 
   await page.goto('/')
-  await page.getByRole('link', { name: 'Team 管理' }).click()
+  await page.getByRole('link', { name: '团队管理' }).click()
   await logIn(page)
   await expect(page).toHaveURL('/teams')
-  await expect(page.getByText('共 0 个 Team')).toBeVisible()
-  await page.getByRole('link', { name: '创建 Team' }).click()
-  await page.getByLabel('Team 名称').fill(' 发布小组 ')
+  await expect(page.getByText('共 0 个团队')).toBeVisible()
+  await page.getByRole('link', { name: '创建团队' }).click()
+  await page.getByLabel('团队名称').fill(' 发布小组 ')
   await page.getByLabel('工作区（选填）').fill('release')
   await page.getByLabel('描述（选填）').fill('复核发布流程')
-  await page.getByRole('button', { name: '创建 Team' }).click()
+  await page.getByRole('button', { name: '创建团队' }).click()
   await expect(page.getByRole('heading', { name: '发布小组' })).toBeVisible()
-  await page.getByRole('button', { name: '编辑 Team' }).click()
+  await page.getByRole('button', { name: '编辑团队' }).click()
   await expect(page.getByLabel('工作区（选填）')).toHaveValue('release')
   await page.getByLabel('工作区（选填）').fill('release/next')
-  await page.getByLabel('Team 名称').fill('发布团队')
-  await page.getByRole('button', { name: '保存 Team' }).click()
+  await page.getByLabel('团队名称').fill('发布团队')
+  await page.getByRole('button', { name: '保存团队' }).click()
   await expect(page.getByRole('heading', { name: '发布团队' })).toBeVisible()
 
   await expect(page.getByText('工作区 release/next')).toBeVisible()
-  await page.getByRole('link', { name: '创建 Agent' }).click()
+  await page.getByRole('link', { name: '创建智能体' }).click()
   await expect(page.getByLabel('初始密码')).toHaveCount(0)
   await page.getByLabel('模型（选填）').fill('custom')
   await page.getByLabel('推理强度').selectOption('medium')
-  await page.getByLabel('显示名称').fill('发布 Agent')
-  await page.getByRole('button', { name: '创建 Agent' }).click()
-  await expect(page.getByRole('heading', { name: '发布 Agent' })).toBeVisible()
-  await page.getByRole('button', { name: '编辑 Agent' }).click()
-  await page.getByLabel('显示名称', { exact: true }).fill('复核 Agent')
+  await page.getByLabel('显示名称').fill('发布智能体')
+  await page.getByRole('button', { name: '创建智能体' }).click()
+  await expect(page.getByRole('heading', { name: '发布智能体' })).toBeVisible()
+  await page.getByRole('button', { name: '编辑智能体' }).click()
+  await page.getByLabel('显示名称', { exact: true }).fill('复核智能体')
   await expect(page.getByLabel('模型（选填）')).toHaveValue('custom')
   await page.getByLabel('模型（选填）').clear()
   await page.getByLabel('推理强度').selectOption('high')
   await page.getByLabel('首选语言').fill('zh-CN')
   await page.getByLabel('回复详略').selectOption('2')
   await page.getByLabel('工作风格').fill('先查证据。')
-  await page.getByRole('button', { name: '保存 Agent' }).click()
-  await expect(page.getByRole('heading', { name: '复核 Agent' })).toBeVisible()
+  await page.getByRole('button', { name: '保存智能体' }).click()
+  await expect(page.getByRole('heading', { name: '复核智能体' })).toBeVisible()
   await page.reload()
   await expect(page.getByText('high', { exact: true })).toBeVisible()
   await expect(page.getByText('先查证据。')).toBeVisible()
-  await page.getByRole('link', { name: '返回 Team', exact: true }).click()
+  await page.getByRole('link', { name: '返回团队', exact: true }).click()
   const picker = page.getByLabel('当前队长')
   await picker.selectOption(older)
   await page.getByRole('button', { name: '保存队长' }).click()
   await expect(
-    page.getByRole('link', { name: '复核 Agent 队长' }),
+    page.getByRole('link', { name: '复核智能体 队长' }),
   ).toBeVisible()
 
   await picker.selectOption('')
   await page.getByRole('button', { name: '保存队长' }).click()
   await expect(
-    page.getByRole('link', { name: '复核 Agent', exact: true }),
+    page.getByRole('link', { name: '复核智能体', exact: true }),
   ).toBeVisible()
   await picker.selectOption(older)
   await page.getByRole('button', { name: '保存队长' }).click()
-  await page.getByRole('link', { name: '复核 Agent 队长' }).click()
+  await page.getByRole('link', { name: '复核智能体 队长' }).click()
 
   await page.getByRole('button', { name: '移除成员' }).click()
   await page.getByRole('button', { name: '取消', exact: true }).click()
@@ -422,7 +422,7 @@ test('human member manages a Team and Agent without losing the Team route after 
   await page.getByRole('button', { name: '确认移除' }).click()
   await expect(page.getByRole('status')).toHaveText('成员已移除。')
   await expect(picker).toHaveValue('')
-  await expect(page.getByText('这个 Team 还没有 Agent。')).toBeVisible()
+  await expect(page.getByText('这个团队还没有智能体。')).toBeVisible()
   expect(deletes).toBe(1)
   expect(
     await page.evaluate(
@@ -451,7 +451,7 @@ test('direct Team detail returns after login and surfaces missing Team access', 
   await logIn(page)
   await expect(page).toHaveURL('/teams/' + id)
   await expect(page.getByRole('alert')).toContainText('找不到此内容')
-  await expect(page.getByRole('link', { name: '创建 Agent' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '创建智能体' })).toHaveCount(0)
   expect(hydrationWarnings).toEqual([])
 })
 

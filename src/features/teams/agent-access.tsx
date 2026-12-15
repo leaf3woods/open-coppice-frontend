@@ -77,7 +77,7 @@ export function AgentAccess({
   }
 
   const title = {
-    settings: 'Agent 授权',
+    settings: '智能体授权',
     issue: '确认签发凭证？',
     revoke: '确认撤销凭证？',
     issued: '凭证已签发',
@@ -110,7 +110,7 @@ export function AgentAccess({
           </label>
           <label className="access-switch">
             <span>
-              允许读取私人内容<small>此 Agent 的私有 Skill 和个人记忆</small>
+              允许读取私人内容<small>此智能体的私有 Skill 和个人记忆</small>
             </span>
             <input
               type="checkbox"
@@ -127,7 +127,7 @@ export function AgentAccess({
               <span>
                 允许队长招募成员
                 <small>
-                  授权期内，CLI 和托管私聊可在本 Team
+                  授权期内，CLI 和托管私聊可在本团队
                   创建正式成员。换任或撤销凭证后停止招募。
                 </small>
               </span>
@@ -142,7 +142,7 @@ export function AgentAccess({
               />
             </label>
           )}
-          {!enabled && <p>此 Agent 已停用，无法签发新凭证。</p>}
+          {!enabled && <p>此智能体已停用，无法签发新凭证。</p>}
           <div className="access-actions">
             <Button
               disabled={!enabled}
@@ -225,7 +225,7 @@ export function AgentAccess({
             }}
           />
           <p>
-            在 Agent 进程中设置 <code>COPPICE_API_KEY</code> 或{' '}
+            在智能体进程中设置 <code>COPPICE_API_KEY</code> 或{' '}
             <code>COPPICE_TOKEN</code>，只设置其中一个。
           </p>
           {copy === 'failed' && (

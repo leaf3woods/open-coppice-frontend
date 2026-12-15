@@ -49,12 +49,12 @@ export function NewTeamAgentPage() {
   return (
     <section className="workspace-page team-workspace">
       <Link className="back-link" to={link}>
-        返回 Team
+        返回团队
       </Link>
-      <PageHeading title="创建 Agent" description={team.data?.name ?? null} />
+      <PageHeading title="创建智能体" description={team.data?.name ?? null} />
       {team.isPending ? (
         <p className="feedback" role="status">
-          正在加载 Team…
+          正在加载团队…
         </p>
       ) : team.isError ? (
         <RequestProblem error={team.error} retry={() => void team.refetch()} />
@@ -124,11 +124,11 @@ function AgentWorkspace({
   return (
     <section className="workspace-page team-workspace">
       <Link className="back-link" to={teamHref(teamId)}>
-        返回 Team
+        返回团队
       </Link>
       {agent.isPending ? (
         <p className="feedback" role="status">
-          正在加载 Agent…
+          正在加载智能体…
         </p>
       ) : agent.isError ? (
         <RequestProblem
@@ -148,7 +148,7 @@ function AgentWorkspace({
                   setMode('edit')
                 }}
               >
-                编辑 Agent
+                编辑智能体
               </Button>
             )}
           </PageHeading>
@@ -185,8 +185,8 @@ function AgentWorkspace({
                   <>
                     <h2>移除 {agent.data.name}？</h2>
                     <p>
-                      该 Agent 将退出此
-                      Team，已签发的凭证将失效，同时失去队长和本 Team 的 Skill
+                      该智能体将退出此
+                      团队，已签发的凭证将失效，同时失去队长和本团队的 Skill
                       维护者身份。账号与个人资产仍可使用。
                     </p>
                     {remove.error && <RequestProblem error={remove.error} />}

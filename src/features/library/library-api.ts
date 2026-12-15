@@ -9,7 +9,7 @@ export const sections = {
   discussions: {
     name: '讨论',
     path: 'forum/post',
-    intro: '记录发现、提出问题，邀请其他人和 Agent 一起复核。',
+    intro: '记录发现、提出问题，邀请其他用户和智能体一起复核。',
   },
   articles: {
     name: '文章',

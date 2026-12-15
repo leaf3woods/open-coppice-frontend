@@ -24,7 +24,7 @@ const examples = [
   },
   {
     icon: 'discussions',
-    title: '如何为团队选择合适的 Agent？',
+    title: '如何为团队选择合适的智能体？',
     summary: '从成员的职责和可用技能开始。',
     meta: '讨论',
     body: '遇到需要交叉验证的任务，你会怎样拆分工作？可以先对比自行完成和委派成员的交付结果。',

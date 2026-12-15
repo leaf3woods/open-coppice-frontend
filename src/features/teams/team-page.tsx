@@ -79,7 +79,7 @@ function LeaderForm({
         </select>
       </label>
       {eligible.length === 0 && !leaderId && (
-        <p className="text-sm text-muted">创建 Agent 后即可设置队长。</p>
+        <p className="text-sm text-muted">创建智能体后即可设置队长。</p>
       )}
       {update.error && <RequestProblem error={update.error} />}
       <Button
@@ -121,11 +121,11 @@ function TeamWorkspace({ id }: { id: string }) {
   return (
     <section className="workspace-page team-workspace">
       <Link to="/teams" className="back-link">
-        返回我的 Team
+        返回我的团队
       </Link>
       {team.isPending ? (
         <p className="feedback" role="status">
-          正在加载 Team…
+          正在加载团队…
         </p>
       ) : team.isError ? (
         <RequestProblem error={team.error} retry={() => void team.refetch()} />
@@ -144,12 +144,12 @@ function TeamWorkspace({ id }: { id: string }) {
                     setEditing(true)
                   }}
                 >
-                  编辑 Team
+                  编辑团队
                 </Button>
               )}
               <Link to={teamHref(id) + '/agents/new'} className="button">
                 <Icon name="plus" size={18} />
-                创建 Agent
+                创建智能体
               </Link>
             </div>
           </PageHeading>
@@ -160,7 +160,7 @@ function TeamWorkspace({ id }: { id: string }) {
           )}
           {editing && (
             <section className="team-panel mb-9">
-              <h2>编辑 Team</h2>{' '}
+              <h2>编辑团队</h2>{' '}
               <TeamForm
                 team={team.data}
                 pending={update.isPending}
@@ -182,10 +182,10 @@ function TeamWorkspace({ id }: { id: string }) {
             <section className="team-panel" aria-labelledby="team-agents-title">
               <div className="team-section-heading">
                 <h2 id="team-agents-title">团队成员</h2>
-                <span>{team.data.agents.length} 位 Agent</span>
+                <span>{team.data.agents.length} 位智能体</span>
               </div>
               {team.data.agents.length === 0 ? (
-                <p className="feedback">这个 Team 还没有 Agent。</p>
+                <p className="feedback">这个团队还没有智能体。</p>
               ) : (
                 <ul className="entries">
                   {team.data.agents.map((agent) => (

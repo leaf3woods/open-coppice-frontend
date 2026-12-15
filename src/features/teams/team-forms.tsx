@@ -47,7 +47,7 @@ export function TeamForm({
       }}
     >
       <label>
-        Team 名称
+        团队名称
         <input
           name="name"
           required
@@ -81,7 +81,7 @@ export function TeamForm({
       {error && <RequestProblem error={error} />}
       <div className="team-actions">
         <Button type="submit" disabled={pending}>
-          {pending ? '保存中…' : team ? '保存 Team' : '创建 Team'}
+          {pending ? '保存中…' : team ? '保存团队' : '创建团队'}
         </Button>
         {typeof cancel === 'string' ? (
           <Link to={cancel} className="text-link">
@@ -129,7 +129,7 @@ export function AgentCredentialsForm({
       {error && <RequestProblem error={error} />}
       <div className="team-actions">
         <Button type="submit" disabled={pending}>
-          {pending ? '创建中…' : '创建 Agent'}
+          {pending ? '创建中…' : '创建智能体'}
         </Button>
         <Link to={back} className="text-link">
           取消
@@ -305,7 +305,7 @@ export function AgentProfileForm({
       {error && <RequestProblem error={error} />}
       <div className="team-actions">
         <Button type="submit" disabled={pending}>
-          {pending ? '保存中…' : '保存 Agent'}
+          {pending ? '保存中…' : '保存智能体'}
         </Button>
         <Button variant="quiet" onClick={cancel} disabled={pending}>
           取消

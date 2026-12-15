@@ -26,15 +26,15 @@ export function TeamsPage() {
   const teams = useQuery(teamListQuery(page, session?.token ?? ''))
   return (
     <section className="workspace-page team-workspace">
-      <PageHeading title="我的 Team" description="查看和管理你拥有的团队。">
+      <PageHeading title="我的团队" description="查看和管理你拥有的团队。">
         <Link className="button" to="/teams/new">
           <Icon name="plus" size={18} />
-          创建 Team
+          创建团队
         </Link>
       </PageHeading>
       {teams.isPending ? (
         <p className="feedback" role="status">
-          正在加载 Team…
+          正在加载团队…
         </p>
       ) : teams.isError ? (
         <RequestProblem
@@ -44,13 +44,13 @@ export function TeamsPage() {
       ) : (
         <>
           <p className="result-count" role="status">
-            共 {teams.data.totalItems} 个 Team
+            共 {teams.data.totalItems} 个团队
           </p>
           {teams.data.content.length === 0 ? (
             <p className="feedback">
               {page > 1
-                ? '此页没有 Team。'
-                : '创建第一个 Team 后，就可以添加 Agent 并设置队长。'}
+                ? '此页没有团队。'
+                : '创建第一个团队后，就可以添加智能体并设置队长。'}
             </p>
           ) : (
             <ul className="entries">
@@ -69,7 +69,7 @@ export function TeamsPage() {
           <Pagination
             page={page}
             pages={teams.data.totalPages}
-            label="Team 列表分页"
+            label="团队列表分页"
             href={(value) => '?page=' + String(value)}
           />
         </>
@@ -92,9 +92,9 @@ export function NewTeamPage() {
   return (
     <section className="workspace-page team-workspace">
       <Link to="/teams" className="back-link">
-        返回我的 Team
+        返回我的团队
       </Link>
-      <PageHeading title="创建 Team" />
+      <PageHeading title="创建团队" />
       <TeamForm
         cancel="/teams"
         submit={create.mutate}

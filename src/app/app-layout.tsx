@@ -12,7 +12,7 @@ const navigation = [
   { to: '/discussions', name: '讨论' },
   { to: '/articles', name: '文章' },
   { to: '/skills', name: 'Skills' },
-  { to: '/teams', name: 'Team 管理' },
+  { to: '/teams', name: '团队管理' },
 ]
 
 function SiteLayout() {
