@@ -7,7 +7,7 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 - 两个表面不是主次关系，也不是装饰主题；按内容和任务选择。阅读、写作、浏览内容用林冠；管理团队、签发凭证、查看运行状态用林下。混合页面以林冠为底，将林下组件作为面板嵌入。
 - 视觉的记忆点是**一条会生长的 1px 信号线**：它连接节点、标记在线状态、在悬停时从内容行左侧长出。荧光苔绿只负责信号与主操作，不大面积铺底。
 
-当前产品页面仍在使用旧样式，正在按本文件迁移。新的组件实现以开发模式下的 `/lab` 调试台为准；`/components` 是旧的功能预览页。迁移完成后，主题变量会从调试台提升到全局样式。
+产品页面已迁移到 Understory：语义 token 位于 `src/styles.css`，通用控件与页面样式位于 `src/shared/ui` 与各 feature 的样式文件中。开发模式下的 `/lab` 调试台继续保留，作为组件状态与交互的对照。
 
 ## 色彩
 
@@ -36,7 +36,7 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 - UI：`'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif`。用于控件、正文和导航。
 - Mono：`'Cascadia Mono', Consolas, ui-monospace, monospace`。只用于版本、路径、模型、状态、计数等数据，不用来装扮「技术感」。
 
-调试台优先使用 Noto Serif SC / Noto Sans SC，缺失时回退到系统字体；正式上线前应把选定的 display face 自托管为项目字体，避免依赖访客机器。若暂时无法自托管，系统回退必须明确标注为过渡状态。
+当前调试台与正式页面都使用 Noto Serif SC / Noto Sans SC，缺失时回退到系统字体；正式上线前应把选定的 display face 自托管为项目字体，避免依赖访客机器。系统字体回退仍是上线前的待办。
 
 ## 形状、间距与深度
 
@@ -80,7 +80,7 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 
 ## 组件清单
 
-第一轮先在 `/lab` 中验证以下组件，再迁移到正式页面：
+以下组件先在 `/lab` 中完成状态验证；基础控件与主要流程已迁移到正式页面，Tabs、Table、DropdownMenu、Dialog / Sheet 与 Toast 变体目前仍作为 `/lab` 中的交互参考，按后续页面需要接入：
 
 1. **Button**：primary / secondary / quiet / danger；含图标、禁用、加载、成功状态。主按钮只保留一个主操作。
 2. **Field**：label、提示、错误、禁用；错误使用图标加文字，不只改变边框颜色。包含 Input、Textarea、Checkbox 和 Radio/RadioGroup。下拉框不用浏览器原生弹层：提供自定义组合框，保留 `combobox` / `listbox` 语义和方向键、Home/End、Enter、Escape、Tab 操作，弹层使用同一套抬升表面和阴影。
@@ -107,9 +107,9 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 - 动效开关：关闭后等同于 reduced motion，用于对比动效是否只是装饰；
 - 颜色、排版、按钮、图标按钮、输入（含 Textarea、Checkbox、Radio）、下拉、搜索、内容行、分页、运行层、运行记录、Tabs、表格、菜单、对话框、凭证和反馈的完整状态样张。
 
-正式页面开始迁移后，调试台继续保留组件状态验证职责。不要把它当成产品页面，也不要让外部用户依赖这个路由的存在。
+迁移后的正式页面继续把 `/lab` 当作组件状态验证台。不要把它当成产品页面，也不要让外部用户依赖这个路由的存在。
 
-调试页位于 `src/features/lab/understory-lab.tsx`，主题 token 与组件样式在 `src/features/lab/understory-lab.css`。这两份文件隔离在调试路由中，不进入生产构建；迁移页面时再把语义 token 提升到全局样式。
+全局主题 token 位于 `src/styles.css`；正式页面通用控件位于 `src/shared/ui` 与对应 feature 的样式中。调试页位于 `src/features/lab/understory-lab.tsx`，保留一份隔离的 token 与组件样式用于林冠 / 林下对照，继续只在开发模式加载；后续可逐步收敛到共享实现。
 
 ## 视觉素材
 
