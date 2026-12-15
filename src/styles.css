@@ -7,25 +7,84 @@
 @import './features/teams/teams.css';
 
 @theme {
-  --font-sans: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-display: 'Georgia', 'Songti SC', 'SimSun', serif;
-  --color-paper: #fafbf8;
-  --color-ink: #162f29;
-  --color-muted: #566960;
-  --color-accent: #1c5945;
-  --color-line: #dce4dc;
-  --color-soft: #eef3ec;
-  --color-danger: #963f30;
-  --color-surface: #fff;
-  --ease-settle: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --font-sans:
+    'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', ui-sans-serif, sans-serif;
+  --font-display:
+    'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia,
+    serif;
+  --color-paper: #f4ede0;
+  --color-ink: #1d1712;
+  --color-muted: #5c5044;
+  --color-accent: #3e5a35;
+  --color-line: #d8cbb8;
+  --color-soft: #e9e1d2;
+  --color-danger: #9e3b2e;
+  --color-surface: #fbf7ee;
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --u-font-display:
+    'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia,
+    serif;
+  --u-font-sans:
+    'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', ui-sans-serif, sans-serif;
+  --u-font-mono:
+    'Cascadia Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+  --u-bg: #f4ede0;
+  --u-bg-raised: #fbf7ee;
+  --u-ink: #1d1712;
+  --u-ink-soft: #5c5044;
+  --u-line: #d8cbb8;
+  --u-line-strong: #b7a88f;
+  --u-primary: #c7f36b;
+  --u-primary-hover: #b4df58;
+  --u-on-primary: #1d1712;
+  --u-link: #3e5a35;
+  --u-copper: #8f4e28;
+  --u-danger: #9e3b2e;
+  --u-danger-bg: #f5e1da;
+  --u-focus: #2f5239;
+  --u-hover: rgb(29 23 18 / 5.5%);
+  --u-shadow: 0 18px 50px -22px rgb(35 24 14 / 55%);
+  --u-radius-control: 10px;
+  --u-radius-card: 14px;
+  --u-dur-1: 140ms;
+  --u-dur-2: 200ms;
+  --u-dur-3: 320ms;
+  --u-dur-4: 520ms;
+  --u-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --u-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --u-ease-switch: cubic-bezier(0.3, 1.08, 0.5, 1);
+  color-scheme: light;
+}
+
+[data-surface='understory'] {
+  --u-bg: #1c1410;
+  --u-bg-raised: #2a1e16;
+  --u-ink: #f4ede0;
+  --u-ink-soft: #c6b9a6;
+  --u-line: #3c2d21;
+  --u-line-strong: #5a4432;
+  --u-primary: #c7f36b;
+  --u-primary-hover: #d8ff89;
+  --u-on-primary: #1c1410;
+  --u-link: #c7f36b;
+  --u-copper: #d99361;
+  --u-danger: #e58a74;
+  --u-danger-bg: #3a1e18;
+  --u-focus: #c7f36b;
+  --u-hover: rgb(244 237 224 / 6%);
+  --u-shadow: 0 24px 70px -30px rgb(0 0 0 / 85%);
+  color-scheme: dark;
 }
 
 @layer base {
   html {
     color-scheme: light;
     scroll-padding-top: 2rem;
-    scrollbar-color: #abbdb2 var(--color-paper);
-    accent-color: var(--color-accent);
+    scrollbar-color: var(--u-line-strong) var(--u-bg);
+    accent-color: var(--u-focus);
   }
   body {
     margin: 0;
@@ -35,12 +94,12 @@
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    color: var(--color-ink);
-    background: #d3e3bf;
+    color: var(--u-on-primary);
+    background: var(--u-primary);
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 4px;
+    outline: 2px solid var(--u-focus);
+    outline-offset: 3px;
   }
   input,
   textarea,
@@ -58,9 +117,9 @@
     overflow-wrap: anywhere;
   }
   h1 {
-    font-weight: 620;
+    font-weight: 600;
     text-wrap: balance;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
   }
   p {
     line-height: 1.75;

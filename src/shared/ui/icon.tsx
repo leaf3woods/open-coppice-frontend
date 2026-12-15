@@ -50,6 +50,24 @@ const glyphs = {
       <path d="M17 14.75c2.3.4 4 2.2 4 4.75" />
     </>
   ),
+  discussion: (
+    <>
+      <path d="M4 5.5h16v10.5h-9.5L6 19.5v-3.5H4z" />
+      <path d="M8 9.5h8M8 12.5h5" />
+    </>
+  ),
+  article: (
+    <>
+      <path d="M6 3.5h9l3.5 3.5v13.5H6z" />
+      <path d="M15 3.5V7h3.5M9 11h6M9 14.5h6" />
+    </>
+  ),
+  skill: (
+    <>
+      <path d="m12 3 8 4-8 4-8-4 8-4Z" />
+      <path d="m4 11 8 4 8-4M4 15l8 4 8-4" />
+    </>
+  ),
 }
 
 export type IconName = keyof typeof glyphs

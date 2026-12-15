@@ -3,46 +3,95 @@
     flex-shrink: 0;
   }
   .button {
-    @apply inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-[.6rem] bg-accent px-5 py-2 text-center text-sm font-semibold whitespace-nowrap text-white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    width: fit-content;
+    padding: 0.55rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: var(--u-radius-control);
+    background: var(--u-primary);
+    color: var(--u-on-primary);
     cursor: pointer;
+    font-family: var(--u-font-sans);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
     transition:
-      background-color 0.18s,
-      transform 0.22s var(--ease-settle),
-      color 0.2s;
+      background-color var(--u-dur-2) var(--u-ease-out),
+      border-color var(--u-dur-2) var(--u-ease-out),
+      color var(--u-dur-2) var(--u-ease-out),
+      transform var(--u-dur-2) var(--u-ease-out);
   }
-  .button:enabled:hover,
+  .button:hover:not(:disabled),
   a.button:hover {
-    background: #123e32;
+    background: var(--u-primary-hover);
+    transform: translateY(-1px);
   }
-  .button:enabled:active,
+  .button:active:not(:disabled),
   a.button:active {
-    transform: scale(0.975);
+    transform: translateY(0) scale(0.97);
+    transition-duration: 80ms;
   }
   .button:disabled,
   .text-link:disabled {
-    opacity: 0.55;
-    cursor: default;
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .button:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--u-on-primary);
   }
   .button-outline {
-    border: 1px solid #c8d6cd;
+    border-color: var(--u-line-strong);
     background: transparent;
-    color: var(--color-accent);
+    color: var(--u-ink);
   }
-  .button-outline:enabled:hover,
+  .button-outline:hover:not(:disabled),
   a.button-outline:hover {
-    background: var(--color-soft);
+    background: var(--u-hover);
+  }
+  .button-outline:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--u-focus);
   }
   button:not(:disabled) {
     cursor: pointer;
   }
   .text-link,
   .back-link {
-    @apply inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-accent;
-    text-underline-offset: 0.22em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    width: fit-content;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: left 100%;
+    background-size: 0 1px;
+    color: var(--u-link);
+    font-family: var(--u-font-sans);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-size var(--u-dur-3) var(--u-ease-out),
+      color var(--u-dur-2) var(--u-ease-out);
   }
   .text-link:hover,
   .back-link:hover {
-    text-decoration: underline;
+    background-size: 100% 1px;
+  }
+  .text-link:focus-visible,
+  .back-link:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--u-focus);
   }
   .back-link::before {
     content: '';
@@ -53,37 +102,71 @@
     border-width: 0 0 1.5px 1.5px;
   }
   .search-form {
+    position: relative;
     display: flex;
     align-items: center;
     width: min(100%, 34rem);
-    gap: 0.7rem;
-    min-height: 3.5rem;
-    padding: 0.33rem 0.33rem 0.33rem 1rem;
-    border-radius: 0.86rem;
-    background: var(--color-surface);
-    border: 1px solid #c7d5cb;
-    color: var(--color-muted);
-    transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
+    gap: 0.75rem;
+    min-height: 4rem;
+    padding: 0.35rem 0.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--u-line-strong);
+    border-radius: 0;
+    background: transparent;
+    color: var(--u-ink-soft);
+    transition: border-color var(--u-dur-2) var(--u-ease-out);
   }
-  .search-form:focus-within {
-    border-color: var(--color-accent);
-    box-shadow: 0 3px 12px #143b2812;
+  .search-form::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--u-focus);
+    content: '';
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--u-dur-3) var(--u-ease-out);
+  }
+  .search-form:focus-within::after {
+    transform: scaleX(1);
+  }
+  .search-form .icon {
+    flex: none;
+    color: var(--u-ink-soft);
+    transition: color var(--u-dur-2) var(--u-ease-out);
+  }
+  .search-form:focus-within .icon {
+    color: var(--u-focus);
   }
   .search-form input {
+    flex: 1;
     min-width: 0;
-    width: 100%;
-    height: 2.6rem;
-    color: var(--color-ink);
-    font-size: 0.95rem;
+    width: auto;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--u-ink);
+    caret-color: var(--u-link);
+    font-family: var(--u-font-sans);
+    font-size: 1rem;
+    outline: none;
+  }
+  .search-form input::placeholder {
+    color: var(--u-ink-soft);
+    opacity: 1;
   }
   .search-form input:focus-visible {
     outline: none;
   }
-  .search-form:has(input:focus-visible) {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+  .search-form input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .search-form .button {
+    flex: none;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
   }
 
   .stack-form :is(input, textarea, select),
@@ -220,10 +303,15 @@
     font-size: 0.9rem;
   }
   .remove-button {
-    background: var(--color-danger);
+    border-color: transparent;
+    background: var(--u-danger);
+    color: var(--u-bg-raised);
   }
   .remove-button:enabled:hover {
-    background: #70271f;
+    background: color-mix(in srgb, var(--u-danger) 84%, black);
+  }
+  .remove-button:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--u-bg-raised);
   }
   .page-heading > div {
     min-width: 0;
@@ -254,10 +342,9 @@
   }
   .search-form {
     gap: 0.55rem;
-    padding-left: 0.75rem;
   }
   .search-form .button {
-    padding-inline: 0.9rem;
+    padding-inline: 0.85rem;
   }
   .search-form input,
   .stack-form :is(input, textarea, select),
