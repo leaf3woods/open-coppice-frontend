@@ -85,7 +85,11 @@ export function AgentAccess({
   }[step]
 
   return (
-    <section className="access-panel" aria-labelledby="access-heading">
+    <section
+      className="access-panel"
+      data-surface="understory"
+      aria-labelledby="access-heading"
+    >
       <h2 tabIndex={-1} ref={focus} id="access-heading">
         <Icon name="key" size={21} />
         {title}

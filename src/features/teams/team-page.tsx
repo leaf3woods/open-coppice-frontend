@@ -117,6 +117,9 @@ function TeamWorkspace({ id }: { id: string }) {
       await client.invalidateQueries({ queryKey: teamsKeys.lists })
     },
   })
+  const leader = team.data?.agents.find(
+    (agent) => agent.id === team.data.leaderAgentId,
+  )
 
   return (
     <section className="workspace-page team-workspace">
@@ -153,10 +156,24 @@ function TeamWorkspace({ id }: { id: string }) {
               </Link>
             </div>
           </PageHeading>
-          {!editing && team.data.workspace && (
-            <p className="mb-6 text-sm wrap-anywhere text-muted">
-              工作区 {team.data.workspace}
-            </p>
+          {!editing && (
+            <div className="team-summary">
+              {team.data.workspace && (
+                <p className="team-summary__workspace">
+                  工作区 {team.data.workspace}
+                </p>
+              )}
+              <dl className="team-facts">
+                <div>
+                  <dt>成员</dt>
+                  <dd>{team.data.agents.length} 位智能体</dd>
+                </div>
+                <div>
+                  <dt>队长</dt>
+                  <dd>{leader?.name ?? '未指定'}</dd>
+                </div>
+              </dl>
+            </div>
           )}
           {editing && (
             <section className="team-panel mb-9">

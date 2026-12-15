@@ -1,39 +1,57 @@
 .access-panel {
   align-self: start;
-  min-width: 0;
-  border-radius: 16px;
-  background: var(--color-soft);
-  padding: clamp(1.35rem, 2.55vw, 2.2rem);
   display: grid;
-  gap: 1.25rem;
+  min-width: 0;
+  gap: 1.15rem;
+  padding: clamp(1.35rem, 2.55vw, 2.1rem);
+  border: 1px solid var(--u-line);
+  border-radius: var(--u-radius-card);
+  background: var(--u-bg);
+  color: var(--u-ink);
   font-size: 0.92rem;
 }
 .access-panel h2 {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  color: var(--color-accent);
+  color: var(--u-ink);
+  font-family: var(--u-font-display);
   font-size: 1.22rem;
-  font-weight: 650;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.access-panel h2 .icon {
+  color: var(--u-primary);
 }
 .access-panel h2:focus {
   outline: none;
 }
 .access-panel p,
 .access-switch small {
-  color: var(--color-muted);
+  color: var(--u-ink-soft);
   font-size: 0.88rem;
   line-height: 1.8;
 }
+.access-panel p[role='alert'] {
+  color: var(--u-danger);
+}
 .access-panel h2 + p {
-  margin-top: -0.55rem;
+  margin-top: -0.5rem;
 }
 .access-panel code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+  background: var(--u-hover);
+  color: var(--u-ink);
+  font-family: var(--u-font-mono);
+  font-size: 0.84em;
   overflow-wrap: anywhere;
 }
 .access-duration {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.5rem;
+  color: var(--u-ink);
+  font-size: 0.82rem;
   font-weight: 600;
 }
 .access-switch,
@@ -51,51 +69,66 @@
 }
 .access-switch small {
   display: block;
-  font-size: 0.8rem;
   margin-top: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.65;
 }
 .access-switch input {
-  appearance: none;
+  position: relative;
   flex-shrink: 0;
-  width: 2.6rem;
-  height: 1.5rem;
-  border-radius: 20px;
-  background: #77867e;
-  padding: 3px;
+  width: 2.75rem;
+  height: 1.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  background: var(--u-line-strong);
   cursor: pointer;
-  transition: background 0.18s;
+  transition: background-color var(--u-dur-2) var(--u-ease-out);
 }
 .access-switch input::before {
-  content: '';
-  display: block;
-  width: 1.125rem;
-  height: 1.125rem;
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
   border-radius: 50%;
-  background: white;
-  transition: transform 0.24s var(--ease-settle);
+  background: var(--u-bg);
+  content: '';
+  transition:
+    transform var(--u-dur-2) var(--u-ease-spring),
+    background-color var(--u-dur-2) var(--u-ease-out);
 }
 .access-switch input:checked {
-  background: var(--color-accent);
+  background: var(--u-primary);
 }
 .access-switch input:checked::before {
-  transform: translateX(1.1rem);
+  background: var(--u-on-primary);
+  transform: translateX(1.15rem);
+}
+.access-switch input:focus-visible {
+  outline: 2px solid var(--u-focus);
+  outline-offset: 3px;
 }
 .access-switch input:disabled {
-  opacity: 0.55;
-  cursor: default;
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 .access-actions {
-  border-top: 1px solid var(--color-line);
-  padding-top: 1.25rem;
+  justify-content: flex-start;
+  gap: 0.75rem 1rem;
   margin-top: 0.15rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--u-line);
 }
 .access-actions .access-revoke {
-  color: var(--color-danger);
+  color: var(--u-danger);
   font-weight: 500;
 }
 .access-secret {
   min-width: 0;
-  font-family: Consolas, monospace;
+  font-family: var(--u-font-mono);
 }
 @media (forced-colors: active) {
   .access-switch input {
