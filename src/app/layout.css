@@ -7,38 +7,61 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.5rem 2rem;
-    min-height: 5.1rem;
-    border-bottom: 1px solid var(--color-line);
+    min-height: 4.75rem;
+    border-bottom: 1px solid var(--u-line);
   }
   .wordmark {
-    @apply flex min-h-11 w-fit items-center gap-3 whitespace-nowrap;
-    font: 700 1.48rem/1 var(--font-display);
-    letter-spacing: -0.035em;
+    display: flex;
+    min-height: 2.75rem;
+    width: fit-content;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--u-ink);
+    font-family: var(--u-font-display);
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    white-space: nowrap;
   }
   .site-nav {
     display: flex;
+    align-self: stretch;
     justify-self: center;
     align-items: stretch;
     gap: clamp(0.55rem, 2.6vw, 2.15rem);
-    align-self: stretch;
   }
   .nav-link {
-    @apply inline-flex min-h-11 items-center px-1 text-sm font-medium whitespace-nowrap text-muted hover:text-accent;
     position: relative;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: 0.25rem;
+    color: var(--u-ink-soft);
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--u-dur-2) var(--u-ease-out);
+  }
+  .nav-link:hover {
+    color: var(--u-ink);
   }
   .nav-link[aria-current='page'] {
-    color: var(--color-accent);
-    font-weight: 700;
+    color: var(--u-ink);
+    font-weight: 600;
   }
   .nav-link::after {
-    transition: transform 0.28s var(--ease-settle);
-    transform: scaleX(0);
-    content: '';
     position: absolute;
+    right: 0;
     bottom: -1px;
-    inset-inline: 0;
+    left: 0;
     height: 2px;
-    background: var(--color-accent);
+    background: var(--u-focus);
+    content: '';
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--u-dur-3) var(--u-ease-out);
   }
   .nav-link[aria-current='page']::after,
   .nav-link:hover::after {
@@ -55,22 +78,31 @@
     gap: 1.5rem;
   }
   .site-footer nav a {
-    padding-block: 0.65rem;
+    padding-block: 0.35rem;
+    color: var(--u-ink-soft);
+    text-decoration: none;
+    transition: color var(--u-dur-2) var(--u-ease-out);
   }
   .site-footer nav a:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+    color: var(--u-link);
   }
   .footer-mark {
-    font: 700 1.1rem var(--font-display);
-    color: var(--color-ink);
+    color: var(--u-ink);
+    font-family: var(--u-font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
   }
   .main-content {
     @apply flex-1 outline-none;
   }
   .skip-link {
-    @apply fixed top-3 left-5 z-10 -translate-y-24 bg-accent px-5 py-3 text-white focus:translate-y-0;
+    @apply fixed top-3 left-5 z-10 -translate-y-24 px-5 py-3 focus:translate-y-0;
+    border-radius: 0 0 8px 8px;
+    background: var(--u-primary);
+    color: var(--u-on-primary);
+    font-size: 0.86rem;
+    font-weight: 600;
   }
   .logout-error {
     padding-block: 0.5rem;
@@ -93,8 +125,8 @@
   }
   .site-nav {
     grid-column: 1 / -1;
-    justify-self: stretch;
     grid-row: 2;
+    justify-self: stretch;
     justify-content: space-between;
     gap: 0.25rem;
   }
