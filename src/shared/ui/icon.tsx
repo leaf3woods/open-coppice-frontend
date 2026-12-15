@@ -22,6 +22,26 @@ const glyphs = {
   ),
   check: <path d="m4 12.5 5.25 5.25L20 6.5" />,
   plus: <path d="M4 12h16M12 4v16" />,
+  close: <path d="m5 5 14 14M19 5 5 19" />,
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+      <circle cx="19" cy="12" r="1.25" fill="currentColor" stroke="none" />
+    </>
+  ),
+  edit: (
+    <>
+      <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" />
+      <path d="m14 7 3 3" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" />
+      <path d="M10 11v5M14 11v5" />
+    </>
+  ),
   group: (
     <>
       <circle cx="9" cy="8" r="3.25" />

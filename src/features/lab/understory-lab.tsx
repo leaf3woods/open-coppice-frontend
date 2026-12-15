@@ -103,6 +103,67 @@ const responseDetailOptions = [
   { value: '3', label: '详细' },
 ] as const
 
+const runPhases = ['规划', '执行', '审阅', '交付'] as const
+const runActors = ['组长', '知识助理', '组长', '组长'] as const
+const runDetails = [
+  '组长把任务拆成资料检索与发布检查两路。',
+  '知识助理核对来源、版本和回滚步骤。',
+  '组长核对证据，确认版本仍然适用。',
+  '整理答复，附上来源和版本。',
+] as const
+
+const tabItems = [
+  {
+    id: 'team',
+    label: '团队',
+    title: '一个团队就是一个小型运行环境。',
+    body: '团队共享工作区，队长负责分工与交付；每个成员仍保留自己的会话与偏好。',
+  },
+  {
+    id: 'members',
+    label: '成员',
+    title: '成员是独立的智能体账号。',
+    body: '成员可以被启停、设置队长、签发凭证，也可以从团队移除而不影响个人资产。',
+  },
+  {
+    id: 'runs',
+    label: '运行记录',
+    title: '每次运行都留下阶段和负责人。',
+    body: '规划、执行、审阅、交付四个阶段组成一次完整的团队任务。',
+  },
+] as const
+
+interface ActionMenuItem {
+  id: string
+  label: string
+  icon?: IconName
+  detail?: string
+  tone?: 'danger'
+}
+
+const memberMenuItems: ActionMenuItem[] = [
+  { id: 'edit', label: '编辑资料', icon: 'edit' },
+  { id: 'credential', label: '查看凭证', icon: 'key' },
+  { id: 'copy', label: '复制成员 ID', icon: 'copy' },
+  { id: 'remove', label: '移出团队', icon: 'trash', tone: 'danger' },
+]
+
+const sortMenuItems: ActionMenuItem[] = [
+  { id: 'recent', label: '最近更新' },
+  { id: 'created', label: '创建时间' },
+  { id: 'title', label: '按标题排序' },
+]
+
+type TableSortKey = 'name' | 'role' | 'model' | 'reasoning' | 'status'
+
+const tableColumns: { key: TableSortKey; label: string }[] = [
+  { key: 'name', label: '成员' },
+  { key: 'role', label: '角色' },
+  { key: 'model', label: '模型' },
+  { key: 'reasoning', label: '推理强度' },
+  { key: 'status', label: '状态' },
+]
+
 function ReasoningSelect({ labelId }: { labelId: string }) {
   const [open, setOpen] = useState(false)
   const [value, setValue] = useState('')
@@ -354,13 +415,685 @@ function CredentialField() {
   )
 }
 
+function RunCard() {
+  const [phase, setPhase] = useState(2)
+  const complete = phase === runPhases.length
+  const progress = Math.min(phase, runPhases.length - 1) * 25
+  const currentPhase =
+    runPhases[Math.min(phase, runPhases.length - 1)] ?? '交付'
+  const currentDetail = complete
+    ? '答复已交付，证据与版本保留在运行记录中。'
+    : (runDetails[phase] ?? '')
+
+  return (
+    <article className="u-run" aria-labelledby="u-run-title">
+      <header className="u-run__head">
+        <div>
+          <div className="u-run__title-row">
+            <h3 id="u-run-title">发布前的检查</h3>
+            <span
+              className={
+                complete ? 'u-run__state u-run__state--done' : 'u-run__state'
+              }
+            >
+              <span className="u-run__state-dot" aria-hidden="true" />
+              {complete ? '已完成' : '运行中'}
+            </span>
+          </div>
+          <p>open-coppice 小组 · 团队任务</p>
+        </div>
+        <span className="u-run__time">2 分钟前</span>
+      </header>
+      <div className="u-run__rail-wrap">
+        <div className="u-run__rail">
+          <ol className="u-run__steps" aria-label="运行阶段">
+            {runPhases.map((label, index) => {
+              const state =
+                phase > index ? 'done' : phase === index ? 'active' : 'pending'
+              return (
+                <li
+                  className={`u-run-step u-run-step--${state}`}
+                  key={label}
+                  aria-current={state === 'active' ? 'step' : undefined}
+                >
+                  <span className="u-run-step__node" aria-hidden="true">
+                    {state === 'done' && <Icon name="check" size={12} />}
+                    {state === 'active' && <span className="u-run-step__dot" />}
+                  </span>
+                  <span className="u-run-step__label">{label}</span>
+                  <span className="u-run-step__actor">
+                    {runActors[index] ?? ''}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+          <span
+            className="u-run__progress"
+            style={{ width: `${String(progress)}%` }}
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+      <div className="u-run__current" aria-live="polite">
+        <p>
+          <strong>{complete ? '已完成' : currentPhase}</strong>：{currentDetail}
+        </p>
+      </div>
+      <div className="u-run__actions">
+        <button className="u-btn u-btn--quiet" type="button">
+          <span className="u-btn__label">查看证据</span>
+        </button>
+        <button
+          className="u-btn"
+          type="button"
+          disabled={complete}
+          onClick={() => {
+            setPhase((current) => Math.min(current + 1, runPhases.length))
+          }}
+        >
+          {complete ? '运行已完成' : '推进一阶段'}
+        </button>
+        {phase > 0 && (
+          <button
+            className="u-btn u-btn--quiet"
+            type="button"
+            onClick={() => {
+              setPhase(0)
+            }}
+          >
+            <span className="u-btn__label">重置</span>
+          </button>
+        )}
+      </div>
+    </article>
+  )
+}
+
+function TabsDemo() {
+  const [activeTab, setActiveTab] = useState(0)
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+
+  function selectTab(index: number) {
+    setActiveTab(index)
+    tabRefs.current[index]?.focus()
+  }
+
+  function handleKeyDown(
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    const last = tabItems.length - 1
+    switch (event.key) {
+      case 'ArrowRight':
+        event.preventDefault()
+        selectTab(index === last ? 0 : index + 1)
+        break
+      case 'ArrowLeft':
+        event.preventDefault()
+        selectTab(index === 0 ? last : index - 1)
+        break
+      case 'Home':
+        event.preventDefault()
+        selectTab(0)
+        break
+      case 'End':
+        event.preventDefault()
+        selectTab(last)
+        break
+      default:
+        break
+    }
+  }
+
+  return (
+    <div className="u-tabs">
+      <div className="u-tabs__list" role="tablist" aria-label="团队视图">
+        {tabItems.map((item, index) => (
+          <button
+            className="u-tab"
+            type="button"
+            role="tab"
+            key={item.id}
+            id={`u-tab-${item.id}`}
+            aria-selected={activeTab === index}
+            aria-controls={`u-tabpanel-${item.id}`}
+            tabIndex={activeTab === index ? 0 : -1}
+            ref={(element) => {
+              tabRefs.current[index] = element
+            }}
+            onClick={() => {
+              setActiveTab(index)
+            }}
+            onKeyDown={(event) => {
+              handleKeyDown(event, index)
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+        <span
+          className="u-tabs__indicator"
+          style={{ transform: `translateX(${String(activeTab * 100)}%)` }}
+          aria-hidden="true"
+        />
+      </div>
+      {tabItems.map((item, index) => (
+        <div
+          className="u-tabpanel"
+          key={item.id}
+          id={`u-tabpanel-${item.id}`}
+          role="tabpanel"
+          aria-labelledby={`u-tab-${item.id}`}
+          hidden={activeTab !== index}
+          tabIndex={0}
+        >
+          <h3>{item.title}</h3>
+          <p>{item.body}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function TableDemo() {
+  const [sortKey, setSortKey] = useState<TableSortKey | null>(null)
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
+
+  function handleSort(key: TableSortKey) {
+    if (sortKey === key) {
+      setSortDir((current) => (current === 'asc' ? 'desc' : 'asc'))
+      return
+    }
+    setSortKey(key)
+    setSortDir('asc')
+  }
+
+  const activeSortKey = sortKey
+  const rows = activeSortKey
+    ? [...roster].sort((left, right) => {
+        const result = left[activeSortKey].localeCompare(right[activeSortKey])
+        return sortDir === 'asc' ? result : -result
+      })
+    : [...roster]
+
+  return (
+    <div
+      className="u-table-wrap"
+      role="region"
+      aria-label="团队成员表格"
+      tabIndex={0}
+    >
+      <table className="u-table">
+        <caption className="u-sr">open-coppice 小组成员</caption>
+        <thead>
+          <tr>
+            {tableColumns.map((column) => {
+              const active = sortKey === column.key
+              return (
+                <th
+                  scope="col"
+                  key={column.key}
+                  aria-sort={
+                    active
+                      ? sortDir === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                  }
+                >
+                  <button
+                    className="u-table__sort"
+                    type="button"
+                    onClick={() => {
+                      handleSort(column.key)
+                    }}
+                  >
+                    {column.label}
+                    <span
+                      className="u-table__sort-icon"
+                      data-dir={active ? sortDir : undefined}
+                      aria-hidden="true"
+                    >
+                      <Icon name="arrow" size={13} />
+                    </span>
+                  </button>
+                </th>
+              )
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((member) => (
+            <tr key={member.id}>
+              <th scope="row">
+                <span className="u-table__member">
+                  <span className="u-avatar u-avatar--small" aria-hidden="true">
+                    {member.avatar}
+                  </span>
+                  <span className="u-table__member-name">{member.name}</span>
+                </span>
+              </th>
+              <td>
+                <span
+                  className={
+                    member.role === '队长'
+                      ? 'u-tag u-tag--leader'
+                      : 'u-tag u-tag--quiet'
+                  }
+                >
+                  {member.role}
+                </span>
+              </td>
+              <td>{member.model}</td>
+              <td className="u-table__mono">{member.reasoning}</td>
+              <td>
+                <span
+                  className={
+                    member.status === 'online'
+                      ? 'u-status'
+                      : 'u-status u-status--offline'
+                  }
+                >
+                  <span className="u-status__dot" aria-hidden="true" />
+                  {member.status === 'online' ? '在线' : '已停用'}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function ActionMenu({
+  items,
+  label,
+  triggerLabel,
+  header,
+  onSelect,
+}: {
+  items: ActionMenuItem[]
+  label: string
+  triggerLabel: string
+  header?: { avatar: string; name: string; meta: string }
+  onSelect: (id: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLUListElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const menuId = useId()
+
+  useEffect(() => {
+    if (!open) return
+    const first = menu.current?.querySelector<HTMLElement>('[role="menuitem"]')
+    first?.focus()
+    function closeOnPointerDown(event: PointerEvent) {
+      if (!(event.target instanceof Node)) return
+      if (
+        !trigger.current?.contains(event.target) &&
+        !panel.current?.contains(event.target)
+      ) {
+        setOpen(false)
+      }
+    }
+    window.addEventListener('pointerdown', closeOnPointerDown)
+    return () => {
+      window.removeEventListener('pointerdown', closeOnPointerDown)
+    }
+  }, [open])
+
+  function handleTriggerKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      setOpen(true)
+    }
+  }
+
+  function focusItem(kind: 'next' | 'previous' | 'first' | 'last') {
+    const items = Array.from(
+      menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+    )
+    if (items.length === 0) return
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement)
+    let nextIndex
+    if (kind === 'first') nextIndex = 0
+    else if (kind === 'last') nextIndex = items.length - 1
+    else if (kind === 'next')
+      nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length
+    else
+      nextIndex =
+        currentIndex < 0
+          ? items.length - 1
+          : (currentIndex - 1 + items.length) % items.length
+    items[nextIndex]?.focus()
+  }
+
+  function handleMenuKeyDown(event: ReactKeyboardEvent<HTMLUListElement>) {
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault()
+        focusItem('next')
+        break
+      case 'ArrowUp':
+        event.preventDefault()
+        focusItem('previous')
+        break
+      case 'Home':
+        event.preventDefault()
+        focusItem('first')
+        break
+      case 'End':
+        event.preventDefault()
+        focusItem('last')
+        break
+      case 'Escape':
+        event.preventDefault()
+        setOpen(false)
+        trigger.current?.focus()
+        break
+      case 'Tab':
+        setOpen(false)
+        trigger.current?.focus()
+        break
+      default:
+        break
+    }
+  }
+
+  function renderItem(item: ActionMenuItem, index: number) {
+    return (
+      <li key={item.id} role="none">
+        <button
+          className={
+            item.tone === 'danger'
+              ? 'u-menu__item u-menu__item--danger'
+              : 'u-menu__item'
+          }
+          type="button"
+          role="menuitem"
+          style={{ animationDelay: `${String(index * 35)}ms` }}
+          onClick={() => {
+            setOpen(false)
+            trigger.current?.focus()
+            onSelect(item.id)
+          }}
+        >
+          {item.icon && (
+            <span className="u-menu__icon" aria-hidden="true">
+              <Icon name={item.icon} size={16} />
+            </span>
+          )}
+          <span className="u-menu__copy">
+            <span className="u-menu__label">{item.label}</span>
+            {item.detail && (
+              <span className="u-menu__detail">{item.detail}</span>
+            )}
+          </span>
+        </button>
+      </li>
+    )
+  }
+
+  const regularItems = items.filter((item) => item.tone !== 'danger')
+  const dangerItems = items.filter((item) => item.tone === 'danger')
+
+  return (
+    <div className="u-menu-anchor">
+      <button
+        ref={trigger}
+        className="u-icon-btn u-menu-trigger"
+        type="button"
+        aria-label={triggerLabel}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        data-tooltip={triggerLabel}
+        onClick={() => {
+          setOpen((current) => !current)
+        }}
+        onKeyDown={handleTriggerKeyDown}
+      >
+        <Icon name="more" size={18} />
+      </button>
+      {open && (
+        <div ref={panel} className="u-menu">
+          {header && (
+            <div className="u-menu__header">
+              <span className="u-avatar u-avatar--small" aria-hidden="true">
+                {header.avatar}
+              </span>
+              <span className="u-menu__header-copy">
+                <strong>{header.name}</strong>
+                <span>{header.meta}</span>
+              </span>
+            </div>
+          )}
+          <ul
+            ref={menu}
+            className="u-menu__list"
+            id={menuId}
+            role="menu"
+            aria-label={label}
+            onKeyDown={handleMenuKeyDown}
+          >
+            {regularItems.map((item, index) => renderItem(item, index))}
+            {dangerItems.length > 0 && (
+              <li className="u-menu__separator" role="separator" />
+            )}
+            {dangerItems.map((item, index) =>
+              renderItem(item, regularItems.length + index),
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ConfirmDialog({
+  open,
+  onClose,
+}: {
+  open: boolean
+  onClose: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const element = dialog.current
+    if (!element) return
+    if (open && !element.open) element.showModal()
+    if (!open && element.open) element.close()
+  }, [open])
+
+  return (
+    <dialog
+      ref={dialog}
+      className="u-dialog"
+      aria-labelledby="u-dialog-title"
+      aria-describedby="u-dialog-description"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <span className="u-dialog__grab" aria-hidden="true" />
+      <div className="u-dialog__head">
+        <div>
+          <h3 id="u-dialog-title">移除成员？</h3>
+          <p id="u-dialog-description">
+            知识助理将退出 open-coppice
+            小组，已签发的凭证立即失效。账号与个人资产仍可使用。
+          </p>
+        </div>
+        <button
+          className="u-icon-btn u-dialog__close"
+          type="button"
+          aria-label="关闭确认框"
+          data-tooltip="关闭"
+          onClick={onClose}
+        >
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+      <div className="u-dialog__actions">
+        <button className="u-btn u-btn--quiet" type="button" onClick={onClose}>
+          <span className="u-btn__label">取消</span>
+        </button>
+        <button className="u-btn u-btn--danger" type="button" onClick={onClose}>
+          确认移除
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
+function OverlayDemos() {
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [lastAction, setLastAction] = useState('')
+  const demoMember = roster[1]
+
+  function handleMemberSelect(id: string) {
+    if (id === 'remove') {
+      setDialogOpen(true)
+      return
+    }
+    const item = memberMenuItems.find((entry) => entry.id === id)
+    setLastAction(item ? `已选择：${item.label}` : '')
+  }
+
+  function handleSortSelect(id: string) {
+    const item = sortMenuItems.find((entry) => entry.id === id)
+    setLastAction(item ? `已选择：${item.label}` : '')
+  }
+
+  return (
+    <div className="u-overlay-demos">
+      <div className="u-overlay-demos__row">
+        <ActionMenu
+          items={memberMenuItems}
+          label="知识助理的操作"
+          triggerLabel="成员操作"
+          header={{
+            avatar: demoMember.avatar,
+            name: demoMember.name,
+            meta: `${demoMember.role} · 在线`,
+          }}
+          onSelect={handleMemberSelect}
+        />
+        <ActionMenu
+          items={sortMenuItems}
+          label="排序方式"
+          triggerLabel="排序方式"
+          onSelect={handleSortSelect}
+        />
+        <span className="u-overlay-demos__note" role="status">
+          {lastAction}
+        </span>
+      </div>
+      <ConfirmDialog
+        open={dialogOpen}
+        onClose={() => {
+          setDialogOpen(false)
+        }}
+      />
+    </div>
+  )
+}
+
+type ToastKind = 'success' | 'error' | 'undo'
+
+const toastCopy: Record<ToastKind, { text: string; action: string | null }> = {
+  success: { text: '草稿已保存。', action: null },
+  error: { text: '保存失败，请稍后重试。', action: null },
+  undo: { text: '成员已移出小组。', action: '撤销' },
+}
+
+function ToastDemo() {
+  const [toast, setToast] = useState<ToastKind | null>(null)
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => {
+      setToast(null)
+    }, 3200)
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [toast])
+
+  const content = toast ? toastCopy[toast] : null
+
+  return (
+    <div className="u-toast-stage">
+      <button
+        className="u-btn u-btn--secondary"
+        type="button"
+        onClick={() => {
+          setToast('success')
+        }}
+      >
+        模拟保存
+      </button>
+      <button
+        className="u-btn u-btn--secondary"
+        type="button"
+        onClick={() => {
+          setToast('error')
+        }}
+      >
+        模拟失败
+      </button>
+      <button
+        className="u-btn u-btn--secondary"
+        type="button"
+        onClick={() => {
+          setToast('undo')
+        }}
+      >
+        模拟移出
+      </button>
+      {toast && content && (
+        <div
+          className="u-toast"
+          data-kind={toast}
+          role={toast === 'error' ? 'alert' : 'status'}
+        >
+          <span className="u-toast__icon" aria-hidden="true">
+            {toast === 'success' && <Icon name="check" size={16} />}
+            {toast === 'error' && '!'}
+            {toast === 'undo' && <span className="u-toast__dot" />}
+          </span>
+          {content.text}
+          {content.action && (
+            <button
+              className="u-toast__action"
+              type="button"
+              onClick={() => {
+                setToast(null)
+              }}
+            >
+              {content.action}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function UnderstoryLab() {
   const [surface, setSurface] = useState<Surface>('understory')
   const [motion, setMotion] = useState(true)
   const [query, setQuery] = useState('')
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [privateRead, setPrivateRead] = useState(false)
-  const [toastVisible, setToastVisible] = useState(false)
   const [rememberSetting, setRememberSetting] = useState(true)
   const [responseDetail, setResponseDetail] = useState('2')
   const [page, setPage] = useState(2)
@@ -386,16 +1119,6 @@ export function UnderstoryLab() {
       window.clearTimeout(timer)
     }
   }, [saveState])
-
-  useEffect(() => {
-    if (!toastVisible) return
-    const timer = window.setTimeout(() => {
-      setToastVisible(false)
-    }, 3200)
-    return () => {
-      window.clearTimeout(timer)
-    }
-  }, [toastVisible])
 
   const results = searchItems.filter((item) =>
     (item.title + item.summary + item.type)
@@ -905,6 +1628,33 @@ export function UnderstoryLab() {
           </div>
         </section>
 
+        <section className="u-section" aria-labelledby="u-tabs-title">
+          <div className="u-section__intro">
+            <h2 id="u-tabs-title">Tabs</h2>
+            <p>
+              同一对象的不同视图用 Tabs
+              切换。标签保持键盘可达，指示条跟随选中项移动，面板内容随选择更新。
+            </p>
+          </div>
+          <div className="u-section__body">
+            <TabsDemo />
+          </div>
+        </section>
+
+        <section className="u-section" aria-labelledby="u-table-title">
+          <div className="u-section__intro">
+            <h2 id="u-table-title">表格</h2>
+            <p>
+              表格用于列多、需要扫读和排序的数据。使用语义化
+              table、可排序表头、aria-sort
+              和窄屏横向滚动；不把每行再包成独立卡片。
+            </p>
+          </div>
+          <div className="u-section__body">
+            <TableDemo />
+          </div>
+        </section>
+
         <section className="u-section" aria-labelledby="u-runtime-title">
           <div className="u-section__intro">
             <h2 id="u-runtime-title">运行层</h2>
@@ -1089,6 +1839,18 @@ export function UnderstoryLab() {
           </div>
         </section>
 
+        <section className="u-section" aria-labelledby="u-runs-title">
+          <div className="u-section__intro">
+            <h2 id="u-runs-title">运行记录</h2>
+            <p>
+              智能体的工作是一次分阶段的运行。规划、执行、审阅和交付都留下负责人，路径可以回看，当前停在哪一步一眼可见。
+            </p>
+          </div>
+          <div className="u-section__body">
+            <RunCard />
+          </div>
+        </section>
+
         <section className="u-section" aria-labelledby="u-credential-title">
           <div className="u-section__intro">
             <h2 id="u-credential-title">凭证</h2>
@@ -1098,6 +1860,19 @@ export function UnderstoryLab() {
           </div>
           <div className="u-section__body">
             <CredentialField />
+          </div>
+        </section>
+
+        <section className="u-section" aria-labelledby="u-overlays-title">
+          <div className="u-section__intro">
+            <h2 id="u-overlays-title">菜单与对话框</h2>
+            <p>
+              更多操作用紧凑的 DropdownMenu，需要确认或保护焦点的任务使用原生
+              Dialog；窄屏下同一个对话框转为底部 Sheet。
+            </p>
+          </div>
+          <div className="u-section__body">
+            <OverlayDemos />
           </div>
         </section>
 
@@ -1142,25 +1917,7 @@ export function UnderstoryLab() {
               </button>
             </div>
             <div className="u-feedback">
-              <div className="u-toast-stage">
-                <button
-                  className="u-btn u-btn--secondary"
-                  type="button"
-                  onClick={() => {
-                    setToastVisible(true)
-                  }}
-                >
-                  模拟保存
-                </button>
-                {toastVisible && (
-                  <p className="u-toast" role="status">
-                    <span className="u-toast__icon" aria-hidden="true">
-                      <Icon name="check" size={16} />
-                    </span>
-                    草稿已保存。
-                  </p>
-                )}
-              </div>
+              <ToastDemo />
               <div className="u-skeleton" aria-hidden="true">
                 <span className="u-skeleton__line u-skeleton__line--short" />
                 <span className="u-skeleton__line u-skeleton__line--long" />
