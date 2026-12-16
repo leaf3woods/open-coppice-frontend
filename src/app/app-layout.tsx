@@ -1,9 +1,11 @@
+import { SurfaceSwitch } from '../shared/ui/surface-switch'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ApiError, errorMessage, postApi } from '../shared/api'
 import { Alert } from '../shared/ui/feedback'
-import { Avatar, IconButton } from '../shared/ui/controls'
+import { Avatar } from '../shared/ui/controls'
+import { IconButton } from '../shared/ui/button'
 import { Icon } from '../shared/ui/icon'
 import { Menu } from '../shared/ui/overlays'
 import { ToastProvider, ToastViewport } from '../shared/ui/toast'
@@ -30,34 +32,7 @@ function SurfaceControls() {
   const system = mode === 'system'
   return (
     <div className="oc-surface-controls">
-      <div className="oc-surface-switch" role="group" aria-label="表面主题">
-        <span
-          className="oc-surface-switch__thumb"
-          style={{
-            transform:
-              surface === 'canopy' ? 'translateX(0)' : 'translateX(100%)',
-          }}
-          aria-hidden="true"
-        />
-        <button
-          type="button"
-          aria-pressed={surface === 'canopy'}
-          onClick={() => {
-            setMode('canopy')
-          }}
-        >
-          林冠
-        </button>
-        <button
-          type="button"
-          aria-pressed={surface === 'understory'}
-          onClick={() => {
-            setMode('understory')
-          }}
-        >
-          林下
-        </button>
-      </div>
+      <SurfaceSwitch surface={surface} onChange={setMode} />
       <IconButton
         className="oc-surface-auto"
         icon="system"
@@ -127,12 +102,19 @@ function SiteShell() {
 
   useEffect(() => {
     if (!mobileNavOpen) return
+    const desktop = window.matchMedia('(min-width: 901px)')
+    function closeOnDesktop() {
+      if (desktop.matches) setMobileNav({ open: false, path: pathname })
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    closeOnDesktop()
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
+      desktop.removeEventListener('change', closeOnDesktop)
       document.body.style.overflow = previous
     }
-  }, [mobileNavOpen])
+  }, [mobileNavOpen, pathname])
 
   return (
     <div className="oc-shell" data-surface={surface}>

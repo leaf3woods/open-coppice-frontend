@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
-import { ThemeContext, type Surface, type ThemeMode } from './theme-context'
+import { ThemeContext, type ThemeMode } from './theme-context'
+import type { Surface } from '../shared/ui/surface-switch'
 
 const storageKey = 'open-coppice.theme.v1'
 

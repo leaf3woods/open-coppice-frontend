@@ -1,12 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { readApi } from '../../shared/api'
 import { useDocumentTitle } from '../../shared/use-document-title'
-import { SelectField } from '../../shared/ui/controls'
+import { SelectField } from '../../shared/ui/select-field'
 import { BackLink } from '../../shared/ui/navigation'
 import { useSession } from '../session/session-context'
-import { listTopicOptions, type Post, type Topic } from '../library/library-api'
+import { useTopicOptions } from '../library/use-topic-options'
+import { RequestProblem } from '../session/session-problem'
+import { type Post } from '../library/library-api'
 import { DiscussionBodyForm } from './discussion-body-form'
 import './discussions.css'
 
@@ -20,19 +22,7 @@ export function NewDiscussionPage() {
   const topicFromUrl = params.get('topic') ?? ''
   const [topicId, setTopicId] = useState(topicFromUrl)
 
-  const topicChoices = useQuery({
-    queryKey: ['workspace', 'topic-options'],
-    queryFn: ({ signal }) => listTopicOptions(token, signal),
-  })
-  const currentTopic = useQuery({
-    enabled: Boolean(topicId),
-    queryKey: ['workspace', 'topic', topicId],
-    queryFn: ({ signal }) =>
-      readApi<Topic>('forum/topic/' + encodeURIComponent(topicId), {
-        token,
-        signal,
-      }),
-  })
+  const topics = useTopicOptions(token, topicId)
   const create = useMutation({
     mutationFn: (body: string) =>
       readApi<Post>('forum/post', {
@@ -47,25 +37,12 @@ export function NewDiscussionPage() {
     },
   })
 
-  const topics = topicChoices.data ?? []
-  const options = [
-    { value: '', label: '不指定主题' },
-    ...(topicId && !topics.some((topic) => topic.id === topicId)
-      ? [
-          {
-            value: topicId,
-            label: currentTopic.data?.name ?? '当前主题',
-          },
-        ]
-      : []),
-    ...topics.map((topic) => ({ value: topic.id, label: topic.name })),
-  ]
   const backHref =
     '/discussions' +
     (topicFromUrl ? '?topic=' + encodeURIComponent(topicFromUrl) : '')
 
   return (
-    <section className="oc-discussion oc-discussion--new">
+    <section className="oc-page-frame oc-discussion oc-discussion--new">
       <div className="oc-module">
         <header className="oc-module__intro">
           <BackLink to={backHref}>返回讨论</BackLink>
@@ -94,7 +71,7 @@ export function NewDiscussionPage() {
               label="主题"
               optional
               value={topicId}
-              options={options}
+              options={[{ value: '', label: '不指定主题' }, ...topics.options]}
               onChange={setTopicId}
               hint={
                 topicFromUrl
@@ -102,6 +79,13 @@ export function NewDiscussionPage() {
                   : '主题帮助其他人找到这条讨论，可以稍后再补。'
               }
             />
+            {topics.error && (
+              <RequestProblem
+                title="主题选项没有读到"
+                error={topics.error}
+                retry={topics.retry}
+              />
+            )}
           </DiscussionBodyForm>
         </div>
       </div>

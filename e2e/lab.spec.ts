@@ -22,3 +22,30 @@ test('lab remains an isolated design surface with its theme controls', async ({
   await expect(motion).not.toBeChecked()
   await expect(page.locator('.u-lab')).toHaveAttribute('data-motion', 'off')
 })
+
+test('previews shared controls and team interactions without calling the API', async ({
+  page,
+}) => {
+  const requests: string[] = []
+  await page.route('**/api/**', (route) => {
+    requests.push(route.request().url())
+    return route.abort()
+  })
+  await page.goto('/lab')
+  const select = page.getByRole('combobox', { name: '推理强度' })
+  await select.click()
+  await select.press('End')
+  await select.press('Enter')
+  await expect(select).toHaveText('high')
+  await page.getByRole('button', { name: '成员详情' }).click()
+  await page.getByRole('button', { name: /知识助理.*查找资料/ }).click()
+  await expect(page.getByRole('heading', { name: '知识助理' })).toBeVisible()
+  await page.getByRole('link', { name: '智能体授权' }).click()
+  await expect(page.getByLabel('示例凭证')).toBeInViewport()
+  await page.getByRole('button', { name: '成员操作' }).click()
+  await page.getByRole('menuitem', { name: '移出团队' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  expect(requests).toEqual([])
+})

@@ -1,22 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
-import { readApi } from '../../shared/api'
+import { useTopicOptions } from './use-topic-options'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { buttonClassName } from '../../shared/ui/button-class'
-import { SearchField, SelectField } from '../../shared/ui/controls'
+import { SearchField } from '../../shared/ui/search-field'
+import { SelectField } from '../../shared/ui/select-field'
 import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
 import { EntryRow, Pagination } from '../../shared/ui/navigation'
 import { cx } from '../../shared/ui/cx'
 import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
-import {
-  listContent,
-  listTopicOptions,
-  sections,
-  type Section,
-  type Topic,
-} from './library-api'
+import { listContent, sections, type Section } from './library-api'
 import './library.css'
 
 const unitLabels: Record<Section, string> = {
@@ -67,20 +62,7 @@ export function LibraryPage({ section }: { section: Section }) {
     queryFn: ({ signal }) =>
       listContent(section, keyword, topicId, page, token, signal),
   })
-  const topicChoices = useQuery({
-    enabled: section !== 'topics',
-    queryKey: ['workspace', 'topic-options'],
-    queryFn: ({ signal }) => listTopicOptions(token, signal),
-  })
-  const currentTopic = useQuery({
-    enabled: Boolean(topicId),
-    queryKey: ['workspace', 'topic', topicId],
-    queryFn: ({ signal }) =>
-      readApi<Topic>('forum/topic/' + encodeURIComponent(topicId), {
-        token,
-        signal,
-      }),
-  })
+  const topics = useTopicOptions(token, topicId, section !== 'topics')
 
   function runSearch(value: string) {
     const next = new URLSearchParams(params)
@@ -111,21 +93,19 @@ export function LibraryPage({ section }: { section: Section }) {
   clearParams.delete('page')
   const clearHref = clearParams.size ? '?' + clearParams.toString() : '?'
   const filtered = Boolean(keyword || topicId)
-  const topicOptions = topicChoices.data ?? []
-  const hasCurrentTopic = topicOptions.some((topic) => topic.id === topicId)
-  const selectOptions = [
-    { value: '', label: '全部主题' },
-    ...(topicId && !hasCurrentTopic
-      ? [{ value: topicId, label: currentTopic.data?.name ?? '当前主题' }]
-      : []),
-    ...topicOptions.map((topic) => ({ value: topic.id, label: topic.name })),
-  ]
   const newDiscussionHref =
     '/discussions/new' +
     (topicId ? '?topic=' + encodeURIComponent(topicId) : '')
 
   return (
-    <section className={cx('oc-module', 'oc-index', `oc-index--${section}`)}>
+    <section
+      className={cx(
+        'oc-page-frame',
+        'oc-module',
+        'oc-index',
+        `oc-index--${section}`,
+      )}
+    >
       <header className="oc-index__intro oc-module__intro">
         <h1>{copy.name}</h1>
         <p>{copy.intro}</p>
@@ -153,7 +133,7 @@ export function LibraryPage({ section }: { section: Section }) {
               className="oc-index__topic"
               label="主题"
               value={topicId}
-              options={selectOptions}
+              options={[{ value: '', label: '全部主题' }, ...topics.options]}
               onChange={chooseTopic}
             />
           )}
@@ -165,6 +145,13 @@ export function LibraryPage({ section }: { section: Section }) {
           )}
         </div>
 
+        {topics.error && (
+          <RequestProblem
+            title="主题选项没有读到"
+            error={topics.error}
+            retry={topics.retry}
+          />
+        )}
         {result.isPending ? (
           <SkeletonRows label={'正在加载' + copy.name + '…'} />
         ) : result.isError ? (

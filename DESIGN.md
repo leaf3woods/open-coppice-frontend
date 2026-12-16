@@ -122,7 +122,9 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 
 `/lab` 是正式页面的设计对照，但不要把样张当成产品页面。正式页面按任务需要复用其中验证过的组件和状态。
 
-工作台位于 `src/features/lab/understory-lab.tsx` 与 `src/features/lab/understory-lab.css`，内部保留完整的 token 与组件实现，便于做林冠 / 林下对照。正式页面的共享基础位于 `src/shared/ui/`，全局 token 位于 `src/styles.css`。
+工作台位于 `src/features/lab/understory-lab.tsx` 与 `src/features/lab/understory-lab.css`。已上线的控件直接使用 `src/shared/ui/` 的实现，团队卡片复用 `src/features/teams/team-runtime.tsx` 并注入示例成员。运行记录、Tabs 和表格等实验组件留在工作台。全局主题 token 位于 `src/styles.css`。
+
+页头、正文和页脚共用 `--oc-width`，最大宽度 78rem，左右留白随视口在 1rem 到 3rem 之间变化。索引、阅读和工作台共用 `--oc-columns` 与 `--oc-column-gap`，在 900px 及以下改为单列。团队卡片按自身宽度调整内部布局。
 
 ## 视觉素材
 

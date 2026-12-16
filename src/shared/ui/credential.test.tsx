@@ -19,6 +19,7 @@ describe('CredentialField', () => {
           value={secret}
           expiresAt="2027-01-01T00:00:00Z"
           includePrivate={false}
+          allowRecruitment={false}
         />
         <ToastViewport />
       </ToastProvider>,

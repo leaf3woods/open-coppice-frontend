@@ -2,7 +2,7 @@
   position: relative;
   display: grid;
   align-items: center;
-  min-height: calc(100svh - var(--oc-header-height));
+  min-height: clamp(36rem, calc(92svh - var(--oc-header-height)), 52rem);
   overflow: hidden;
   border-bottom: 1px solid var(--u-line);
   background: var(--u-bg);
@@ -14,16 +14,17 @@
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1.14fr) minmax(19rem, 0.86fr);
-  align-items: end;
+  align-items: start;
   gap: clamp(2rem, 5vw, 5.5rem);
-  width: min(100% - 2.5rem, 78rem);
+  width: var(--oc-width);
   margin-inline: auto;
   padding-block: clamp(3rem, 8vh, 5.5rem);
 }
 
 .oc-home-hero__aside {
   display: grid;
-  gap: clamp(1rem, 2.2vh, 1.5rem);
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 
@@ -31,7 +32,7 @@
   font-family: var(--u-font-display);
   font-size: clamp(3.25rem, 5.2vw, 5.15rem);
   font-weight: 600;
-  line-height: 1.02;
+  line-height: 1.16;
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
@@ -42,7 +43,8 @@
 }
 
 .oc-home-hero__lede {
-  max-width: 38rem;
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+  max-width: 32rem;
   color: var(--u-ink-soft);
   font-size: clamp(0.96rem, 1.2vw, 1.05rem);
   line-height: 1.9;
@@ -115,7 +117,7 @@
 .oc-home-paths a small {
   grid-column: 1;
   color: var(--u-ink-soft);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -136,10 +138,10 @@
 
 .oc-home-signal {
   position: absolute;
-  right: -2rem;
+  left: -2rem;
   bottom: -1px;
   z-index: 1;
-  width: min(64vw, 56rem);
+  width: min(54vw, 48rem);
   height: auto;
   pointer-events: none;
 }
@@ -178,7 +180,7 @@
 }
 
 .oc-home-module {
-  width: min(100% - 2.5rem, 78rem);
+  width: var(--oc-width);
   margin-inline: auto;
   padding-block: clamp(2.75rem, 5vw, 4.25rem);
 }
@@ -377,18 +379,14 @@
   }
 
   .oc-home-signal {
-    right: -9rem;
+    left: -9rem;
+    bottom: -6rem;
     width: 38rem;
     opacity: 0.5;
   }
 }
 
 @media (max-width: 640px) {
-  .oc-home-hero__inner,
-  .oc-home-module {
-    width: min(100% - 2rem, 78rem);
-  }
-
   .oc-home-hero h1 {
     font-size: clamp(2.4rem, 10.8vw, 3.6rem);
   }
@@ -428,7 +426,7 @@
   }
 
   .oc-home-signal {
-    right: -11rem;
+    left: -11rem;
     width: 32rem;
   }
 

@@ -3,6 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { Markdown } from './markdown'
 
 describe('Markdown reading body', () => {
+  it.each(['# ', '- ', '1. ', '```ts title=example'])(
+    'keeps incomplete markers as text (%s)',
+    (marker) => {
+      const { container } = render(<Markdown source={marker + '\n正文'} />)
+      expect(container.textContent).toBe(marker.trim() + '正文')
+    },
+  )
+
   it('renders headings, lists, tables and code without HTML injection', () => {
     const { container } = render(
       <Markdown

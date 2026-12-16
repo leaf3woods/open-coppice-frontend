@@ -1,0 +1,227 @@
+/* Buttons */
+
+.oc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: var(--u-radius-control);
+  background: var(--u-primary);
+  color: var(--u-on-primary);
+  font-family: var(--u-font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--u-dur-2) var(--u-ease-out),
+    border-color var(--u-dur-2) var(--u-ease-out),
+    color var(--u-dur-2) var(--u-ease-out),
+    transform var(--u-dur-2) var(--u-ease-out);
+}
+
+.oc-btn:hover:not(:disabled) {
+  background: var(--u-primary-hover);
+  transform: translateY(-1px);
+}
+
+.oc-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 80ms;
+}
+
+.oc-btn:disabled,
+.oc-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.oc-btn[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.82;
+}
+
+.oc-btn--secondary {
+  border-color: var(--u-line-strong);
+  background: transparent;
+  color: var(--u-ink);
+}
+
+.oc-btn--secondary:hover:not(:disabled) {
+  background: var(--u-hover);
+}
+
+.oc-btn--quiet {
+  padding-inline: 0.35rem;
+  background: transparent;
+  color: var(--u-link);
+}
+
+.oc-btn--quiet:hover:not(:disabled) {
+  background: transparent;
+  transform: none;
+}
+
+.oc-btn--danger {
+  border-color: var(--u-danger);
+  background: transparent;
+  color: var(--u-danger);
+}
+
+.oc-btn--danger:hover:not(:disabled) {
+  background: var(--u-danger-bg);
+}
+
+.oc-btn--block {
+  width: 100%;
+}
+
+.oc-btn__label {
+  position: relative;
+  display: inline-block;
+}
+
+.oc-btn--quiet .oc-btn__label::before,
+.oc-btn--quiet .oc-btn__label::after {
+  position: absolute;
+  right: 0;
+  bottom: -0.05em;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  content: '';
+}
+
+.oc-btn--quiet .oc-btn__label::before {
+  opacity: 0.45;
+}
+
+.oc-btn--quiet .oc-btn__label::after {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--u-dur-3) var(--u-ease-out);
+}
+
+.oc-btn--quiet:not(:disabled):hover .oc-btn__label::after,
+.oc-btn--quiet:focus-visible .oc-btn__label::after {
+  transform: scaleX(1);
+}
+
+.oc-btn:not(.oc-btn--secondary):not(.oc-btn--quiet):not(
+    .oc-btn--danger
+  ):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--u-on-primary);
+}
+
+.oc-btn__icon {
+  display: inline-flex;
+  flex: none;
+  transition: transform var(--u-dur-2) var(--u-ease-out);
+}
+
+.oc-btn:hover .oc-btn__icon {
+  transform: translateX(3px);
+}
+
+.oc-btn--quiet:hover .oc-btn__icon,
+.oc-btn--secondary:hover .oc-btn__icon {
+  transform: translateX(3px);
+}
+
+.oc-spinner {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: oc-spin 800ms linear infinite;
+}
+
+/* Icon buttons */
+
+.oc-icon-btn {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--u-radius-control);
+  background: transparent;
+  color: var(--u-ink-soft);
+  transition:
+    background-color var(--u-dur-1) var(--u-ease-out),
+    color var(--u-dur-1) var(--u-ease-out),
+    transform var(--u-dur-2) var(--u-ease-out);
+}
+
+.oc-icon-btn:hover:not(:disabled) {
+  background: var(--u-hover);
+  color: var(--u-ink);
+}
+
+.oc-icon-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.oc-icon-btn:disabled {
+  opacity: 0.35;
+}
+
+.oc-icon-btn--success {
+  background: var(--u-primary);
+  color: var(--u-on-primary);
+}
+
+.oc-icon-btn--success:hover:not(:disabled) {
+  background: var(--u-primary-hover);
+  color: var(--u-on-primary);
+}
+
+.oc-icon-btn--success:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--u-on-primary);
+}
+
+.oc-icon-btn--danger {
+  color: var(--u-danger);
+}
+
+.oc-icon-btn::after {
+  position: absolute;
+  bottom: calc(100% + 0.45rem);
+  left: 50%;
+  z-index: 60;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--u-toast-line);
+  border-radius: 8px;
+  background: var(--u-toast-bg);
+  box-shadow: var(--u-shadow);
+  color: var(--u-toast-ink);
+  content: attr(data-tooltip);
+  font: 500 0.68rem/1.2 var(--u-font-mono);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px) scale(0.98);
+  transition:
+    opacity var(--u-dur-1) var(--u-ease-out),
+    transform var(--u-dur-2) var(--u-ease-out);
+}
+
+.oc-icon-btn:hover::after,
+.oc-icon-btn:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.oc-icon-btn:disabled::after {
+  display: none;
+}

@@ -1,9 +1,3 @@
-.oc-reading {
-  width: min(100% - 2.5rem, 78rem);
-  margin-inline: auto;
-  padding-block: clamp(1.8rem, 4vw, 3.2rem) clamp(4rem, 8vw, 6rem);
-}
-
 .oc-reading__top {
   display: flex;
   flex-wrap: wrap;
@@ -78,9 +72,9 @@
 
 .oc-reading__layout {
   display: grid;
-  grid-template-columns: minmax(0, 16.5rem) minmax(0, 1fr);
+  grid-template-columns: var(--oc-columns);
   align-items: start;
-  gap: clamp(2rem, 6vw, 6rem);
+  gap: var(--oc-column-gap);
   padding-top: clamp(2rem, 4vw, 3rem);
 }
 
@@ -236,7 +230,7 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .oc-reading__layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
@@ -260,11 +254,6 @@
 }
 
 @media (max-width: 640px) {
-  .oc-reading {
-    width: min(100% - 2rem, 78rem);
-    padding-top: 1.2rem;
-  }
-
   .oc-reading__masthead {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;

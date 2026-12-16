@@ -1,12 +1,16 @@
+import './agent-access.css'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { Button, SelectField, Switch, Tag } from '../../shared/ui/controls'
+import { Button } from '../../shared/ui/button'
+import { SelectField } from '../../shared/ui/select-field'
+import { Switch } from '../../shared/ui/fields'
+import { Tag } from '../../shared/ui/controls'
 import { Alert } from '../../shared/ui/feedback'
 import { Dialog } from '../../shared/ui/overlays'
 import { CredentialField } from '../../shared/ui/credential'
 import { useToast } from '../../shared/ui/toast-context'
 import { RequestProblem } from '../session/session-problem'
-import { issueAgentKey, revokeAgentKey, type IssuedKey } from './teams-api'
+import { issueAgentKey, revokeAgentKey } from './teams-api'
 
 type PanelStep = 'settings' | 'issued' | 'revoked'
 
@@ -39,11 +43,12 @@ export function AgentAccessPanel({
   const [hours, setHours] = useState('24')
   const [includePrivate, setIncludePrivate] = useState(false)
   const [recruit, setRecruit] = useState(false)
-  const [issued, setIssued] = useState<IssuedKey | null>(null)
   const [confirm, setConfirm] = useState<'issue' | 'revoke' | null>(null)
 
   const issue = useMutation({
     retry: false,
+    networkMode: 'always',
+    gcTime: 0,
     mutationFn: () =>
       issueAgentKey(
         teamId,
@@ -55,8 +60,7 @@ export function AgentAccessPanel({
         },
         token,
       ),
-    onSuccess: (key) => {
-      setIssued(key)
+    onSuccess: () => {
       setStep('issued')
       setConfirm(null)
       notify({ text: '凭证已签发，旧凭证已经失效。' })
@@ -64,9 +68,11 @@ export function AgentAccessPanel({
   })
   const revoke = useMutation({
     retry: false,
+    networkMode: 'always',
+    gcTime: 0,
     mutationFn: () => revokeAgentKey(teamId, agentId, token),
     onSuccess: () => {
-      setIssued(null)
+      issue.reset()
       setStep('revoked')
       setConfirm(null)
       notify({ text: '授权已撤销，旧凭证无法再使用。' })
@@ -83,12 +89,14 @@ export function AgentAccessPanel({
 
   function finish() {
     setStep('settings')
-    setIssued(null)
+    issue.reset()
+    revoke.reset()
     setRecruit(false)
     setIncludePrivate(false)
     setHours('24')
   }
 
+  const issued = issue.data
   const title =
     step === 'issued'
       ? '凭证已签发'
@@ -195,6 +203,7 @@ export function AgentAccessPanel({
           </Alert>
           <CredentialField
             value={issued.key}
+            allowRecruitment={issued.allowRecruitment}
             expiresAt={issued.expiresAt}
             includePrivate={issued.includePrivate}
           />

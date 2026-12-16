@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { Button, SearchField, SelectField } from './controls'
+import { Button } from './button'
+import { SearchField } from './search-field'
+import { SelectField } from './select-field'
 
 describe('Understory controls', () => {
   it('submits a trimmed search and clears through the quiet action', async () => {

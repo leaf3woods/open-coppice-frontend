@@ -1,5 +1,7 @@
+import './credential.css'
 import { useEffect, useId, useRef, useState } from 'react'
-import { IconButton, Tag } from './controls'
+import { IconButton } from './button'
+import { Tag } from './controls'
 import { useToast } from './toast-context'
 
 const expiryFormat = new Intl.DateTimeFormat('zh-CN', {
@@ -11,11 +13,13 @@ export function CredentialField({
   value,
   expiresAt,
   includePrivate,
+  allowRecruitment,
   label = '新凭证',
 }: {
   value: string
   expiresAt: string
   includePrivate: boolean
+  allowRecruitment: boolean
   label?: string
 }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
@@ -80,7 +84,7 @@ export function CredentialField({
             ? '有效期未知'
             : '有效期至 ' + expiryFormat.format(expires)}
         </Tag>
-        <Tag>只读</Tag>
+        <Tag>{allowRecruitment ? '可招募成员' : '只读'}</Tag>
         <Tag tone="quiet">{includePrivate ? '含私人内容' : '不含私人内容'}</Tag>
         <Tag tone="quiet">仅显示一次</Tag>
       </div>

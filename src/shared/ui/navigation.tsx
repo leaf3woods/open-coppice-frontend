@@ -81,6 +81,15 @@ export function Pagination({
   label: string
   href: (page: number) => string
 }) {
+  if (page > Math.max(1, pages)) {
+    return (
+      <nav className="oc-pagination" aria-label={label}>
+        <Link className="oc-page" to={href(1)}>
+          回到第一页
+        </Link>
+      </nav>
+    )
+  }
   if (pages <= 1) return null
   const safePage = Math.min(Math.max(page, 1), pages)
   const items = pageNumbers(safePage, pages)

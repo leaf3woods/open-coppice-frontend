@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { readApi } from '../../shared/api'
 import { useDocumentTitle } from '../../shared/use-document-title'
-import { SelectField, Tag } from '../../shared/ui/controls'
+import { SelectField } from '../../shared/ui/select-field'
+import { Tag } from '../../shared/ui/controls'
 import { SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
 import { Markdown } from '../../shared/ui/markdown'
@@ -15,7 +16,6 @@ import {
   sections,
   type Article,
   type KnowledgeSection,
-  type Skill,
   type SkillBody,
   type ArticleBody,
 } from './library-api'
@@ -50,20 +50,12 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
         signal,
       }),
   })
-  const skill = useQuery({
-    enabled: section === 'skills',
-    queryKey: ['workspace', 'skills', id, 'summary'],
-    queryFn: ({ signal }) =>
-      readApi<Skill[]>('skill?limit=50', { token, signal }),
-    select: (items) => items.find((item) => item.id === id),
-  })
 
   const data = body.data
   const title =
     data && isArticleBody(data)
       ? data.title
-      : (skill.data?.title ??
-        (section === 'skills' ? 'Skill 正文' : '文章正文'))
+      : (data?.skillTitle ?? (section === 'skills' ? 'Skill 正文' : '文章正文'))
   useDocumentTitle(title || copy.name)
 
   const versionOptions = [
@@ -100,7 +92,7 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
     (defaultParams.size ? '?' + defaultParams.toString() : '')
 
   return (
-    <article className="oc-reading">
+    <article className="oc-page-frame oc-reading">
       <div className="oc-reading__top">
         <BackLink to={backHref}>返回{copy.name}</BackLink>
         <span className="oc-reading__type">

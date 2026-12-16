@@ -1,21 +1,12 @@
+import './team-runtime.css'
 import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import {
-  Avatar,
-  Button,
-  IconButton,
-  Status,
-  Tag,
-} from '../../shared/ui/controls'
+import { Avatar, Status, Tag } from '../../shared/ui/controls'
+import { Button, IconButton } from '../../shared/ui/button'
 import { buttonClassName } from '../../shared/ui/button-class'
 import { Icon } from '../../shared/ui/icon'
 import { orFallback } from '../../shared/text'
-import {
-  agentHref,
-  type AgentSummary,
-  type TeamAgent,
-  type TeamDetails,
-} from './teams-api'
+import type { AgentSummary, TeamAgent, TeamDetails } from './teams-api'
 
 const detailLabels = { 1: '简洁', 2: '均衡', 3: '详细' } as const
 
@@ -27,6 +18,7 @@ export function TeamRuntimeCard({
   activeAgentId,
   onSelectAgent,
   onEditTeam,
+  newAgentHref,
   headingLevel = 1,
   children,
 }: {
@@ -37,6 +29,7 @@ export function TeamRuntimeCard({
   activeAgentId: string
   onSelectAgent: (id: string) => void
   onEditTeam: () => void
+  newAgentHref: string
   headingLevel?: 1 | 2
   children: ReactNode
 }) {
@@ -52,15 +45,12 @@ export function TeamRuntimeCard({
           <div>
             <div className="oc-team-card__title-row">
               {headingLevel === 2 ? <h2>{team.name}</h2> : <h1>{team.name}</h1>}
-              <Tag>团队</Tag>
             </div>
             <p>{orFallback(team.description, '还没有描述。')}</p>
           </div>
         </div>
         <div className="oc-team-card__side">
-          <Status online={Boolean(leader)}>
-            {leader ? '队长已就位' : '待指定队长'}
-          </Status>
+          {leader && <Status>队长已就位</Status>}
           <IconButton icon="edit" label="编辑团队" onClick={onEditTeam} />
         </div>
       </header>
@@ -72,7 +62,9 @@ export function TeamRuntimeCard({
           </div>
           <div>
             <dt>队长</dt>
-            <dd>{leader?.name ?? '未指定'}</dd>
+            <dd>
+              {leader?.name ?? <Status online={false}>待指定队长</Status>}
+            </dd>
           </div>
           <div>
             <dt>工作区</dt>
@@ -132,7 +124,7 @@ export function TeamRuntimeCard({
             <li className="oc-team-member-add">
               <Link
                 className="oc-team-add"
-                to={'/teams/' + encodeURIComponent(team.id) + '/agents/new'}
+                to={newAgentHref}
                 aria-label="新增智能体"
                 title="新增智能体"
               >
@@ -148,7 +140,8 @@ export function TeamRuntimeCard({
 }
 
 export function AgentRuntimeView({
-  teamId,
+  profileHref,
+  accessHref,
   agent,
   isLeader,
   detail,
@@ -159,7 +152,8 @@ export function AgentRuntimeView({
   leaderPending,
   leaderDisabled,
 }: {
-  teamId: string
+  profileHref: string
+  accessHref: string
   agent: AgentSummary
   isLeader: boolean
   detail: TeamAgent | undefined
@@ -171,7 +165,6 @@ export function AgentRuntimeView({
   leaderDisabled: boolean
 }) {
   const preferences = detail?.preferences
-  const link = agentHref(teamId, agent.id)
   const responseDetail = preferences?.responseDetail
 
   return (
@@ -241,10 +234,10 @@ export function AgentRuntimeView({
       )}
 
       <div className="oc-agent-view__actions">
-        <Link className={buttonClassName('secondary')} to={link}>
+        <Link className={buttonClassName('secondary')} to={profileHref}>
           编辑资料
         </Link>
-        <Link className={buttonClassName('quiet')} to={link + '#access'}>
+        <Link className={buttonClassName('quiet')} to={accessHref}>
           <span className="oc-btn__label">智能体授权</span>
           <span className="oc-btn__icon" aria-hidden="true">
             <Icon name="key" size={16} />

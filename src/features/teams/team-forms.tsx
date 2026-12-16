@@ -1,12 +1,10 @@
+import './team-forms.css'
 import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import type { Team, TeamAgent } from './teams-api'
-import {
-  Button,
-  SelectField,
-  TextAreaField,
-  TextField,
-} from '../../shared/ui/controls'
+import { Button } from '../../shared/ui/button'
+import { SelectField } from '../../shared/ui/select-field'
+import { TextAreaField, TextField } from '../../shared/ui/fields'
 import { RequestProblem } from '../session/session-problem'
 import { responseDetail, type AgentFormPayload } from './agent-form-payload'
 

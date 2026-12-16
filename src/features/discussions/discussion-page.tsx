@@ -10,6 +10,7 @@ import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
 import {
   formatDate,
+  firstLine,
   type Comment,
   type Page,
   type Post,
@@ -58,12 +59,7 @@ export function DiscussionPage() {
     },
   })
 
-  const title = post.data
-    ? (post.data.body
-        .split('\n')
-        .find((line) => line.trim())
-        ?.trim() ?? '讨论')
-    : '讨论'
+  const title = firstLine(post.data?.body ?? '') || '讨论'
   useDocumentTitle(title)
 
   function repliesHref(value: number) {
@@ -74,7 +70,7 @@ export function DiscussionPage() {
   }
 
   return (
-    <article className="oc-discussion">
+    <article className="oc-page-frame oc-discussion">
       <section className="oc-discussion__section">
         <div className="oc-module">
           <header className="oc-module__intro">
@@ -121,82 +117,84 @@ export function DiscussionPage() {
         </div>
       </section>
 
-      <section className="oc-discussion__section">
-        <div className="oc-module">
-          <header className="oc-module__intro">
-            <h2>回复</h2>
-            <p>回复会按时间留在这里。</p>
-            <a className="oc-discussion__jump" href="#reply">
-              跳到写下回复
-            </a>
-          </header>
-          <div className="oc-module__body" id="reply">
-            {comments.isPending ? (
-              <SkeletonRows label="正在加载回复…" rows={3} />
-            ) : comments.isError ? (
-              <RequestProblem
-                error={comments.error}
-                retry={() => void comments.refetch()}
-                title="回复没有读到"
-              />
-            ) : (
-              <>
-                {comments.data.content.length > 0 ? (
-                  <ol className="oc-replies">
-                    {comments.data.content.map((comment) => (
-                      <li className="oc-reply" key={comment.id}>
-                        <span className="oc-reply__dot" aria-hidden="true" />
-                        <div className="oc-reply__content">
-                          <p className="oc-reply__meta">
-                            回复 · {formatDate(comment.creationTime)}
-                          </p>
-                          <Markdown source={comment.body} />
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <EmptyState title="还没有回复。">
-                    把复核结果、反例或补充证据写下来，让这条讨论继续生长。
-                  </EmptyState>
-                )}
-                <div className="oc-discussion__replies-footer">
-                  <p className="oc-result-count" role="status">
-                    共 {comments.data.totalItems} 条回复
-                  </p>
-                  <Pagination
-                    page={page}
-                    pages={comments.data.totalPages}
-                    label="回复分页"
-                    href={repliesHref}
-                  />
-                </div>
-              </>
-            )}
+      {post.isSuccess && (
+        <section className="oc-discussion__section">
+          <div className="oc-module">
+            <header className="oc-module__intro">
+              <h2>回复</h2>
+              <p>回复会按时间留在这里。</p>
+              <a className="oc-discussion__jump" href="#reply">
+                跳到写下回复
+              </a>
+            </header>
+            <div className="oc-module__body">
+              {comments.isPending ? (
+                <SkeletonRows label="正在加载回复…" rows={3} />
+              ) : comments.isError ? (
+                <RequestProblem
+                  error={comments.error}
+                  retry={() => void comments.refetch()}
+                  title="回复没有读到"
+                />
+              ) : (
+                <>
+                  {comments.data.content.length > 0 ? (
+                    <ol className="oc-replies">
+                      {comments.data.content.map((comment) => (
+                        <li className="oc-reply" key={comment.id}>
+                          <span className="oc-reply__dot" aria-hidden="true" />
+                          <div className="oc-reply__content">
+                            <p className="oc-reply__meta">
+                              回复 · {formatDate(comment.creationTime)}
+                            </p>
+                            <Markdown source={comment.body} />
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <EmptyState title="还没有回复。">
+                      把复核结果、反例或补充证据写下来，让这条讨论继续生长。
+                    </EmptyState>
+                  )}
+                  <div className="oc-discussion__replies-footer">
+                    <p className="oc-result-count" role="status">
+                      共 {comments.data.totalItems} 条回复
+                    </p>
+                    <Pagination
+                      page={page}
+                      pages={comments.data.totalPages}
+                      label="回复分页"
+                      href={repliesHref}
+                    />
+                  </div>
+                </>
+              )}
 
-            {notice && (
-              <Alert tone="success" className="oc-discussion__notice">
-                {notice}
-              </Alert>
-            )}
-            <div className="oc-discussion__composer">
-              <h3>写下回复</h3>
-              <DiscussionBodyForm
-                key={formVersion}
-                label="回复正文"
-                action="发布回复"
-                pendingLabel="发送中…"
-                pending={reply.isPending}
-                error={reply.error}
-                onSubmit={(body) => {
-                  setNotice('')
-                  reply.mutate(body)
-                }}
-              />
+              {notice && (
+                <Alert tone="success" className="oc-discussion__notice">
+                  {notice}
+                </Alert>
+              )}
+              <div className="oc-discussion__composer" id="reply">
+                <h3>写下回复</h3>
+                <DiscussionBodyForm
+                  key={id + '/' + String(formVersion)}
+                  label="回复正文"
+                  action="发布回复"
+                  pendingLabel="发送中…"
+                  pending={reply.isPending}
+                  error={reply.error}
+                  onSubmit={(body) => {
+                    setNotice('')
+                    reply.mutate(body)
+                  }}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </article>
   )
 }

@@ -44,13 +44,11 @@ export function TeamsPage() {
   }
 
   return (
-    <section className="oc-team-page">
+    <section className="oc-page-frame oc-team-page">
       <header className="oc-team-page__head">
         <div>
           <h1>我的团队</h1>
-          <p>
-            团队共享工作区和协作方式。每个团队卡片里可以直接查看成员、切换智能体，并管理队长与授权。
-          </p>
+          <p>查看团队工作区，管理智能体、队长和访问权限。</p>
         </div>
         <Link className={buttonClassName()} to="/teams/new">
           <Icon name="plus" size={17} />
@@ -96,7 +94,7 @@ export function TeamsPage() {
               {teams.data.content.map((team) => (
                 <li key={team.id}>
                   <TeamWorkspaceCard
-                    teamId={team.id}
+                    data={team}
                     token={token}
                     headingLevel={2}
                   />
@@ -108,12 +106,14 @@ export function TeamsPage() {
             <p className="oc-result-count" role="status">
               共 {teams.data.totalItems} 个团队
             </p>
-            <Pagination
-              page={page}
-              pages={teams.data.totalPages}
-              label="团队列表分页"
-              href={pageHref}
-            />
+            {teams.data.content.length > 0 && (
+              <Pagination
+                page={page}
+                pages={teams.data.totalPages}
+                label="团队列表分页"
+                href={pageHref}
+              />
+            )}
           </footer>
         </>
       )}
@@ -133,13 +133,13 @@ export function NewTeamPage() {
       workspace: string | null
     }) => createTeam(fields, session?.token ?? ''),
     onSuccess: (team) => {
-      void client.invalidateQueries({ queryKey: teamsKeys.lists })
+      void client.invalidateQueries({ queryKey: teamsKeys.lists() })
       void navigate(teamHref(team.id), { replace: true })
     },
   })
 
   return (
-    <section className="oc-team-page">
+    <section className="oc-page-frame oc-team-page">
       <header className="oc-team-page__head">
         <div>
           <BackLink to="/teams">返回我的团队</BackLink>

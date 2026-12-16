@@ -56,7 +56,7 @@ export type ArticleBody = ArticleHeader & {
   body: string
   changeSummary?: string | null
 }
-export type SkillBody = SkillHeader & { body: string }
+export type SkillBody = SkillHeader & { body: string; skillTitle?: string }
 export interface Article {
   id: string
   sourcePostId: string

@@ -1,0 +1,29 @@
+.oc-team-form-card {
+  max-width: 48rem;
+}
+
+.oc-team-form,
+.oc-agent-form {
+  display: grid;
+  gap: 1.35rem;
+  max-width: 46rem;
+}
+
+.oc-agent-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+}
+
+.oc-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+@media (max-width: 900px) {
+  .oc-agent-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

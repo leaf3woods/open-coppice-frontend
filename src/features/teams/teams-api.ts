@@ -7,6 +7,7 @@ export interface AccessRequest {
   includePrivate: boolean
 }
 export interface IssuedKey {
+  allowRecruitment: boolean
   key: string
   expiresAt: string
   includePrivate: boolean
@@ -35,6 +36,7 @@ export interface AgentSummary {
 
 export interface TeamDetails extends Team {
   agents: AgentSummary[]
+  activeAgent?: TeamAgent | null
 }
 
 export type ResponseDetail = 1 | 2 | 3
@@ -65,16 +67,18 @@ export interface AgentProfile {
 }
 
 interface TeamList {
-  content: Team[]
+  content: TeamDetails[]
   totalItems: number
   totalPages: number
 }
 
 export const teamsKeys = {
-  lists: ['workspace', 'teams', 'list'] as const,
-  detail: (id: string) => ['workspace', 'teams', 'detail', id] as const,
+  all: ['workspace', 'teams'] as const,
+  lists: () => [...teamsKeys.all, 'list'] as const,
+  detail: (id: string) => [...teamsKeys.all, 'detail', id] as const,
+  agents: (id: string) => [...teamsKeys.all, 'agent', id] as const,
   agent: (id: string, agentId: string) =>
-    ['workspace', 'teams', 'agent', id, agentId] as const,
+    [...teamsKeys.agents(id), agentId] as const,
 }
 
 const teamPath = (id: string) => 'agent-team/' + encodeURIComponent(id)
@@ -91,10 +95,10 @@ export function agentHref(id: string, agentId: string) {
 
 export function teamListQuery(page: number, token: string) {
   return queryOptions({
-    queryKey: [...teamsKeys.lists, page],
+    queryKey: [...teamsKeys.lists(), page],
     queryFn: ({ signal }) =>
       readApi<TeamList>(
-        'agent-team?pageSize=20&pageIndex=' + String(page - 1),
+        'agent-team/cards?pageSize=20&pageIndex=' + String(page - 1),
         { token, signal },
       ),
   })
@@ -177,6 +181,7 @@ export async function issueAgentKey(
     typeof data.key !== 'string' ||
     !data.key ||
     data.includePrivate !== body.includePrivate ||
+    data.allowRecruitment !== (body.allowRecruitment ?? false) ||
     !Number.isFinite(Date.parse(data.expiresAt))
   ) {
     throw new ApiError(502, '未能核对签发结果，请撤销凭证后重试。')

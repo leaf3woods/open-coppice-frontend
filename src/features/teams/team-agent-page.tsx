@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useDocumentTitle } from '../../shared/use-document-title'
-import { Avatar, Button, Status, Tag } from '../../shared/ui/controls'
+import { Avatar, Status, Tag } from '../../shared/ui/controls'
+import { Button } from '../../shared/ui/button'
 import { SkeletonRows } from '../../shared/ui/feedback'
 import { Dialog } from '../../shared/ui/overlays'
 import { useToast } from '../../shared/ui/toast-context'
@@ -81,6 +82,7 @@ export function NewTeamAgentPage() {
     onSuccess: (agent) => {
       client.setQueryData(teamsKeys.agent(teamId, agent.id), agent)
       void client.invalidateQueries({ queryKey: teamsKeys.detail(teamId) })
+      void client.invalidateQueries({ queryKey: teamsKeys.lists() })
       notify({ text: '智能体已创建。' })
       void navigate(agentHref(teamId, agent.id), { replace: true })
     },
@@ -88,7 +90,7 @@ export function NewTeamAgentPage() {
 
   if (team.isError) {
     return (
-      <section className="oc-team-page">
+      <section className="oc-page-frame oc-team-page">
         <BackLink to={teamHref(teamId)}>返回团队</BackLink>
         <RequestProblem
           error={team.error}
@@ -100,7 +102,7 @@ export function NewTeamAgentPage() {
   }
 
   return (
-    <section className="oc-team-page">
+    <section className="oc-page-frame oc-team-page">
       <BackLink to={teamHref(teamId)}>返回团队</BackLink>
       <header className="oc-team-page__head">
         <div>
@@ -164,7 +166,7 @@ function AgentWorkspace({
       updateTeamAgent(teamId, agentId, profile, token),
     onSuccess: (saved) => {
       client.setQueryData(teamsKeys.agent(teamId, agentId), saved)
-      void client.invalidateQueries({ queryKey: ['workspace', 'teams'] })
+      void client.invalidateQueries({ queryKey: teamsKeys.all })
       setMode('view')
       notify({ text: '智能体资料已保存。' })
     },
@@ -190,14 +192,14 @@ function AgentWorkspace({
       })
       setConfirmRemove(false)
       notify({ text: '成员已移除。' })
-      await client.invalidateQueries({ queryKey: ['workspace', 'teams'] })
+      await client.invalidateQueries({ queryKey: teamsKeys.all })
       void navigate(teamHref(teamId), { replace: true })
     },
   })
 
   if (agent.isPending) {
     return (
-      <section className="oc-team-page">
+      <section className="oc-page-frame oc-team-page">
         <BackLink to={teamHref(teamId)}>返回团队</BackLink>
         <div className="oc-team-card oc-team-card--loading">
           <SkeletonRows label="正在加载智能体…" rows={4} />
@@ -208,7 +210,7 @@ function AgentWorkspace({
 
   if (agent.isError) {
     return (
-      <section className="oc-team-page">
+      <section className="oc-page-frame oc-team-page">
         <BackLink to={teamHref(teamId)}>返回团队</BackLink>
         <RequestProblem
           error={agent.error}
@@ -223,7 +225,7 @@ function AgentWorkspace({
   const profile = profileValues(data)
 
   return (
-    <section className="oc-team-page oc-agent-page">
+    <section className="oc-page-frame oc-team-page oc-agent-page">
       <BackLink to={teamHref(teamId)}>返回团队</BackLink>
       <header className="oc-panel oc-agent-head">
         <Avatar name={data.name} size="large" />

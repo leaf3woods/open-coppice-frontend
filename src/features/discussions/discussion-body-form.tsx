@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ApiError, errorMessage } from '../../shared/api'
-import { Button, TextAreaField } from '../../shared/ui/controls'
+import { Button } from '../../shared/ui/button'
+import { TextAreaField } from '../../shared/ui/fields'
 import { Alert } from '../../shared/ui/feedback'
 import { RequestProblem } from '../session/session-problem'
 

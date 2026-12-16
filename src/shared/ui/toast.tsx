@@ -64,8 +64,8 @@ export function ToastViewport() {
               className="oc-toast__action"
               type="button"
               onClick={() => {
-                toast.action?.onClick()
                 dismiss()
+                toast.action?.onClick()
               }}
             >
               {toast.action.label}

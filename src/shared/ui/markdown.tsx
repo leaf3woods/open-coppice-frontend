@@ -1,3 +1,4 @@
+import './markdown.css'
 import type { ReactNode } from 'react'
 
 type Block =
@@ -117,7 +118,9 @@ function parse(source: string): Block[] {
       continue
     }
 
-    const paragraph: string[] = []
+    // All block parsers declined this line. Consume it even if it resembles a block opener.
+    const paragraph = [line.trim()]
+    index += 1
     while (index < lines.length) {
       const next = lines[index] ?? ''
       if (

@@ -1,0 +1,128 @@
+/* Long-form body */
+
+.oc-prose {
+  max-width: 70ch;
+  color: var(--u-ink);
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+
+.oc-prose > * + * {
+  margin-top: 1.15rem;
+}
+
+.oc-prose h2,
+.oc-prose h3,
+.oc-prose h4 {
+  font-family: var(--u-font-display);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.oc-prose h2 {
+  margin-top: 2.3rem;
+  font-size: 1.55rem;
+}
+
+.oc-prose h3 {
+  margin-top: 1.9rem;
+  font-size: 1.28rem;
+}
+
+.oc-prose h4 {
+  margin-top: 1.5rem;
+  font-size: 1.08rem;
+}
+
+.oc-prose p {
+  text-wrap: pretty;
+}
+
+.oc-prose ul,
+.oc-prose ol {
+  display: grid;
+  gap: 0.55rem;
+  padding-left: 1.4rem;
+  list-style: disc;
+}
+
+.oc-prose ol {
+  list-style: decimal;
+}
+
+.oc-prose li {
+  padding-left: 0.25rem;
+}
+
+.oc-prose li::marker {
+  color: var(--u-link);
+  font-family: var(--u-font-mono);
+  font-size: 0.82em;
+}
+
+.oc-prose blockquote {
+  margin-inline: 0;
+  padding: 0.15rem 0 0.15rem 1rem;
+  border-left: 1px solid var(--u-line-strong);
+  color: var(--u-ink-soft);
+}
+
+.oc-prose pre {
+  max-width: 100%;
+  margin: 1.4rem 0 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  border: 1px solid var(--u-line);
+  border-radius: var(--u-radius-control);
+  background: var(--u-bg-raised);
+  color: var(--u-ink);
+  font: 0.8rem/1.7 var(--u-font-mono);
+  tab-size: 2;
+}
+
+.oc-prose pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.oc-prose__table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--u-line);
+  border-radius: var(--u-radius-control);
+}
+
+.oc-prose__table:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--u-focus);
+}
+
+.oc-prose table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.oc-prose th,
+.oc-prose td {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--u-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.oc-prose thead th {
+  background: var(--u-bg);
+  color: var(--u-ink-soft);
+  font: 500 0.68rem/1.3 var(--u-font-mono);
+  letter-spacing: 0.04em;
+}
+
+.oc-prose tbody tr:last-child td {
+  border-bottom: 0;
+}

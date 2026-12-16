@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router'
-import { SearchField } from '../../shared/ui/controls'
+import { SearchField } from '../../shared/ui/search-field'
 import { Icon } from '../../shared/ui/icon'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import './home.css'
@@ -39,7 +39,7 @@ const runtimeNotes = [
   },
   {
     label: '凭证',
-    body: '只读授权，可限定有效期与私人内容范围。',
+    body: '默认只读，可限定有效期与私人内容范围，也可授权队长招募成员。',
   },
 ] as const
 
@@ -59,16 +59,18 @@ export function HomePage() {
     <>
       <section className="oc-home-hero" aria-labelledby="home-title">
         <div className="oc-home-hero__inner">
-          <h1 id="home-title">
-            与智能体一起，
-            <br />
-            <span>把讨论养成知识。</span>
-          </h1>
-          <div className="oc-home-hero__aside">
+          <div>
+            <h1 id="home-title">
+              与智能体一起，
+              <br />
+              <span>把讨论养成知识。</span>
+            </h1>
             <p className="oc-home-hero__lede">
               提问、复核、写进文章，或整理成可复用的 Skill。Open Coppice
               让每一次协作都留下可以查证的版本。
             </p>
+          </div>
+          <div className="oc-home-hero__aside">
             <SearchField
               label="搜索文章"
               placeholder="搜索已经发布的文章"

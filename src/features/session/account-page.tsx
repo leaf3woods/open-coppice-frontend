@@ -3,7 +3,8 @@ import { useState, type SubmitEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, errorMessage, readApi } from '../../shared/api'
 import { useDocumentTitle } from '../../shared/use-document-title'
-import { Button, TextField } from '../../shared/ui/controls'
+import { Button } from '../../shared/ui/button'
+import { TextField } from '../../shared/ui/fields'
 import { Alert } from '../../shared/ui/feedback'
 import { useSession } from './session-context'
 import { RequestProblem } from './session-problem'
@@ -139,7 +140,7 @@ function AccountForm({ register }: { register: boolean }) {
         : null
 
   return (
-    <section className="oc-auth">
+    <section className="oc-page-frame oc-auth">
       <div className="oc-module">
         <header className="oc-module__intro oc-auth__intro">
           <h1>{register ? '注册' : '登录'}</h1>
