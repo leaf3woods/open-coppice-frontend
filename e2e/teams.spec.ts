@@ -40,9 +40,22 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
     },
   ])
 
+  const knowledge = page.getByRole('button', { name: '管理团队知识' })
+  await knowledge.click()
+  await dialog.getByRole('checkbox', { name: 'RWC' }).check()
+  await dialog.getByRole('button', { name: '保存关联' }).click()
+  await expect(knowledge).toHaveText('1 个主题')
+  await page.reload()
+  await knowledge.click()
+  await expect(dialog.getByRole('checkbox', { name: 'RWC' })).toBeChecked()
+  await dialog.getByRole('checkbox', { name: 'RWC' }).uncheck()
+  await dialog.getByRole('button', { name: '保存关联' }).click()
+  await expect(knowledge).toHaveText('关联主题')
+
   await page.getByRole('link', { name: '新增智能体', exact: true }).click()
   await expect(page).toHaveURL(/\/teams\/team-1\/agents\/new$/)
   await page.getByLabel('显示名称').fill('发布智能体')
+  await page.getByLabel(/^个人档案/).fill('**复核发布**')
   await page.getByLabel(/^模型/).fill('custom')
   await choose(page, '推理强度', 'medium')
   await page.getByRole('button', { name: '创建智能体' }).click()
@@ -66,7 +79,7 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
   expect(teamApi.calls.agentUpdates).toEqual([
     {
       name: '复核智能体',
-      description: '',
+      profile: '**复核发布**',
       preferences: {
         model: null,
         reasoningEffort: 'high',
@@ -104,7 +117,7 @@ test('sets and clears a leader, then removes the member with confirmation', asyn
         id: agentId,
         name: '发布复核',
         isEnabled: true,
-        description: '复核发布清单。',
+        profile: '复核发布清单。',
         preferences: { reasoningEffort: 'high' },
       },
     ],
@@ -227,14 +240,14 @@ test('loads a populated grid in one request and fetches only newly selected memb
       {
         id: agentId,
         name: '组长',
-        description: '复核',
+        profile: '复核',
         isEnabled: true,
         preferences: { model: 'default-demo' },
       },
       {
         id: 'other',
         name: '助理',
-        description: '整理',
+        profile: '整理',
         isEnabled: true,
         preferences: { model: 'second-demo' },
       },

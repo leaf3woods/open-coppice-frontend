@@ -20,7 +20,7 @@ test('agent credentials require confirmation, stay out of storage, copy, and can
         id: agentId,
         name: '知识助理',
         isEnabled: true,
-        description: '查找资料，复核来源。',
+        profile: '查找资料，复核来源。',
         preferences: {
           model: 'custom',
           reasoningEffort: 'high',

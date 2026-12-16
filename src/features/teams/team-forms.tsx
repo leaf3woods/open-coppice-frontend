@@ -136,7 +136,7 @@ export function AgentForm({
 }) {
   const preferences = agent?.preferences
   const [name, setName] = useState(agent?.name ?? '')
-  const [description, setDescription] = useState(agent?.description ?? '')
+  const [profile, setProfile] = useState(agent?.profile ?? '')
   const [model, setModel] = useState(preferences?.model ?? '')
   const [reasoning, setReasoning] = useState(preferences?.reasoningEffort ?? '')
   const [language, setLanguage] = useState(preferences?.preferredLanguage ?? '')
@@ -155,7 +155,7 @@ export function AgentForm({
     if (!trimmed || pending) return
     const payload: AgentFormPayload = {
       name: trimmed,
-      description: description.trim(),
+      profile: profile.trim(),
       preferences: {
         model: model.trim() || null,
         reasoningEffort: reasoning || null,
@@ -183,16 +183,16 @@ export function AgentForm({
         }}
       />
       <TextAreaField
-        id={`${idPrefix}-description`}
-        name="description"
-        label="职责简介"
+        id={`${idPrefix}-profile`}
+        name="profile"
+        label="个人档案（Markdown）"
         optional
-        rows={3}
+        rows={7}
         maxLength={2000}
-        value={description}
-        placeholder="例如：复核发布清单和回滚步骤"
+        value={profile}
+        placeholder="描述身份、专业背景、性格与职责"
         onChange={(event) => {
-          setDescription(event.target.value)
+          setProfile(event.target.value)
         }}
       />
       <div className="oc-agent-form__grid">

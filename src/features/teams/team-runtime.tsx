@@ -18,6 +18,7 @@ export function TeamRuntimeCard({
   activeAgentId,
   onSelectAgent,
   onEditTeam,
+  onKnowledge,
   newAgentHref,
   headingLevel = 1,
   children,
@@ -29,6 +30,7 @@ export function TeamRuntimeCard({
   activeAgentId: string
   onSelectAgent: (id: string) => void
   onEditTeam: () => void
+  onKnowledge?: () => void
   newAgentHref: string
   headingLevel?: 1 | 2
   children: ReactNode
@@ -70,6 +72,23 @@ export function TeamRuntimeCard({
             <dt>工作区</dt>
             <dd>{orFallback(team.workspace, '未设置')}</dd>
           </div>
+          {onKnowledge && (
+            <div>
+              <dt>知识</dt>
+              <dd>
+                <button
+                  type="button"
+                  className="oc-knowledge-trigger"
+                  onClick={onKnowledge}
+                  aria-label="管理团队知识"
+                >
+                  {team.knowledgeTopics?.length
+                    ? String(team.knowledgeTopics.length) + ' 个主题'
+                    : '关联主题'}
+                </button>
+              </dd>
+            </div>
+          )}
         </dl>
         <IconButton
           id={triggerId}
@@ -107,7 +126,7 @@ export function TeamRuntimeCard({
                   <span className="oc-team-member__copy">
                     <span className="oc-team-member__name">{member.name}</span>
                     <span className="oc-team-member__detail">
-                      {orFallback(member.description, '还没有职责说明。')}
+                      {orFallback(member.profile, '还没有个人档案。')}
                     </span>
                   </span>
                   <Tag
@@ -181,7 +200,7 @@ export function AgentRuntimeView({
               {agent.isEnabled ? '已启用' : '已停用'}
             </Status>
           </div>
-          <p>{orFallback(agent.description, '还没有职责说明。')}</p>
+          <p>{orFallback(agent.profile, '还没有个人档案。')}</p>
         </div>
       </div>
 

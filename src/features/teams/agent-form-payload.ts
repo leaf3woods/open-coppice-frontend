@@ -2,7 +2,7 @@ import type { AgentPreferences, ResponseDetail } from './teams-api'
 
 export interface AgentFormPayload {
   name: string
-  description: string
+  profile: string
   preferences: AgentPreferences
 }
 
@@ -16,7 +16,7 @@ export function responseDetail(value: string): ResponseDetail | null {
 export function agentPayloadToProfile(payload: AgentFormPayload) {
   return {
     name: payload.name,
-    description: payload.description,
+    profile: payload.profile,
     preferences: payload.preferences,
   }
 }

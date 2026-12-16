@@ -31,10 +31,17 @@ export interface AgentSummary {
   id: string
   name: string
   isEnabled: boolean
-  description?: string | null
+  profile?: string | null
+}
+
+export interface KnowledgeTopic {
+  id: string
+  name: string
+  isEnabled: boolean
 }
 
 export interface TeamDetails extends Team {
+  knowledgeTopics?: KnowledgeTopic[]
   agents: AgentSummary[]
   activeAgent?: TeamAgent | null
 }
@@ -56,12 +63,12 @@ export interface TeamAgent extends AgentSummary {
 
 export interface AgentCredentials {
   preferences: AgentPreferences
-  description?: string
+  profile?: string
   name: string
 }
 
 export interface AgentProfile {
-  description?: string
+  profile?: string
   name: string
   preferences: AgentPreferences
 }
@@ -126,6 +133,14 @@ export function createTeam(body: TeamFields, token: string) {
 
 export function updateTeam(id: string, body: TeamFields, token: string) {
   return readApi<Team>(teamPath(id), { token, body, method: 'PUT' })
+}
+
+export function updateKnowledge(id: string, topicIds: string[], token: string) {
+  return readApi<KnowledgeTopic[]>(teamPath(id) + '/knowledge', {
+    token,
+    body: { topicIds },
+    method: 'PUT',
+  })
 }
 
 export function createTeamAgent(

@@ -557,7 +557,7 @@ function OverlayDemos() {
 const agents = roster.map((member) => ({
   id: member.id,
   name: member.name,
-  description: member.detail,
+  profile: member.detail,
   isEnabled: member.status === 'online',
   preferences: {
     reasoningEffort: member.reasoning,
@@ -852,7 +852,7 @@ function LabContent() {
               id="u-description"
               name="description"
               className="u-wide"
-              label="职责简介"
+              label="个人档案（Markdown）"
               optional
               rows={4}
               placeholder="例如复核发布清单和回滚步骤"

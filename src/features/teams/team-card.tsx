@@ -6,6 +6,7 @@ import { Button } from '../../shared/ui/button'
 import { Dialog } from '../../shared/ui/overlays'
 import { useToast } from '../../shared/ui/toast-context'
 import { RequestProblem } from '../session/session-problem'
+import { TeamKnowledge } from './team-knowledge'
 import { TeamForm } from './team-forms'
 import { AgentRuntimeView, TeamRuntimeCard } from './team-runtime'
 import {
@@ -31,6 +32,7 @@ export function TeamWorkspaceCard({
   const client = useQueryClient()
   const [membersOpen, setMembersOpen] = useState(true)
   const [activeAgentId, setActiveAgentId] = useState('')
+  const [knowledgeOpen, setKnowledgeOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const teamId = data.id
   const [confirmLeader, setConfirmLeader] = useState(false)
@@ -101,6 +103,9 @@ export function TeamWorkspaceCard({
         onSelectAgent={(agentId) => {
           setActiveAgentId(agentId)
         }}
+        onKnowledge={() => {
+          setKnowledgeOpen(true)
+        }}
         onEditTeam={() => {
           update.reset()
           setEditing(true)
@@ -134,6 +139,15 @@ export function TeamWorkspaceCard({
         )}
       </TeamRuntimeCard>
 
+      {knowledgeOpen && (
+        <TeamKnowledge
+          team={data}
+          token={token}
+          close={() => {
+            setKnowledgeOpen(false)
+          }}
+        />
+      )}
       {leader && activeAgent && (
         <Dialog
           open={confirmLeader}

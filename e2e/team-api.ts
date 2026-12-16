@@ -22,7 +22,7 @@ interface AgentRecord {
   id: string
   name: string
   isEnabled: boolean
-  description: string
+  profile: string
   preferences: Record<string, unknown>
 }
 
@@ -30,6 +30,8 @@ export async function mockTeamApi(
   page: Page,
   options: { team?: TeamRecord; agents?: AgentRecord[] } = {},
 ) {
+  const optionsList = [{ id: 'rwc', name: 'RWC', isEnabled: true }]
+  let knowledgeTopics: typeof optionsList = []
   let team = options.team
   const agents = [...(options.agents ?? [])]
   const calls = {
@@ -82,6 +84,14 @@ export async function mockTeamApi(
       }
     }
 
+    if (parts[0] === 'knowledge-options') return respond(route, optionsList)
+    if (parts[0] === teamId && parts[1] === 'knowledge' && method === 'PUT') {
+      const ids = requestBody(route).topicIds
+      if (!Array.isArray(ids)) throw new Error('Missing topicIds')
+      knowledgeTopics = optionsList.filter((topic) => ids.includes(topic.id))
+      return respond(route, knowledgeTopics)
+    }
+
     if (parts[0] !== teamId) {
       throw new Error('Unexpected Team path: ' + pathname)
     }
@@ -91,11 +101,12 @@ export async function mockTeamApi(
       if (method === 'GET') {
         return respond(route, {
           ...team,
+          knowledgeTopics,
           agents: agents.map((agent) => ({
             id: agent.id,
             name: agent.name,
             isEnabled: agent.isEnabled,
-            description: agent.description,
+            profile: agent.profile,
           })),
         })
       }
@@ -132,7 +143,7 @@ export async function mockTeamApi(
         id: agentId,
         name: textField(body.name),
         isEnabled: true,
-        description: textField(body.description),
+        profile: textField(body.profile),
         preferences: asRecord(body.preferences),
       }
       agents.push(agent)
@@ -142,7 +153,7 @@ export async function mockTeamApi(
           id: agent.id,
           name: agent.name,
           isEnabled: agent.isEnabled,
-          description: agent.description,
+          profile: agent.profile,
           isTeamLeader: false,
           preferences: agent.preferences,
         },
@@ -174,7 +185,7 @@ export async function mockTeamApi(
           id: currentAgent.id,
           name: currentAgent.name,
           isEnabled: currentAgent.isEnabled,
-          description: currentAgent.description,
+          profile: currentAgent.profile,
           isTeamLeader: team.leaderAgentId === currentAgent.id,
           preferences: currentAgent.preferences,
         })
@@ -183,16 +194,13 @@ export async function mockTeamApi(
         const body = requestBody(route)
         calls.agentUpdates.push(body)
         currentAgent.name = textField(body.name, currentAgent.name)
-        currentAgent.description = textField(
-          body.description,
-          currentAgent.description,
-        )
+        currentAgent.profile = textField(body.profile, currentAgent.profile)
         currentAgent.preferences = asRecord(body.preferences)
         return respond(route, {
           id: currentAgent.id,
           name: currentAgent.name,
           isEnabled: currentAgent.isEnabled,
-          description: currentAgent.description,
+          profile: currentAgent.profile,
           isTeamLeader: team.leaderAgentId === currentAgent.id,
           preferences: currentAgent.preferences,
         })

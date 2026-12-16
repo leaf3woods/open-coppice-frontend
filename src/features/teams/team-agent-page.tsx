@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { Avatar, Status, Tag } from '../../shared/ui/controls'
+import { Markdown } from '../../shared/ui/markdown'
 import { Button } from '../../shared/ui/button'
 import { SkeletonRows } from '../../shared/ui/feedback'
 import { Dialog } from '../../shared/ui/overlays'
@@ -74,7 +75,7 @@ export function NewTeamAgentPage() {
         teamId,
         {
           name: payload.name,
-          description: payload.description,
+          profile: payload.profile,
           preferences: payload.preferences,
         },
         token,
@@ -239,11 +240,20 @@ function AgentWorkspace({
               {data.isEnabled ? '已启用' : '已停用'}
             </Status>
           </div>
-          <p>{orFallback(data.description, '还没有职责说明。')}</p>
+          <Markdown source={orFallback(data.profile, '还没有个人档案。')} />
           {team.data && (
             <Link className="oc-agent-head__team" to={teamHref(teamId)}>
               {team.data.name}
             </Link>
+          )}
+          {team.data?.knowledgeTopics?.some((topic) => topic.isEnabled) && (
+            <p>
+              继承的团队知识 ·{' '}
+              {team.data.knowledgeTopics
+                .filter((topic) => topic.isEnabled)
+                .map((topic) => topic.name)
+                .join('、')}
+            </p>
           )}
         </div>
       </header>
