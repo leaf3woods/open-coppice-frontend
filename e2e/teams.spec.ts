@@ -43,6 +43,7 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
   const knowledge = page.getByRole('button', { name: '管理团队知识' })
   await knowledge.click()
   await dialog.getByRole('checkbox', { name: 'RWC' }).check()
+  await expect(dialog.getByRole('checkbox', { name: '架构' })).not.toBeChecked()
   await dialog.getByRole('button', { name: '保存关联' }).click()
   await expect(knowledge).toHaveText('1 个主题')
   await page.reload()

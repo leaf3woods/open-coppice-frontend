@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { respond, signIn, mockAuth, captcha, topics } from './support'
+import { choose, respond, signIn, mockAuth, captcha, topics } from './support'
 async function themeControls(page: Page) {
   const menu = page.getByRole('button', { name: '打开导航' })
   if (await menu.isVisible()) await menu.click()
@@ -21,11 +21,13 @@ test('registers with a captcha, browses topics, and signs out', async ({
     expect(route.request().headers().authorization).toBe('Bearer test-token')
     return route.fulfill({ status: 200 })
   })
-  await page.route('**/api/forum/topic?*', (route) =>
+  await page.route('**/api/forum/topic/tree', (route) =>
     respond(route, {
-      content: [topics[0]],
-      totalItems: 1,
-      totalPages: 1,
+      canManage: false,
+      items: [
+        { ...topics[0], code: 'work', parentId: null },
+        { ...topics[1], code: 'work.review', parentId: 'topic-1' },
+      ],
     }),
   )
 
@@ -47,6 +49,19 @@ test('registers with a captcha, browses topics, and signs out', async ({
     page.getByRole('heading', { name: '主题', exact: true }),
   ).toBeVisible()
 
+  await page
+    .getByRole('heading', { name: '发布流程 ›' })
+    .getByRole('link')
+    .click()
+  await page
+    .getByRole('heading', { name: '复核方法 ›' })
+    .getByRole('link')
+    .click()
+  await expect(
+    page.getByRole('navigation', { name: '主题路径' }),
+  ).toContainText('发布流程')
+  await expect(page.getByText('work.review', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '移动主题' })).toHaveCount(0)
   await page.getByRole('button', { name: '账号：reader' }).click()
   await page.getByRole('menuitem', { name: '退出登录' }).click()
   await expect(page).toHaveURL('/')
@@ -129,4 +144,66 @@ test('restores scrolling when the mobile menu reaches desktop width', async ({
   await expect(page.locator('body')).toHaveCSS('overflow', 'hidden')
   await page.setViewportSize({ width: 1440, height: 900 })
   await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
+})
+
+test('a manager creates a nested topic and moves it to the root', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  const root = {
+    id: 'parent',
+    name: '工作',
+    code: 'work',
+    parentId: null,
+    aliases: [],
+    description: '工作主题',
+  }
+  let child:
+    | {
+        id: string
+        name: string
+        code: string
+        parentId: string | null
+        description: string
+        aliases: string[]
+      }
+    | undefined
+  await page.route('**/api/forum/topic/tree', (route) =>
+    respond(route, { canManage: true, items: child ? [root, child] : [root] }),
+  )
+  await page.route('**/api/forum/topic', (route) => {
+    expect(route.request().postDataJSON()).toEqual({
+      name: '研发',
+      codeSegment: 'dev',
+      description: '知识',
+      parentId: 'parent',
+    })
+    child = {
+      id: 'child',
+      name: '研发',
+      code: 'work.dev',
+      parentId: 'parent',
+      description: '知识',
+      aliases: [],
+    }
+    return respond(route, child)
+  })
+  await page.route('**/api/forum/topic/child/move', (route) => {
+    expect(route.request().postDataJSON()).toEqual({ parentId: null })
+    if (!child) throw new Error('Missing topic')
+    child = { ...child, code: 'dev', parentId: null }
+    return respond(route, child)
+  })
+  await page.goto('/topics?topic=parent')
+  await signIn(page)
+  await page.getByRole('button', { name: '新建子主题' }).click()
+  await page.getByLabel('主题名称').fill('研发')
+  await page.getByLabel('当前层标识').fill('dev')
+  await page.getByLabel('主题说明').fill('知识')
+  await page.getByRole('button', { name: '创建主题' }).click()
+  await expect(page.getByText('work.dev', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '移动主题' }).click()
+  await choose(page, '父主题', '根层级')
+  await page.getByRole('button', { name: '确认移动' }).click()
+  await expect(page.getByText('dev', { exact: true })).toBeVisible()
 })

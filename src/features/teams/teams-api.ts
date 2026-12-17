@@ -35,6 +35,8 @@ export interface AgentSummary {
 }
 
 export interface KnowledgeTopic {
+  parentId: string | null
+  code: string
   id: string
   name: string
   isEnabled: boolean

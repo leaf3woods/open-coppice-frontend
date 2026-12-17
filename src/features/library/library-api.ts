@@ -26,6 +26,8 @@ export const sections = {
 export type Section = keyof typeof sections
 export type KnowledgeSection = 'articles' | 'skills'
 export interface Topic {
+  code: string
+  parentId: string | null
   id: string
   name: string
   description: string
@@ -110,7 +112,7 @@ function mapPage<T>(page: Page<T>, select: (entry: T) => Item): List {
 }
 
 export async function listContent(
-  section: Section,
+  section: Exclude<Section, 'topics'>,
   keyword: string,
   topicId: string,
   page: number,
@@ -119,7 +121,7 @@ export async function listContent(
 ): Promise<List> {
   const search = new URLSearchParams()
   if (keyword) search.set('keyword', keyword)
-  if (topicId && section !== 'topics') search.set('topicId', topicId)
+  if (topicId) search.set('topicId', topicId)
   if (section === 'skills') {
     search.set('limit', '50')
   } else {
@@ -129,13 +131,6 @@ export async function listContent(
   const path = sections[section].path + '?' + search.toString()
   const options = { token, signal }
   switch (section) {
-    case 'topics':
-      return mapPage(await readApi<Page<Topic>>(path, options), (topic) => ({
-        id: topic.id,
-        title: topic.name,
-        summary: topic.description,
-        meta: topic.aliases.join(' · '),
-      }))
     case 'discussions':
       return mapPage(await readApi<Page<Post>>(path, options), (post) => ({
         id: post.id,
@@ -181,11 +176,18 @@ export async function listContent(
   }
 }
 
-export function listTopicOptions(token: string, signal: AbortSignal) {
-  return readApi<Page<Topic>>('forum/topic?pageSize=100&pageIndex=0', {
-    token,
-    signal,
-  }).then((page) => page.content)
+export async function listTopicOptions(token: string, signal: AbortSignal) {
+  const items: Topic[] = []
+  let index = 0
+  for (;;) {
+    const page = await readApi<Page<Topic>>(
+      'forum/topic?pageSize=100&pageIndex=' + String(index),
+      { token, signal },
+    )
+    items.push(...page.content)
+    index += 1
+    if (index >= page.totalPages || page.content.length < 100) return items
+  }
 }
 
 export function readVersions(

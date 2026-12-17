@@ -108,6 +108,17 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 }
+.oc-topic-list small {
+  display: block;
+  color: var(--u-ink-soft);
+  font-family: var(--u-font-mono);
+}
+.oc-topic-list li {
+  flex-wrap: wrap;
+}
+.oc-topic-list button {
+  cursor: pointer;
+}
 .oc-topic-list input {
   accent-color: var(--u-link);
 }

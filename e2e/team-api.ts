@@ -30,7 +30,16 @@ export async function mockTeamApi(
   page: Page,
   options: { team?: TeamRecord; agents?: AgentRecord[] } = {},
 ) {
-  const optionsList = [{ id: 'rwc', name: 'RWC', isEnabled: true }]
+  const optionsList = [
+    { id: 'rwc', name: 'RWC', isEnabled: true, code: 'rwc', parentId: null },
+    {
+      id: 'child',
+      name: '架构',
+      code: 'rwc.arch',
+      parentId: 'rwc',
+      isEnabled: true,
+    },
+  ]
   let knowledgeTopics: typeof optionsList = []
   let team = options.team
   const agents = [...(options.agents ?? [])]

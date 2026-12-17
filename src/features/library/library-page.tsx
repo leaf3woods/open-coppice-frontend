@@ -7,6 +7,7 @@ import { SearchField } from '../../shared/ui/search-field'
 import { SelectField } from '../../shared/ui/select-field'
 import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
+import { TopicsPage } from './topics-page'
 import { EntryRow, Pagination } from '../../shared/ui/navigation'
 import { cx } from '../../shared/ui/cx'
 import { useSession } from '../session/session-context'
@@ -48,11 +49,19 @@ function safePage(value: string | null) {
 }
 
 export function LibraryPage({ section }: { section: Section }) {
+  return section === 'topics' ? (
+    <TopicsPage />
+  ) : (
+    <ContentIndex section={section} />
+  )
+}
+
+function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
   const { session } = useSession()
   const token = session?.token ?? ''
   const [params, setParams] = useSearchParams()
   const keyword = params.get('q')?.trim() ?? ''
-  const topicId = section === 'topics' ? '' : (params.get('topic') ?? '')
+  const topicId = params.get('topic') ?? ''
   const page = section === 'skills' ? 1 : safePage(params.get('page'))
   const copy = sections[section]
   useDocumentTitle(copy.name)
@@ -62,7 +71,7 @@ export function LibraryPage({ section }: { section: Section }) {
     queryFn: ({ signal }) =>
       listContent(section, keyword, topicId, page, token, signal),
   })
-  const topics = useTopicOptions(token, topicId, section !== 'topics')
+  const topics = useTopicOptions(token, topicId)
 
   function runSearch(value: string) {
     const next = new URLSearchParams(params)
@@ -127,16 +136,15 @@ export function LibraryPage({ section }: { section: Section }) {
               runSearch(value)
             }}
           />
-          {section !== 'topics' && (
-            <SelectField
-              id="index-topic-filter"
-              className="oc-index__topic"
-              label="主题"
-              value={topicId}
-              options={[{ value: '', label: '全部主题' }, ...topics.options]}
-              onChange={chooseTopic}
-            />
-          )}
+
+          <SelectField
+            id="index-topic-filter"
+            className="oc-index__topic"
+            label="主题"
+            value={topicId}
+            options={[{ value: '', label: '全部主题' }, ...topics.options]}
+            onChange={chooseTopic}
+          />
           {section === 'discussions' && (
             <Link className={buttonClassName()} to={newDiscussionHref}>
               <Icon name="plus" size={17} />
@@ -188,39 +196,6 @@ export function LibraryPage({ section }: { section: Section }) {
                   ? '换一个关键词，或清除主题筛选后再试。'
                   : emptyCopy[section].body}
               </EmptyState>
-            ) : section === 'topics' ? (
-              <ul className="oc-topic-grid">
-                {result.data.items.map((item) => (
-                  <li className="oc-topic" key={item.id}>
-                    <h2>{item.title}</h2>
-                    <p>{item.summary}</p>
-                    {item.meta && (
-                      <p className="oc-topic__aliases">别名 · {item.meta}</p>
-                    )}
-                    <div className="oc-topic__links">
-                      {(['discussions', 'articles', 'skills'] as const).map(
-                        (target) => (
-                          <Link
-                            key={target}
-                            to={
-                              '/' +
-                              target +
-                              '?topic=' +
-                              encodeURIComponent(item.id)
-                            }
-                            aria-label={
-                              item.title + ' · ' + sections[target].name
-                            }
-                          >
-                            {sections[target].name}
-                            <Icon name="arrow" size={15} />
-                          </Link>
-                        ),
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
             ) : (
               <ul className="oc-entries">
                 {result.data.items.map((item) => (

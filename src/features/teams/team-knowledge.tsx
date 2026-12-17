@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { topicTree } from '../../shared/topic-tree'
 import { readApi } from '../../shared/api'
 import { Button } from '../../shared/ui/button'
 import { Dialog } from '../../shared/ui/overlays'
@@ -34,6 +35,7 @@ export function TeamKnowledge({
         signal,
       }),
   })
+  const [collapsed, setCollapsed] = useState<string[]>([])
   const save = useMutation({
     mutationFn: () => updateKnowledge(team.id, ids, token),
     onSuccess: async (knowledgeTopics) => {
@@ -50,11 +52,19 @@ export function TeamKnowledge({
     ...(options.data ?? []),
     ...linked.filter((topic) => !topic.isEnabled),
   ]
+  const tree = topicTree(topics)
+  function visible(parent: string): KnowledgeTopic[] {
+    return tree
+      .children(parent)
+      .flatMap((item) =>
+        collapsed.includes(item.id) ? [item] : [item, ...visible(item.id)],
+      )
+  }
   return (
     <Dialog
       open
       title="团队知识"
-      description="所有成员都会加载所选主题下已发布的文章。自省和全局自动加载。关联主题不会改变文章的访问权限。"
+      description="仅加载所选主题的已发布文章，子主题需单独选择。自省和全局自动加载。关联主题不会改变文章的访问权限。"
       onClose={() => {
         if (!save.isPending) close()
       }}
@@ -86,8 +96,30 @@ export function TeamKnowledge({
       {options.isSuccess &&
         (topics.length ? (
           <ul className="oc-topic-list">
-            {topics.map((topic) => (
-              <li key={topic.id}>
+            {visible('').map((topic) => (
+              <li
+                key={topic.id}
+                style={{
+                  paddingInlineStart:
+                    String(Math.min(tree.path(topic).length - 1, 5)) + 'rem',
+                }}
+              >
+                {tree.children(topic.id).length > 0 && (
+                  <button
+                    type="button"
+                    aria-expanded={!collapsed.includes(topic.id)}
+                    aria-label={'展开或收起' + topic.name}
+                    onClick={() => {
+                      setCollapsed((old) =>
+                        old.includes(topic.id)
+                          ? old.filter((id) => id !== topic.id)
+                          : [...old, topic.id],
+                      )
+                    }}
+                  >
+                    {collapsed.includes(topic.id) ? '▸' : '▾'}
+                  </button>
+                )}
                 <label>
                   <input
                     type="checkbox"
@@ -102,9 +134,30 @@ export function TeamKnowledge({
                       )
                     }}
                   />
-                  {topic.name}
+                  <span>
+                    {topic.name}
+                    <small aria-hidden="true">{topic.code}</small>
+                  </span>
                   {!topic.isEnabled && '（已停用）'}
                 </label>
+                {tree.children(topic.id).length > 0 && (
+                  <button
+                    className="oc-knowledge-trigger"
+                    type="button"
+                    disabled={save.isPending}
+                    onClick={() => {
+                      const descendants = topics
+                        .filter(
+                          (t) =>
+                            t.isEnabled && t.code.startsWith(topic.code + '.'),
+                        )
+                        .map((t) => t.id)
+                      setIds((old) => [...new Set([...old, ...descendants])])
+                    }}
+                  >
+                    选中子级
+                  </button>
+                )}
                 {topic.isEnabled && (
                   <Link
                     to={'/articles?topic=' + encodeURIComponent(topic.id)}
