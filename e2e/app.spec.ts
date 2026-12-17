@@ -1,9 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { choose, respond, signIn, mockAuth, captcha, topics } from './support'
-async function themeControls(page: Page) {
-  const menu = page.getByRole('button', { name: '打开导航' })
-  if (await menu.isVisible()) await menu.click()
-  return page.locator('.oc-surface-controls:visible')
+async function openThemeMenu(page: Page) {
+  await page.getByRole('button', { name: /切换主题，当前/ }).click()
+  return page.getByRole('menu', { name: '主题外观' })
 }
 test('registers with a captcha, browses topics, and signs out', async ({
   page,
@@ -49,12 +48,27 @@ test('registers with a captcha, browses topics, and signs out', async ({
     page.getByRole('heading', { name: '主题', exact: true }),
   ).toBeVisible()
 
+  const releaseTopic = page.getByRole('heading', {
+    name: '发布流程',
+    exact: true,
+  })
+  await expect(releaseTopic).toBeVisible()
+  const tree = page.getByRole('navigation', { name: '主题树' })
+  const browseTree = page.getByRole('button', { name: '浏览主题层级' })
+  await expect(page.getByRole('searchbox', { name: '搜索主题' })).toBeVisible()
+  if (await browseTree.isVisible()) {
+    await expect(tree).toBeHidden()
+    await browseTree.click()
+    await expect(tree).toBeVisible()
+    await page.getByRole('button', { name: '收起主题层级' }).click()
+    await expect(tree).toBeHidden()
+  } else {
+    await expect(tree).toBeVisible()
+  }
+
+  await releaseTopic.getByRole('link').click()
   await page
-    .getByRole('heading', { name: '发布流程 ›' })
-    .getByRole('link')
-    .click()
-  await page
-    .getByRole('heading', { name: '复核方法 ›' })
+    .getByRole('heading', { name: '复核方法', exact: true })
     .getByRole('link')
     .click()
   await expect(
@@ -107,43 +121,73 @@ test('an expired session can sign in again and retry the protected page', async 
   await expect(page.getByRole('link', { name: /复核版本/ })).toBeVisible()
   expect(skillCalls).toBeGreaterThanOrEqual(2)
 })
-test('switches surfaces with the lab switch and can follow the system', async ({
+test('switches surfaces, can follow the system, and can restore page defaults', async ({
   page,
 }) => {
   await page.goto('/')
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-surface', 'understory')
-  let controls = await themeControls(page)
-  await controls.getByRole('button', { name: '林冠', exact: true }).click()
+  let choices = await openThemeMenu(page)
+  await choices
+    .getByRole('menuitemradio', { name: '林冠', exact: true })
+    .click()
   await expect(root).toHaveAttribute('data-surface', 'canopy')
-  controls = await themeControls(page)
-  await controls.getByRole('button', { name: '林下', exact: true }).click()
+  choices = await openThemeMenu(page)
+  await choices
+    .getByRole('menuitemradio', { name: '林下', exact: true })
+    .click()
   await expect(root).toHaveAttribute('data-surface', 'understory')
-  controls = await themeControls(page)
-  const system = controls.getByRole('button', {
+  choices = await openThemeMenu(page)
+  const system = choices.getByRole('menuitemradio', {
     name: '跟随系统',
     exact: true,
   })
-  await expect(system).toHaveAttribute('aria-pressed', 'false')
+  await expect(system).toHaveAttribute('aria-checked', 'false')
   await system.click()
-  await expect(system).toHaveAttribute('aria-pressed', 'true')
   await page.emulateMedia({ colorScheme: 'dark' })
   await expect(root).toHaveAttribute('data-surface', 'understory')
   await page.emulateMedia({ colorScheme: 'light' })
   await expect(root).toHaveAttribute('data-surface', 'canopy')
-  await system.click()
-  await expect(system).toHaveAttribute('aria-pressed', 'false')
+  choices = await openThemeMenu(page)
+  await expect(
+    choices.getByRole('menuitemradio', { name: '跟随系统' }),
+  ).toHaveAttribute('aria-checked', 'true')
+  await choices.getByRole('menuitemradio', { name: '跟随页面' }).click()
   await expect(root).toHaveAttribute('data-surface', 'understory')
 })
-test('restores scrolling when the mobile menu reaches desktop width', async ({
+test('keeps five sections reachable from a single responsive nav with a current destination', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 830 })
+  await mockAuth(page)
+  await page.route('**/api/skill?*', (route) => respond(route, []))
+  await page.route('**/api/forum/topic?*', (route) =>
+    respond(route, { content: [], totalItems: 0, totalPages: 0 }),
+  )
+  await page.setViewportSize({ width: 320, height: 830 })
   await page.goto('/')
-  await page.getByRole('button', { name: '打开导航' }).click()
-  await expect(page.locator('body')).toHaveCSS('overflow', 'hidden')
+  const nav = page.getByRole('navigation', { name: '主导航' })
+  await expect(nav.getByRole('link')).toHaveCount(5)
+  const skills = nav.getByRole('link', { name: 'Skills', exact: true })
+  await expect(skills).toBeVisible()
+  expect((await skills.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  await skills.click()
+  await signIn(page)
+  await expect(page).toHaveURL('/skills')
+  await expect(skills).toHaveAttribute('aria-current', 'page')
+  await expect(
+    page.getByRole('heading', { name: '这里还没有 Skill。' }),
+  ).toBeVisible()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320)
   await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(nav.getByRole('link')).toHaveCount(5)
+  await expect(skills).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
+  await page.getByRole('link', { name: '设计工作台' }).click()
+  await expect(page).toHaveURL('/lab')
+  await page.getByRole('link', { name: '返回站点' }).click()
+  await expect(page).toHaveURL('/')
 })
 
 test('a manager creates a nested topic and moves it to the root', async ({

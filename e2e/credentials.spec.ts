@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { signIn, mockAuth, choose } from './support'
+import { signIn, mockAuth, choose, respond, requestBody } from './support'
 import { teamId, agentId, mockTeamApi } from './team-api'
 test('agent credentials require confirmation, stay out of storage, copy, and can be revoked', async ({
   page,
@@ -30,11 +30,11 @@ test('agent credentials require confirmation, stay out of storage, copy, and can
       },
     ],
   })
-  const agentUrl = '/teams/' + teamId + '/agents/' + agentId
+  const agentUrl = '/teams/' + teamId + '/agents/' + agentId + '/access'
   await page.goto(agentUrl)
   await signIn(page)
   await expect(page).toHaveURL(agentUrl)
-  await expect(page.getByText('查找资料，复核来源。')).toBeVisible()
+  await expect(page.getByRole('link', { name: '编辑资料' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: '智能体授权' })).toBeVisible()
 
   const recruit = page.getByRole('switch', {
@@ -97,4 +97,49 @@ test('agent credentials require confirmation, stay out of storage, copy, and can
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true)
+})
+
+test('an out-of-date leader can refresh the role without issuing another key', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  const agentPath = '/api/agent-team/' + teamId + '/agents/' + agentId
+  let isTeamLeader = true
+  let issues = 0
+  await page.route('**' + agentPath, (route) =>
+    respond(route, {
+      id: agentId,
+      name: '发布协调员',
+      profile: '协调发布。',
+      isEnabled: true,
+      isTeamLeader,
+      preferences: {},
+    }),
+  )
+  await page.route('**' + agentPath + '/access-key', (route) => {
+    expect(requestBody(route).allowRecruitment).toBe(true)
+    issues += 1
+    return route.fulfill({
+      status: 400,
+      json: {
+        info: 'Only the current team leader can receive recruitment permission.',
+      },
+    })
+  })
+
+  await page.goto('/teams/' + teamId + '/agents/' + agentId + '/access')
+  await signIn(page)
+  const scope = page.getByRole('switch', { name: /允许队长招募成员/ })
+  await expect(scope).toBeEnabled()
+  await scope.press('Space')
+  await page.getByRole('button', { name: '签发凭证' }).click()
+  isTeamLeader = false
+  await page.getByRole('button', { name: '确认签发' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('无法签发招募权限')).toBeVisible()
+  await dialog.getByRole('button', { name: '刷新成员状态' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(scope).toHaveCount(0)
+  await expect(page.getByLabel('新凭证')).toHaveCount(0)
+  expect(issues).toBe(1)
 })

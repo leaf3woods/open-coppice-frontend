@@ -130,6 +130,20 @@ export const routes: RouteObject[] = [
                 .TeamAgentPage,
             }),
           },
+          {
+            path: 'teams/:teamId/agents/:agentId/edit',
+            lazy: async () => ({
+              Component: (await import('../features/teams/team-agent-page'))
+                .EditTeamAgentPage,
+            }),
+          },
+          {
+            path: 'teams/:teamId/agents/:agentId/access',
+            lazy: async () => ({
+              Component: (await import('../features/teams/team-agent-page'))
+                .TeamAgentAccessPage,
+            }),
+          },
         ],
       },
       { path: '*', Component: NotFoundPage },

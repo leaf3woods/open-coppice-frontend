@@ -1,10 +1,12 @@
 /* Long-form body */
 
 .oc-prose {
+  min-width: 0;
   max-width: 70ch;
   color: var(--u-ink);
   font-size: 1.02rem;
   line-height: 1.95;
+  overflow-wrap: anywhere;
 }
 
 .oc-prose > * + * {
@@ -80,6 +82,7 @@
   color: var(--u-ink);
   font: 0.8rem/1.7 var(--u-font-mono);
   tab-size: 2;
+  overflow-wrap: normal;
 }
 
 .oc-prose pre code {

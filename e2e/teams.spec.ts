@@ -71,7 +71,8 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
     preferences: { model: 'custom', reasoningEffort: 'medium' },
   })
 
-  await page.getByRole('button', { name: '编辑智能体' }).click()
+  await page.getByRole('link', { name: '编辑资料' }).click()
+  await expect(page).toHaveURL(/\/agents\/agent-1\/edit$/)
   await page.getByLabel('显示名称').fill('复核智能体')
   await page.getByLabel(/^模型/).fill('')
   await choose(page, '推理强度', 'high')
@@ -147,7 +148,7 @@ test('sets and clears a leader, then removes the member with confirmation', asyn
   await expect(page.getByRole('button', { name: '卸任队长' })).toBeVisible()
   expect(teamApi.calls.leader).toEqual([agentId, null, agentId])
 
-  await page.getByRole('link', { name: '编辑资料' }).click()
+  await page.getByRole('link', { name: '查看智能体' }).click()
   await expect(page).toHaveURL('/teams/' + teamId + '/agents/' + agentId)
   await page.getByRole('button', { name: '移除成员' }).click()
   const dialog = page.getByRole('dialog')
@@ -267,10 +268,85 @@ test('loads a populated grid in one request and fetches only newly selected memb
   await signIn(page)
   await expect(page.getByText('default-demo')).toBeVisible()
   expect(requests).toEqual(['/api/agent-team/cards'])
+  await page.getByRole('button', { name: '成员详情' }).click()
   await page.getByRole('button', { name: /助理/ }).click()
   await expect(page.getByText('second-demo')).toBeVisible()
   expect(requests).toEqual([
     '/api/agent-team/cards',
     '/api/agent-team/team-1/agents/other',
   ])
+})
+
+test('card navigation preserves the selected member and separates edit, preview, and access', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  await mockTeamApi(page, {
+    team: {
+      id: teamId,
+      name: '回归小组',
+      description: '复核发布。',
+      workspace: null,
+      leaderAgentId: agentId,
+    },
+    agents: [
+      {
+        id: agentId,
+        name: '发布组长',
+        profile: '确定发布范围。',
+        isEnabled: true,
+        preferences: {},
+      },
+      {
+        id: 'other',
+        name: '质量复核员',
+        profile: '核对实验结果。',
+        isEnabled: true,
+        preferences: {},
+      },
+    ],
+  })
+
+  await page.goto('/teams?page=2')
+  await signIn(page)
+  const teamLink = page.getByRole('link', { name: '回归小组' })
+  await expect(teamLink).toHaveAttribute('href', '/teams/' + teamId)
+  await page.getByRole('button', { name: '成员详情' }).click()
+  await page.getByRole('button', { name: /质量复核员/ }).click()
+  const card = page.locator('#team-' + teamId)
+  const profileUrl = '/teams/' + teamId + '/agents/other'
+  await expect(card.getByRole('heading', { name: '质量复核员' })).toBeVisible()
+  await card.getByRole('link', { name: '查看智能体' }).click()
+  await expect(page).toHaveURL(profileUrl)
+  await expect(page.getByText('核对实验结果。', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('显示名称')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '签发凭证' })).toHaveCount(0)
+
+  await page.getByRole('link', { name: '编辑资料' }).click()
+  await expect(page).toHaveURL(profileUrl + '/edit')
+  await expect(page.getByLabel('显示名称')).toHaveValue('质量复核员')
+  await expect(page.getByRole('button', { name: '预览提示词' })).toHaveCount(0)
+  await page.getByRole('button', { name: '取消', exact: true }).click()
+  await expect(page).toHaveURL(profileUrl)
+  const preview = page.getByRole('button', { name: '预览提示词' })
+  await preview.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page).toHaveURL(profileUrl)
+
+  await page.getByRole('link', { name: '返回团队' }).click()
+  await expect(page).toHaveURL(/\/teams\?.*page=2.*#team-team-1$/)
+  await expect(
+    card.getByRole('button', { name: /质量复核员/ }),
+  ).toHaveAttribute('aria-current', 'true')
+  await card.getByRole('link', { name: '管理授权' }).click()
+  await expect(page).toHaveURL(profileUrl + '/access')
+  await expect(
+    page.getByRole('heading', { name: '智能体授权', exact: true }),
+  ).toBeVisible()
+  await expect(page.getByLabel('显示名称')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '编辑资料' })).toHaveCount(0)
+  await page.getByRole('link', { name: '返回团队' }).click()
+  await expect(card.getByRole('heading', { name: '质量复核员' })).toBeVisible()
 })

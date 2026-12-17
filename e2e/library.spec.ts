@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { respond, signIn, mockAuth, topics, postId, articleId } from './support'
+import {
+  respond,
+  signIn,
+  mockAuth,
+  topics,
+  postId,
+  articleId,
+  choose,
+} from './support'
 test('homepage search resumes after login and an article version survives refresh', async ({
   page,
 }) => {
@@ -101,6 +109,11 @@ test('homepage search resumes after login and an article version survives refres
   await expect(
     page.getByRole('link', { name: '查看来源讨论' }),
   ).toHaveAttribute('href', '/discussions/' + postId)
+  await page.getByRole('link', { name: '返回文章' }).click()
+  await expect(page).toHaveURL(/\/articles\?q=/)
+  await expect(page.getByRole('searchbox', { name: '搜索文章' })).toHaveValue(
+    '发布',
+  )
 })
 
 test('reads a Skill title from the requested version without querying a list', async ({
@@ -126,4 +139,52 @@ test('reads a Skill title from the requested version without querying a list', a
   await signIn(page)
   await expect(page.getByRole('heading', { name: '验证版本' })).toBeVisible()
   expect(lists).toEqual([])
+})
+
+test('skill results pair their default version with a useful applicability hint and recover from empty filters', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  await page.route('**/api/forum/topic?*', (route) =>
+    respond(route, {
+      content: topics,
+      totalPages: 1,
+      totalItems: topics.length,
+    }),
+  )
+  await page.route('**/api/skill?*', (route) => {
+    const query = new URL(route.request().url()).searchParams
+    return respond(
+      route,
+      query.get('keyword')
+        ? []
+        : [
+            {
+              id: 'release',
+              title: '复核发布范围',
+              description: '验证依赖、变更版本和回滚计划。',
+              appliesWhen: '发布前已确定目标环境。',
+              defaultVersionNo: 3,
+            },
+          ],
+    )
+  })
+  await page.goto('/skills')
+  await signIn(page)
+  const row = page.getByRole('link', { name: /复核发布范围/ })
+  await expect(row).toContainText('适用：发布前已确定目标环境。')
+  await expect(row).toContainText('v3')
+  await choose(page, '主题', '发布流程')
+  await expect(page).toHaveURL(/topic=topic-1/)
+  const search = page.getByRole('searchbox', { name: '搜索Skills' })
+  await search.fill('找不到')
+  await search.press('Enter')
+  await expect(
+    page.getByRole('heading', { name: '没有符合当前条件的内容。' }),
+  ).toBeVisible()
+  const clear = page.getByRole('link', { name: '清除筛选' })
+  await expect(clear).toHaveCount(1)
+  await clear.click()
+  await expect(page).toHaveURL('/skills')
+  await expect(row).toBeVisible()
 })

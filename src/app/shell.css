@@ -1,5 +1,5 @@
 .oc-shell {
-  --oc-header-height: 4.5rem;
+  --oc-header-height: 4rem;
 }
 
 .oc-skip-link {
@@ -35,120 +35,113 @@
 }
 
 .oc-header__bar {
-  display: flex;
+  display: grid;
+  grid-template: 'brand nav account' auto / auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0 1.75rem;
   width: var(--oc-width);
   min-height: var(--oc-header-height);
   margin-inline: auto;
 }
 
 .oc-brand {
+  grid-area: brand;
   display: inline-flex;
-  flex: none;
   align-items: center;
+  justify-self: start;
   min-height: 2.75rem;
 }
 
 .oc-brand__name {
-  color: var(--u-ink-soft);
-  font-family: var(--u-font-mono);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  line-height: 1;
+  color: var(--u-ink);
+  font: 600 0.8125rem/1 var(--u-font-mono);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: color var(--u-dur-2) var(--u-ease-out);
 }
 
-.oc-brand:hover .oc-brand__name {
-  color: var(--u-ink);
+.oc-brand:hover .oc-brand__name,
+.oc-brand[aria-current='page'] .oc-brand__name {
+  color: var(--u-link);
 }
 
 .oc-nav {
+  grid-area: nav;
   display: flex;
   align-items: center;
-  margin-left: clamp(0.5rem, 2.5vw, 2rem);
+  gap: 0.2rem;
+  min-width: 0;
 }
 
 .oc-nav__link {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
   min-height: 2.75rem;
-  padding: 0 clamp(0.45rem, 1vw, 0.75rem);
+  padding: 0 0.65rem;
+  border-radius: 0.45rem;
   color: var(--u-ink-soft);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  transition: color var(--u-dur-2) var(--u-ease-out);
+  white-space: nowrap;
+  transition:
+    color var(--u-dur-2) var(--u-ease-out),
+    background-color var(--u-dur-2) var(--u-ease-out);
 }
 
-.oc-nav__link::after {
+.oc-nav__link:last-child {
+  margin-inline-start: 0.65rem;
+}
+
+.oc-nav__link:last-child::before {
   position: absolute;
-  right: clamp(0.45rem, 1vw, 0.75rem);
-  bottom: 0.3rem;
-  left: clamp(0.45rem, 1vw, 0.75rem);
-  height: 1px;
-  background: var(--u-link);
+  inset-inline-start: -0.45rem;
+  width: 1px;
+  height: 1rem;
+  background: var(--u-line);
   content: '';
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--u-dur-3) var(--u-ease-out);
 }
 
 .oc-nav__link:hover {
+  background: var(--u-hover);
   color: var(--u-ink);
 }
 
 .oc-nav__link[aria-current='page'] {
-  color: var(--u-ink);
+  background: var(--u-hover);
+  color: var(--u-link);
 }
 
-.oc-nav__link:hover::after,
 .oc-nav__link[aria-current='page']::after {
-  transform: scaleX(1);
+  position: absolute;
+  inset-inline: 0.65rem;
+  bottom: 0.18rem;
+  height: 1px;
+  background: currentColor;
+  content: '';
 }
 
 .oc-header__account {
+  grid-area: account;
   display: flex;
-  flex: none;
   align-items: center;
+  justify-self: end;
   gap: 0.5rem;
-  margin-left: auto;
 }
 
-.oc-header__surface {
-  display: flex;
-  align-items: center;
-  margin-right: 0.35rem;
+.oc-header__theme {
+  gap: 0.45rem;
+  min-width: 2.75rem;
+  padding-inline: 0.65rem;
+  border: 1px solid var(--u-line);
+  color: var(--u-ink-soft);
+  font: 600 0.78rem/1.2 var(--u-font-sans);
 }
 
-.oc-surface-controls {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.oc-surface-auto {
-  border-color: var(--u-line);
-  background: var(--u-bg-raised);
-}
-
-.oc-surface-auto[aria-pressed='true'] {
-  border-color: transparent;
-  background: var(--u-primary);
-  color: var(--u-on-primary);
-}
-
-.oc-surface-auto[aria-pressed='true']:hover:not(:disabled) {
-  background: var(--u-primary-hover);
-  color: var(--u-on-primary);
-}
-
-.oc-surface-auto[aria-pressed='true']:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--u-on-primary);
+.oc-header__theme:hover {
+  color: var(--u-ink);
 }
 
 .oc-header__login {
@@ -161,7 +154,7 @@
   min-width: 2.75rem;
   padding: 0.25rem 0.55rem 0.25rem 0.3rem;
   border: 1px solid var(--u-line);
-  border-radius: 999px;
+  border-radius: var(--u-radius-control);
   background: var(--u-bg-raised);
   color: var(--u-ink);
   font-size: 0.78rem;
@@ -173,7 +166,7 @@
 }
 
 .oc-account-trigger__name {
-  max-width: 9rem;
+  max-width: 8rem;
   overflow: hidden;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -184,84 +177,6 @@
   width: 0.38rem;
   height: 0.38rem;
   margin-right: 0.2rem;
-}
-
-.oc-nav-toggle {
-  display: none;
-}
-
-.oc-mobile-nav {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  height: calc(100dvh - var(--oc-header-height));
-  overflow-y: auto;
-  border-top: 1px solid var(--u-line);
-  background: var(--u-bg);
-  animation: oc-nav-panel-in var(--u-dur-3) var(--u-ease-out) both;
-}
-
-.oc-mobile-nav[hidden] {
-  display: none;
-}
-
-.oc-mobile-nav__inner {
-  display: grid;
-  width: min(100% - 2 * var(--oc-gutter), 40rem);
-  margin-inline: auto;
-  padding: 0.5rem 0 2rem;
-}
-
-.oc-mobile-nav__link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 4.1rem;
-  border-bottom: 1px solid var(--u-line);
-  font-family: var(--u-font-display);
-  font-size: clamp(1.5rem, 7vw, 1.9rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.oc-mobile-nav__link .icon {
-  color: var(--u-ink-soft);
-  transition: transform var(--u-dur-2) var(--u-ease-out);
-}
-
-.oc-mobile-nav__link:hover .icon {
-  transform: translateX(4px);
-}
-
-.oc-mobile-nav__link[aria-current='page'] .icon {
-  color: var(--u-link);
-}
-
-.oc-mobile-nav__note {
-  max-width: 30ch;
-  margin-top: 1.4rem;
-  color: var(--u-ink-soft);
-  font-size: 0.82rem;
-  line-height: 1.75;
-}
-
-.oc-mobile-nav__theme {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--u-line);
-}
-
-.oc-mobile-nav__theme > span {
-  color: var(--u-ink-soft);
-  font: 500 0.68rem/1.4 var(--u-font-mono);
-  letter-spacing: 0.08em;
 }
 
 .oc-header-alert {
@@ -306,7 +221,6 @@
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  min-height: 2.75rem;
   color: var(--u-ink-soft);
   font-family: var(--u-font-mono);
   font-size: 0.74rem;
@@ -321,13 +235,8 @@
   line-height: 1.7;
 }
 
-.oc-footer__nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.3rem;
-}
-
 .oc-footer__link {
+  gap: 0.45rem;
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -401,43 +310,49 @@
   margin-top: 0.5rem;
 }
 
-@keyframes oc-nav-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
+@media (max-width: 880px) {
+  .oc-shell {
+    --oc-header-height: 6rem;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-@media (max-width: 900px) {
+  .oc-header__bar {
+    grid-template:
+      'brand account' 3rem
+      'nav nav' 3rem / minmax(0, 1fr) auto;
+    gap: 0 0.25rem;
+  }
+
   .oc-nav {
-    display: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-self: stretch;
+    align-content: center;
+    border-top: 1px solid var(--u-line);
   }
 
-  .oc-header__surface {
-    display: none;
+  .oc-nav__link {
+    gap: 0.28rem;
+    min-width: 0;
+    padding-inline: 0.1rem;
+    font-size: 0.79rem;
   }
 
-  .oc-nav-toggle {
-    display: inline-grid;
+  .oc-nav__link .icon {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .oc-nav__link:last-child {
+    margin-inline-start: 0;
+  }
+
+  .oc-nav__link:last-child::before {
+    display: none;
   }
 }
 
-@media (min-width: 901px) {
-  .oc-mobile-nav {
-    display: none;
-  }
-}
-
-@media (max-width: 560px) {
-  .oc-header__login {
-    min-height: 2.75rem;
-    padding-inline: 0.7rem;
-  }
-
+@media (max-width: 420px) {
+  .oc-header__theme > span,
   .oc-account-trigger__name,
   .oc-account-trigger .oc-chevron {
     display: none;
@@ -448,18 +363,22 @@
     border-color: transparent;
     background: transparent;
   }
+
+  .oc-footer__inner {
+    gap: 0.6rem 1rem;
+    padding-block: 1.25rem;
+  }
 }
 
-@media (max-width: 360px) {
-  .oc-header__bar {
-    gap: 0.35rem;
+@media (max-width: 350px) {
+  .oc-nav__link .icon {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .oc-skip-link,
-  .oc-mobile-nav {
-    animation: none !important;
-    transition: none !important;
+  .oc-nav__link {
+    transition: none;
   }
 }

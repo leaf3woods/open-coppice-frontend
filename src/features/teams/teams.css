@@ -1,3 +1,8 @@
+.oc-page-frame.oc-team-page {
+  width: min(var(--oc-width), 69rem);
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
 .oc-team-page__actions {
   display: flex;
   flex-wrap: wrap;
@@ -52,7 +57,7 @@
 
 .oc-team-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26.5rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26.5rem), 1fr));
   align-items: start;
   gap: 1.5rem;
 }
@@ -98,10 +103,10 @@
   gap: 0.9rem 1.25rem;
 }
 
-.oc-panel__head > div,
-.oc-access-panel__head > div {
+.oc-panel__head > div:first-child,
+.oc-access-panel__head > div:first-child {
   flex: 1;
-  min-width: 12rem;
+  min-width: min(100%, 12rem);
 }
 
 .oc-panel__head h2,
@@ -132,6 +137,7 @@
   font-size: 0.84rem;
   line-height: 1.7;
   text-wrap: pretty;
+  overflow-wrap: anywhere;
 }
 
 .oc-panel--danger {
@@ -147,10 +153,19 @@
   margin-bottom: 0.85rem;
 }
 
+.oc-page-frame.oc-agent-page {
+  max-width: 58rem;
+}
+
 .oc-agent-head {
   display: flex;
   align-items: flex-start;
   gap: 1rem;
+}
+
+.oc-agent-page > .oc-agent-head {
+  padding-block: 0.75rem 1.25rem;
+  border-block-end: 1px solid var(--u-line);
 }
 
 .oc-agent-head__copy {
@@ -181,37 +196,25 @@
   color: var(--u-ink-soft);
   font-size: 0.9rem;
   line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 
-.oc-agent-head__team {
-  display: inline-flex;
+.oc-agent-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  width: fit-content;
-  min-height: 2.75rem;
-  color: var(--u-ink-soft);
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 0.24em;
+  gap: 0.5rem;
 }
 
-.oc-agent-head__team:hover {
-  color: var(--u-ink);
-  text-decoration-color: currentColor;
-}
-
-.oc-agent-grid {
+.oc-agent-workspace {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   margin-top: 1.25rem;
 }
 
-.oc-agent-grid > .oc-panel--danger {
-  grid-column: 1 / -1;
-  margin-top: 0;
+.oc-agent-workspace > .oc-panel--danger {
+  margin-top: 0.5rem;
 }
 
 .oc-prompt-preview {
@@ -256,10 +259,11 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 900px) {
-  .oc-agent-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.oc-agent-knowledge {
+  color: var(--u-ink-soft);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {
@@ -281,7 +285,7 @@
   }
 
   .oc-agent-head {
-    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   .oc-agent-head h1 {

@@ -1,6 +1,7 @@
 import './agent-access.css'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { ApiError } from '../../shared/api'
 import { Button } from '../../shared/ui/button'
 import { SelectField } from '../../shared/ui/select-field'
 import { Switch } from '../../shared/ui/fields'
@@ -28,6 +29,8 @@ export function AgentAccessPanel({
   token,
   enabled,
   leader,
+  refreshing = false,
+  refresh,
 }: {
   teamId: string
   agentId: string
@@ -35,6 +38,8 @@ export function AgentAccessPanel({
   token: string
   enabled: boolean
   leader: boolean
+  refreshing?: boolean
+  refresh?: () => void
 }) {
   const { notify } = useToast()
   const heading = useRef<HTMLHeadingElement>(null)
@@ -116,6 +121,11 @@ export function AgentAccessPanel({
     includePrivate ? '包含私有 Skill 和个人记忆' : '不含私人内容',
     leader && recruit ? '队长可以招募成员' : '只读访问',
   ].join('，')
+  const staleRecruitment =
+    leader &&
+    recruit &&
+    issue.error instanceof ApiError &&
+    (issue.error.status === 400 || issue.error.status === 404)
 
   return (
     <section
@@ -143,14 +153,14 @@ export function AgentAccessPanel({
               label="有效期"
               value={hours}
               options={lifetimeOptions}
-              disabled={!enabled}
+              disabled={!enabled || refreshing}
               onChange={setHours}
               hint="到期后凭证会自动失效，需要重新签发。"
             />
             <Switch
               className="oc-switch--field"
               checked={includePrivate}
-              disabled={!enabled}
+              disabled={!enabled || refreshing}
               onChange={setIncludePrivate}
               label={<strong>允许读取私人内容</strong>}
               description="此智能体的私有 Skill 和个人记忆。"
@@ -159,7 +169,7 @@ export function AgentAccessPanel({
               <Switch
                 className="oc-switch--field"
                 checked={recruit}
-                disabled={!enabled}
+                disabled={!enabled || refreshing}
                 onChange={setRecruit}
                 label={<strong>允许队长招募成员</strong>}
                 description="授权期内，CLI 和托管私聊可以在本团队创建正式成员。换任或撤销凭证后停止招募。"
@@ -174,7 +184,8 @@ export function AgentAccessPanel({
           <div className="oc-access-panel__actions">
             <Button
               icon="key"
-              disabled={!enabled}
+              disabled={!enabled || refreshing}
+              loading={refreshing}
               onClick={() => {
                 issue.reset()
                 setConfirm('issue')
@@ -246,6 +257,7 @@ export function AgentAccessPanel({
               取消
             </Button>
             <Button
+              disabled={staleRecruitment}
               loading={issue.isPending}
               onClick={() => {
                 issue.mutate()
@@ -256,8 +268,24 @@ export function AgentAccessPanel({
           </>
         }
       >
-        {issue.isError && (
-          <RequestProblem error={issue.error} title="凭证没有签发" />
+        {staleRecruitment && refresh ? (
+          <Alert title="无法签发招募权限">
+            只有当前队长可获得招募权限。这次没有签发，请刷新成员状态后再试。
+            <Button
+              variant="quiet"
+              onClick={() => {
+                setConfirm(null)
+                issue.reset()
+                refresh()
+              }}
+            >
+              刷新成员状态
+            </Button>
+          </Alert>
+        ) : (
+          issue.isError && (
+            <RequestProblem error={issue.error} title="凭证没有签发" />
+          )
         )}
       </Dialog>
 

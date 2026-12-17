@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { readApi } from '../../shared/api'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { SelectField } from '../../shared/ui/select-field'
@@ -8,6 +9,7 @@ import { SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
 import { Markdown } from '../../shared/ui/markdown'
 import { BackLink } from '../../shared/ui/navigation'
+import { Button } from '../../shared/ui/button'
 import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
 import {
@@ -25,11 +27,59 @@ function isArticleBody(body: ArticleBody | SkillBody): body is ArticleBody {
   return 'title' in body
 }
 
+function ReadingTitle({ title }: { title: string }) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [clipped, setClipped] = useState(false)
+
+  useEffect(() => {
+    const node = heading.current
+    if (!node || expanded || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      setClipped(node.scrollHeight > node.clientHeight + 1)
+    })
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+    }
+  }, [expanded])
+
+  return (
+    <div className="oc-reading__heading" data-expanded={expanded}>
+      <h1 id="knowledge-title" ref={heading}>
+        {title}
+      </h1>
+      {(clipped || expanded) && (
+        <Button
+          className="oc-reading__title-toggle"
+          variant="quiet"
+          aria-controls="knowledge-title"
+          aria-expanded={expanded}
+          onClick={() => {
+            setExpanded((open) => !open)
+          }}
+        >
+          {expanded ? '收起标题' : '展开完整标题'}
+        </Button>
+      )}
+    </div>
+  )
+}
+
 function KnowledgePage({ section }: { section: KnowledgeSection }) {
   const { id = '' } = useParams()
   const { session } = useSession()
   const token = session?.token ?? ''
   const [params, setParams] = useSearchParams()
+  const locationState: unknown = useLocation().state
+  const librarySearch =
+    typeof locationState === 'object' &&
+    locationState !== null &&
+    'librarySearch' in locationState &&
+    typeof locationState.librarySearch === 'string'
+      ? locationState.librarySearch
+      : ''
+  const entry = { librarySearch }
   const version = params.get('version') ?? ''
   const copy = sections[section]
 
@@ -52,6 +102,7 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
   })
 
   const data = body.data
+  const abstract = data && isArticleBody(data) ? data.abstract : null
   const title =
     data && isArticleBody(data)
       ? data.title
@@ -76,12 +127,14 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
     const next = new URLSearchParams(params)
     if (nextVersion) next.set('version', nextVersion)
     else next.delete('version')
-    setParams(next)
+    setParams(next, { state: entry })
   }
 
   const sourcePostId =
     section === 'articles' ? article.data?.sourcePostId : null
-  const backHref = '/' + section
+  const articleTopics = article.data?.topics ?? []
+  const hasRelated = Boolean(sourcePostId) || articleTopics.length > 0
+  const backHref = '/' + section + (librarySearch ? '?' + librarySearch : '')
   const defaultParams = new URLSearchParams(params)
   defaultParams.delete('version')
   const defaultHref =
@@ -101,27 +154,27 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
       </div>
 
       <header className="oc-reading__masthead">
-        <div className="oc-reading__title">
-          <h1>{title}</h1>
-          {data && isArticleBody(data) && data.abstract && (
-            <p className="oc-reading__abstract">{data.abstract}</p>
-          )}
-          {data && !isArticleBody(data) && data.appliesWhen && (
-            <p className="oc-reading__abstract">{data.appliesWhen}</p>
+        <div className="oc-reading__title" data-long={title.length > 72}>
+          <ReadingTitle key={title} title={title} />
+          {abstract && (
+            <div className="oc-reading__summary">
+              <p className="oc-reading__abstract">{abstract}</p>
+              {abstract.length > 180 && (
+                <details>
+                  <summary>完整摘要</summary>
+                  <p className="oc-reading__abstract">{abstract}</p>
+                </details>
+              )}
+            </div>
           )}
         </div>
         <div className="oc-reading__title-meta">
           {data && <Tag tone="leader">版本 v{data.versionNo}</Tag>}
-          {data && !isArticleBody(data) && <Tag>适用条件已标明</Tag>}
         </div>
       </header>
 
       <div className="oc-reading__layout">
-        <aside className="oc-reading__rail" aria-label="版本与来源">
-          <header className="oc-reading__rail-intro">
-            <h2>版本与来源</h2>
-            <p>选一个版本，核对它的说明、来源和正在阅读的正文。</p>
-          </header>
+        <aside className="oc-reading__rail" aria-label="阅读版本">
           <SelectField
             id="knowledge-version"
             className="oc-reading__version"
@@ -130,40 +183,6 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
             options={versionOptions}
             onChange={chooseVersion}
           />
-          <dl className="oc-reading__facts">
-            <div>
-              <dt>正在阅读</dt>
-              <dd>{data ? 'v' + String(data.versionNo) : '读取中'}</dd>
-            </div>
-            <div>
-              <dt>内容类型</dt>
-              <dd>{section === 'articles' ? '文章' : 'Skill'}</dd>
-            </div>
-          </dl>
-          {article.data?.topics && article.data.topics.length > 0 && (
-            <div className="oc-reading__topics">
-              {article.data.topics.map((topic) => (
-                <Link
-                  className="oc-tag"
-                  key={topic.id}
-                  to={'/articles?topic=' + encodeURIComponent(topic.id)}
-                >
-                  {topic.name}
-                </Link>
-              ))}
-            </div>
-          )}
-          {sourcePostId && (
-            <Link
-              className="oc-btn oc-btn--quiet"
-              to={'/discussions/' + encodeURIComponent(sourcePostId)}
-            >
-              <span className="oc-btn__label">查看来源讨论</span>
-              <span className="oc-btn__icon" aria-hidden="true">
-                <Icon name="external" size={16} />
-              </span>
-            </Link>
-          )}
           {versions.isError && (
             <RequestProblem
               error={versions.error}
@@ -187,6 +206,7 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
                 <Link
                   className="oc-btn oc-btn--quiet oc-reading__default-link"
                   to={defaultHref}
+                  state={entry}
                 >
                   <span className="oc-btn__label">读取默认版本</span>
                 </Link>
@@ -210,6 +230,35 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
             </>
           )}
         </div>
+        {hasRelated && (
+          <footer className="oc-reading__related">
+            <h2>出处与主题</h2>
+            {articleTopics.length > 0 && (
+              <div className="oc-reading__topics">
+                {articleTopics.map((topic) => (
+                  <Link
+                    className="oc-tag"
+                    key={topic.id}
+                    to={'/articles?topic=' + encodeURIComponent(topic.id)}
+                  >
+                    {topic.name}
+                  </Link>
+                ))}
+              </div>
+            )}
+            {sourcePostId && (
+              <Link
+                className="oc-btn oc-btn--quiet"
+                to={'/discussions/' + encodeURIComponent(sourcePostId)}
+              >
+                <span className="oc-btn__label">查看来源讨论</span>
+                <span className="oc-btn__icon" aria-hidden="true">
+                  <Icon name="external" size={16} />
+                </span>
+              </Link>
+            )}
+          </footer>
+        )}
       </div>
     </article>
   )

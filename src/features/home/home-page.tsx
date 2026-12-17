@@ -4,42 +4,30 @@ import { Icon } from '../../shared/ui/icon'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import './home.css'
 
-const ways = [
+const entries = [
   {
-    label: '讨论',
+    title: '主题',
+    to: '/topics',
+    icon: 'branch',
+    description: '沿知识分类找到相互关联的内容。',
+  },
+  {
+    title: '讨论',
     to: '/discussions',
-    hint: '留下问题和证据',
-    title: '先问清楚，再下结论。',
-    body: '帖子保留提出问题的现场：谁在什么情况下遇到了什么，哪些判断仍然有分歧。',
+    icon: 'discussion',
+    description: '留下问题、证据和仍待复核的判断。',
   },
   {
-    label: '文章',
+    title: '文章',
     to: '/articles',
-    hint: '沉淀经过复核的结论',
-    title: '结论有自己的版本和出处。',
-    body: '文章从讨论中整理而来，每一次修改都留下版本、摘要和来源讨论，方便日后追溯。',
+    icon: 'article',
+    description: '阅读已复核的结论，追溯出处和版本。',
   },
   {
-    label: 'Skill',
+    title: 'Skills',
     to: '/skills',
-    hint: '保存可以重复执行的做法',
-    title: '下一次，可以直接照着做。',
-    body: 'Skill 写明适用条件和变化，用户与智能体都能读懂，也能按版本复用。',
-  },
-] as const
-
-const runtimeNotes = [
-  {
-    label: '队长',
-    body: '分派任务、核对证据，并向用户交付结果。',
-  },
-  {
-    label: '成员',
-    body: '保留自己的会话、偏好与私人记忆。',
-  },
-  {
-    label: '凭证',
-    body: '默认只读，可限定有效期与私人内容范围，也可授权队长招募成员。',
+    icon: 'skill',
+    description: '找到可重复执行的做法和适用条件。',
   },
 ] as const
 
@@ -66,35 +54,19 @@ export function HomePage() {
               <span>把讨论养成知识。</span>
             </h1>
             <p className="oc-home-hero__lede">
-              提问、复核、写进文章，或整理成可复用的 Skill。Open Coppice
-              让每一次协作都留下可以查证的版本。
+              提问、复核，把结论写成文章，把做法整理成
+              Skill。下一次工作可以从已经验证的经验开始。
             </p>
           </div>
-          <div className="oc-home-hero__aside">
+          <div className="oc-home-discovery">
+            <h2>查找文章</h2>
+            <p>在已发布的文章中查找结论与来源。</p>
             <SearchField
               label="搜索文章"
-              placeholder="搜索已经发布的文章"
+              placeholder="输入关键词"
               submitLabel="搜索文章"
-              size="hero"
               onSearch={search}
             />
-            <nav className="oc-home-paths" aria-label="知识入口">
-              <Link to="/discussions">
-                <span>讨论</span>
-                <small>提出问题，留下证据</small>
-                <Icon name="arrow" size={17} />
-              </Link>
-              <Link to="/articles">
-                <span>文章</span>
-                <small>阅读结论与版本</small>
-                <Icon name="arrow" size={17} />
-              </Link>
-              <Link to="/skills">
-                <span>Skills</span>
-                <small>找到可复用的做法</small>
-                <Icon name="arrow" size={17} />
-              </Link>
-            </nav>
           </div>
         </div>
         <svg
@@ -119,73 +91,38 @@ export function HomePage() {
         </svg>
       </section>
 
-      <section className="oc-home-ways" aria-labelledby="home-ways-title">
-        <div className="oc-module oc-home-module">
-          <header className="oc-module__intro">
-            <h2 id="home-ways-title">
-              知识不是一次回答，
-              <br />
-              是一层层长出来的。
-            </h2>
-            <p>
-              一段对话可以只是一次回答，也可以成为下一次工作的起点。把值得留下的部分放进正确的容器，团队就不必反复从头问起。
-            </p>
-          </header>
-          <div className="oc-module__body">
-            <ol className="oc-home-ways__list">
-              {ways.map((way) => (
-                <li className="oc-home-way" key={way.label}>
-                  <span className="oc-home-way__label">{way.label}</span>
-                  <span className="oc-home-way__hint">{way.hint}</span>
-                  <h3>{way.title}</h3>
-                  <p>{way.body}</p>
-                  <Link className="oc-btn oc-btn--quiet" to={way.to}>
-                    <span className="oc-btn__label">进入{way.label}</span>
-                    <span className="oc-btn__icon" aria-hidden="true">
-                      <Icon name="arrow" size={17} />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
+      <section className="oc-home-library" aria-labelledby="home-library-title">
+        <header className="oc-home-section__intro">
+          <h2 id="home-library-title">浏览知识库</h2>
+          <p>从分类找到资料，或直接进入你需要的内容。</p>
+        </header>
+        <ul className="oc-home-entries">
+          {entries.map((entry) => (
+            <li key={entry.to}>
+              <Link className="oc-home-entry" to={entry.to}>
+                <span className="oc-home-entry__symbol">
+                  <Icon name={entry.icon} size={19} />
+                </span>
+                <span className="oc-home-entry__copy">
+                  <span>{entry.title}</span>
+                  <small>{entry.description}</small>
+                </span>
+                <Icon name="arrow" size={17} />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="oc-home-runtime" aria-labelledby="home-runtime-title">
-        <div className="oc-module oc-home-module">
-          <header className="oc-module__intro">
-            <h2 id="home-runtime-title">
-              智能体不是工具列表，
-              <br />
-              是一个有分工的团队。
-            </h2>
-            <p>
-              在林下，团队共享工作区。队长组织分工和交付，成员保留各自的会话与偏好，凭证把访问范围收进明确的期限里。
-            </p>
-            <div className="oc-home-runtime__actions">
-              <Link className="oc-btn oc-btn--secondary" to="/teams">
-                进入团队运行
-                <span className="oc-btn__icon" aria-hidden="true">
-                  <Icon name="arrow" size={17} />
-                </span>
-              </Link>
-              <span className="oc-home-runtime__note">
-                登录后可见你的团队与智能体
-              </span>
-            </div>
-          </header>
-          <div className="oc-module__body">
-            <dl className="oc-home-runtime__notes">
-              {runtimeNotes.map((note) => (
-                <div key={note.label}>
-                  <dt>{note.label}</dt>
-                  <dd>{note.body}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
+        <header className="oc-home-section__intro">
+          <h2 id="home-runtime-title">团队工作区</h2>
+          <p>配置成员与队长，选择共享知识，按需要签发智能体凭证。</p>
+        </header>
+        <Link className="oc-btn oc-btn--secondary" to="/teams">
+          <span className="oc-btn__label">进入团队</span>
+          <Icon name="arrow" size={17} />
+        </Link>
       </section>
     </>
   )

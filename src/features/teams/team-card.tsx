@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router'
 import { errorMessage } from '../../shared/api'
 import { Alert, EmptyState } from '../../shared/ui/feedback'
 import { Button } from '../../shared/ui/button'
@@ -9,6 +10,7 @@ import { RequestProblem } from '../session/session-problem'
 import { TeamKnowledge } from './team-knowledge'
 import { TeamForm } from './team-forms'
 import { AgentRuntimeView, TeamRuntimeCard } from './team-runtime'
+import { teamCardId, teamListPage, type AgentEntry } from './team-navigation'
 import {
   setTeamLeader,
   agentHref,
@@ -31,16 +33,26 @@ export function TeamWorkspaceCard({
 }) {
   const { notify } = useToast()
   const client = useQueryClient()
-  const [membersOpen, setMembersOpen] = useState(true)
-  const [activeAgentId, setActiveAgentId] = useState('')
+  const [params, setParams] = useSearchParams()
+  const { hash } = useLocation()
+  const [membersOverride, setMembersOverride] = useState<boolean>()
   const [knowledgeOpen, setKnowledgeOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const teamId = data.id
+  const inList = headingLevel === 2
+  const cardId = teamCardId(teamId)
   const [confirmLeader, setConfirmLeader] = useState(false)
   const agents = data.agents
   const leader = agents.find((agent) => agent.id === data.leaderAgentId)
+  const selectedId =
+    !inList || params.get('team') === teamId ? params.get('agent') : null
   const activeAgent =
-    agents.find((agent) => agent.id === activeAgentId) ?? leader ?? agents[0]
+    agents.find((agent) => agent.id === selectedId) ?? leader ?? agents[0]
+  const membersOpen = membersOverride ?? (!inList || Boolean(selectedId))
+  const entry: AgentEntry = {
+    fromCard: true,
+    ...(inList ? { listPage: teamListPage(params.get('page')) } : {}),
+  }
 
   const profileHref = activeAgent ? agentHref(teamId, activeAgent.id) : ''
   const initialAgent =
@@ -49,6 +61,12 @@ export function TeamWorkspaceCard({
     ...teamAgentQuery(teamId, activeAgent?.id ?? '', token),
     enabled: Boolean(activeAgent && !initialAgent),
   })
+
+  useEffect(() => {
+    if (inList && hash === '#' + cardId) {
+      document.getElementById(cardId)?.scrollIntoView({ block: 'start' })
+    }
+  }, [inList, cardId, hash])
   const update = useMutation({
     mutationFn: (fields: TeamFields) => updateTeam(teamId, fields, token),
     onSuccess: async (saved) => {
@@ -91,15 +109,26 @@ export function TeamWorkspaceCard({
       )}
       <TeamRuntimeCard
         team={data}
+        cardId={cardId}
+        detailHref={inList ? teamHref(teamId) : undefined}
         newAgentHref={teamHref(teamId) + '/agents/new'}
+        entry={entry}
         leader={leader}
         membersOpen={membersOpen}
         onToggleMembers={() => {
-          setMembersOpen((open) => !open)
+          setMembersOverride(!membersOpen)
         }}
         activeAgentId={activeAgent?.id ?? ''}
         onSelectAgent={(agentId) => {
-          setActiveAgentId(agentId)
+          setParams(
+            (current) => {
+              const next = new URLSearchParams(current)
+              if (inList) next.set('team', teamId)
+              next.set('agent', agentId)
+              return next
+            },
+            { replace: true, preventScrollReset: true },
+          )
         }}
         onKnowledge={() => {
           setKnowledgeOpen(true)
@@ -113,7 +142,8 @@ export function TeamWorkspaceCard({
         {activeAgent ? (
           <AgentRuntimeView
             profileHref={profileHref}
-            accessHref={profileHref + '#access'}
+            accessHref={profileHref + '/access'}
+            entry={entry}
             agent={activeAgent}
             isLeader={activeAgent.id === data.leaderAgentId}
             detail={initialAgent ?? detail.data}
@@ -132,7 +162,7 @@ export function TeamWorkspaceCard({
           />
         ) : (
           <EmptyState title="这个团队还没有智能体。">
-            在成员抽屉末尾点击加号，创建第一位成员。
+            展开成员列表即可新增第一位成员。
           </EmptyState>
         )}
       </TeamRuntimeCard>

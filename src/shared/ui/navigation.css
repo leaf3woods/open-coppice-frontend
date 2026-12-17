@@ -168,8 +168,10 @@
 }
 
 .oc-entry__meta {
+  min-width: 0;
   color: var(--u-ink-soft);
   font: 0.75rem/1.2 var(--u-font-mono);
+  overflow-wrap: anywhere;
 }
 
 .oc-entry__title {
@@ -180,6 +182,7 @@
   line-height: 1.35;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .oc-entry__summary {
@@ -203,6 +206,98 @@
   transition:
     color var(--u-dur-2) var(--u-ease-out),
     transform var(--u-dur-2) var(--u-ease-out);
+}
+
+.oc-entry__end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.oc-entry--index {
+  align-items: start;
+  gap: 0.875rem;
+  min-height: 4.5rem;
+  padding: 0.9rem 0.7rem;
+}
+
+.oc-entry--index::before {
+  inset-inline-start: 0;
+  background: var(--u-link);
+}
+
+.oc-entry__symbol {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--u-line);
+  border-radius: var(--u-radius-control);
+  background: var(--u-bg-raised);
+  color: var(--u-link);
+}
+
+.oc-entry--index .oc-entry__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 1.24rem;
+  text-wrap: wrap;
+}
+
+.oc-entry--index .oc-entry__summary {
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.oc-entry__context {
+  overflow: hidden;
+  color: var(--u-ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oc-entry__version {
+  padding: 0.16rem 0.42rem;
+  border: 1px solid var(--u-line-strong);
+  border-radius: 0.3rem;
+  color: var(--u-copper);
+  font: 600 0.7rem/1.3 var(--u-font-mono);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .oc-entry--index {
+    gap: 0.6rem;
+    padding: 0.8rem 0.25rem;
+  }
+
+  .oc-entry__symbol {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+
+  .oc-entry--index .oc-entry__title {
+    font-size: 1.09rem;
+  }
+
+  .oc-entry--index .oc-entry__end {
+    align-self: start;
+    gap: 0.25rem;
+    margin-top: 0.22rem;
+  }
+
+  .oc-entry--index .oc-entry__end .icon {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
 }
 
 .oc-entry:hover .oc-entry__arrow,

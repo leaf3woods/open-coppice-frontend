@@ -7,9 +7,9 @@ import { SearchField } from '../../shared/ui/search-field'
 import { SelectField } from '../../shared/ui/select-field'
 import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
+import { IndexHeader } from './index-header'
 import { TopicsPage } from './topics-page'
 import { EntryRow, Pagination } from '../../shared/ui/navigation'
-import { cx } from '../../shared/ui/cx'
 import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
 import { listContent, sections, type Section } from './library-api'
@@ -21,6 +21,11 @@ const unitLabels: Record<Section, string> = {
   articles: '篇文章',
   skills: '项 Skill',
 }
+const itemIcons = {
+  discussions: 'discussion',
+  articles: 'article',
+  skills: 'skill',
+} as const
 
 const emptyCopy: Record<Section, { title: string; body: string }> = {
   topics: {
@@ -102,26 +107,31 @@ function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
   clearParams.delete('page')
   const clearHref = clearParams.size ? '?' + clearParams.toString() : '?'
   const filtered = Boolean(keyword || topicId)
+  const activeTopic = topics.options.find((option) => option.value === topicId)
   const newDiscussionHref =
     '/discussions/new' +
     (topicId ? '?topic=' + encodeURIComponent(topicId) : '')
 
   return (
-    <section
-      className={cx(
-        'oc-page-frame',
-        'oc-module',
-        'oc-index',
-        `oc-index--${section}`,
-      )}
-    >
-      <header className="oc-index__intro oc-module__intro">
-        <h1>{copy.name}</h1>
-        <p>{copy.intro}</p>
-      </header>
-
-      <div className="oc-index__content oc-module__body">
-        <div className="oc-index__toolbar">
+    <section className="oc-page-frame oc-index">
+      <IndexHeader
+        title={copy.name}
+        description={copy.intro}
+        action={
+          section === 'discussions' && (
+            <Link className={buttonClassName()} to={newDiscussionHref}>
+              <Icon name="plus" size={17} />
+              <span className="oc-btn__label">发起讨论</span>
+            </Link>
+          )
+        }
+      />
+      <div className="oc-index__content">
+        <div
+          className="oc-index__toolbar"
+          role="group"
+          aria-label={copy.name + '筛选'}
+        >
           <SearchField
             key={keyword}
             label={'搜索' + copy.name}
@@ -145,12 +155,6 @@ function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
             options={[{ value: '', label: '全部主题' }, ...topics.options]}
             onChange={chooseTopic}
           />
-          {section === 'discussions' && (
-            <Link className={buttonClassName()} to={newDiscussionHref}>
-              <Icon name="plus" size={17} />
-              <span className="oc-btn__label">发起讨论</span>
-            </Link>
-          )}
         </div>
 
         {topics.error && (
@@ -170,6 +174,25 @@ function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
           />
         ) : (
           <>
+            <div className="oc-index__results">
+              <p className="oc-result-count" role="status">
+                {result.data.totalItems === null
+                  ? '显示 ' +
+                    String(result.data.items.length) +
+                    ' 项' +
+                    (result.data.items.length === 50 ? '（最多 50 项）' : '')
+                  : '共 ' +
+                    String(result.data.totalItems) +
+                    ' ' +
+                    unitLabels[section]}
+                {topicId && <span> · {activeTopic?.label ?? '当前主题'}</span>}
+              </p>
+              {filtered && (
+                <Link className={buttonClassName('quiet')} to={clearHref}>
+                  <span className="oc-btn__label">清除筛选</span>
+                </Link>
+              )}
+            </div>
             {result.data.items.length === 0 ? (
               <EmptyState
                 title={
@@ -178,18 +201,12 @@ function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
                     : emptyCopy[section].title
                 }
                 action={
-                  filtered ? (
-                    <Link className={buttonClassName('quiet')} to={clearHref}>
-                      <span className="oc-btn__label">清除筛选</span>
+                  !filtered &&
+                  page > 1 && (
+                    <Link className={buttonClassName('quiet')} to={pageHref(1)}>
+                      <span className="oc-btn__label">返回第一页</span>
                     </Link>
-                  ) : section === 'discussions' ? (
-                    <Link
-                      className={buttonClassName('quiet')}
-                      to="/discussions/new"
-                    >
-                      <span className="oc-btn__label">发起第一个讨论</span>
-                    </Link>
-                  ) : undefined
+                  )
                 }
               >
                 {filtered
@@ -197,46 +214,36 @@ function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
                   : emptyCopy[section].body}
               </EmptyState>
             ) : (
-              <ul className="oc-entries">
+              <ul
+                className="oc-entries oc-index__entries"
+                aria-label={copy.name + '结果'}
+              >
                 {result.data.items.map((item) => (
                   <li key={item.id}>
                     <EntryRow
                       to={'/' + section + '/' + encodeURIComponent(item.id)}
-                      type={
-                        section === 'discussions'
-                          ? '讨论'
-                          : section === 'articles'
-                            ? '文章'
-                            : 'Skill'
-                      }
+                      state={{ librarySearch: params.toString() }}
+                      icon={itemIcons[section]}
                       title={item.title}
                       summary={item.summary}
                       meta={item.meta}
-                      tagTone={section === 'articles' ? 'leader' : 'default'}
+                      context={item.context}
                     />
                   </li>
                 ))}
               </ul>
             )}
 
-            <div className="oc-index__footer">
-              <p className="oc-result-count" role="status">
-                {result.data.totalItems === null
-                  ? '显示 ' +
-                    String(result.data.items.length) +
-                    ' 项（最多 50 项）'
-                  : '共 ' +
-                    String(result.data.totalItems) +
-                    ' ' +
-                    unitLabels[section]}
-              </p>
-              <Pagination
-                page={page}
-                pages={result.data.totalPages ?? 0}
-                label={copy.name + '分页'}
-                href={pageHref}
-              />
-            </div>
+            {(result.data.totalPages ?? 0) > 1 && (
+              <div className="oc-index__footer">
+                <Pagination
+                  page={page}
+                  pages={result.data.totalPages ?? 0}
+                  label={copy.name + '分页'}
+                  href={pageHref}
+                />
+              </div>
+            )}
           </>
         )}
       </div>

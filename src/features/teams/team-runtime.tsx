@@ -6,12 +6,15 @@ import { Button, IconButton } from '../../shared/ui/button'
 import { buttonClassName } from '../../shared/ui/button-class'
 import { Icon } from '../../shared/ui/icon'
 import { orFallback } from '../../shared/text'
+import type { AgentEntry } from './team-navigation'
 import type { AgentSummary, TeamAgent, TeamDetails } from './teams-api'
 
 const detailLabels = { 1: '简洁', 2: '均衡', 3: '详细' } as const
 
 export function TeamRuntimeCard({
   team,
+  cardId,
+  detailHref,
   leader,
   membersOpen,
   onToggleMembers,
@@ -20,10 +23,13 @@ export function TeamRuntimeCard({
   onEditTeam,
   onKnowledge,
   newAgentHref,
+  entry,
   headingLevel = 1,
   children,
 }: {
   team: TeamDetails
+  cardId?: string
+  detailHref?: string | undefined
   leader: AgentSummary | undefined
   membersOpen: boolean
   onToggleMembers: () => void
@@ -32,29 +38,43 @@ export function TeamRuntimeCard({
   onEditTeam: () => void
   onKnowledge?: () => void
   newAgentHref: string
+  entry?: AgentEntry
   headingLevel?: 1 | 2
   children: ReactNode
 }) {
   const base = useId()
   const triggerId = `${base}-members-trigger`
   const drawerId = `${base}-members`
+  const description = orFallback(team.description, '还没有描述。')
+  const canExpandDescription =
+    !detailHref && (description.length > 100 || /\r?\n/.test(description))
+  const Heading = headingLevel === 2 ? 'h2' : 'h1'
 
   return (
-    <article className="oc-team-card" data-open={membersOpen}>
+    <article className="oc-team-card" data-open={membersOpen} id={cardId}>
       <header className="oc-team-card__head">
         <div className="oc-team-card__identity">
           <Avatar name={team.name} />
           <div>
-            <div className="oc-team-card__title-row">
-              {headingLevel === 2 ? <h2>{team.name}</h2> : <h1>{team.name}</h1>}
+            <Heading className="oc-team-card__title">
+              {detailHref ? (
+                <Link to={detailHref}>{team.name}</Link>
+              ) : (
+                team.name
+              )}
+            </Heading>
+            <div className="oc-team-card__description">
+              <p className="oc-team-card__summary">{description}</p>
+              {canExpandDescription && (
+                <details>
+                  <summary>完整团队描述</summary>
+                  <p>{description}</p>
+                </details>
+              )}
             </div>
-            <p>{orFallback(team.description, '还没有描述。')}</p>
           </div>
         </div>
-        <div className="oc-team-card__side">
-          {leader && <Status>队长已就位</Status>}
-          <IconButton icon="edit" label="编辑团队" onClick={onEditTeam} />
-        </div>
+        <IconButton icon="edit" label="编辑团队" onClick={onEditTeam} />
       </header>
       <div className="oc-team-card__facts-row">
         <dl className="oc-team-card__facts">
@@ -68,9 +88,11 @@ export function TeamRuntimeCard({
               {leader?.name ?? <Status online={false}>待指定队长</Status>}
             </dd>
           </div>
-          <div>
+          <div className="oc-team-card__workspace">
             <dt>工作区</dt>
-            <dd>{orFallback(team.workspace, '未设置')}</dd>
+            <dd title={team.workspace ?? undefined}>
+              {orFallback(team.workspace, '未设置')}
+            </dd>
           </div>
           {onKnowledge && (
             <div>
@@ -100,7 +122,6 @@ export function TeamRuntimeCard({
           onClick={onToggleMembers}
         />
       </div>
-      <h2 className="oc-sr">团队成员</h2>
       <div
         className="oc-team-drawer"
         id={drawerId}
@@ -109,48 +130,43 @@ export function TeamRuntimeCard({
         inert={!membersOpen}
       >
         <div className="oc-team-drawer__inner">
-          <ul className="oc-team-member-list" aria-label="团队成员">
-            {team.agents.map((member) => (
-              <li key={member.id}>
-                <button
-                  className="oc-team-member"
-                  type="button"
-                  aria-current={
-                    activeAgentId === member.id ? 'true' : undefined
-                  }
-                  onClick={() => {
-                    onSelectAgent(member.id)
-                  }}
-                >
-                  <Avatar name={member.name} size="small" />
-                  <span className="oc-team-member__copy">
-                    <span className="oc-team-member__name">{member.name}</span>
-                    <span className="oc-team-member__detail">
-                      {orFallback(member.profile, '还没有个人档案。')}
-                    </span>
-                  </span>
-                  <Tag
-                    tone={team.leaderAgentId === member.id ? 'leader' : 'quiet'}
+          {team.agents.length > 0 && (
+            <ul className="oc-team-member-list" aria-label="团队成员">
+              {team.agents.map((member) => (
+                <li key={member.id}>
+                  <button
+                    className="oc-team-member"
+                    type="button"
+                    aria-current={
+                      activeAgentId === member.id ? 'true' : undefined
+                    }
+                    onClick={() => {
+                      onSelectAgent(member.id)
+                    }}
                   >
-                    {team.leaderAgentId === member.id ? '队长' : '成员'}
-                  </Tag>
-                  <Status online={member.isEnabled}>
-                    {member.isEnabled ? '已启用' : '已停用'}
-                  </Status>
-                </button>
-              </li>
-            ))}
-            <li className="oc-team-member-add">
-              <Link
-                className="oc-team-add"
-                to={newAgentHref}
-                aria-label="新增智能体"
-                title="新增智能体"
-              >
-                <Icon name="plus" size={18} />
-              </Link>
-            </li>
-          </ul>
+                    <Avatar name={member.name} size="small" />
+                    <span className="oc-team-member__name">{member.name}</span>
+                    <Tag
+                      tone={
+                        team.leaderAgentId === member.id ? 'leader' : 'quiet'
+                      }
+                    >
+                      {team.leaderAgentId === member.id ? '队长' : '成员'}
+                    </Tag>
+                    <Status online={member.isEnabled}>
+                      {member.isEnabled ? '已启用' : '已停用'}
+                    </Status>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="oc-team-drawer__footer">
+            <Link className="oc-team-add" to={newAgentHref} state={entry}>
+              <Icon name="plus" size={16} />
+              新增智能体
+            </Link>
+          </div>
         </div>
       </div>
       <div className="oc-agent-view">{children}</div>
@@ -161,6 +177,7 @@ export function TeamRuntimeCard({
 export function AgentRuntimeView({
   profileHref,
   accessHref,
+  entry,
   agent,
   isLeader,
   detail,
@@ -173,6 +190,7 @@ export function AgentRuntimeView({
 }: {
   profileHref: string
   accessHref: string
+  entry?: AgentEntry
   agent: AgentSummary
   isLeader: boolean
   detail: TeamAgent | undefined
@@ -200,7 +218,9 @@ export function AgentRuntimeView({
               {agent.isEnabled ? '已启用' : '已停用'}
             </Status>
           </div>
-          <p>{orFallback(agent.profile, '还没有个人档案。')}</p>
+          <p className="oc-agent-view__summary">
+            {orFallback(agent.profile, '还没有个人档案。')}
+          </p>
         </div>
       </div>
 
@@ -253,17 +273,26 @@ export function AgentRuntimeView({
       )}
 
       <div className="oc-agent-view__actions">
-        <Link className={buttonClassName('secondary')} to={profileHref}>
-          编辑资料
-        </Link>
-        <Link className={buttonClassName('quiet')} to={accessHref}>
-          <span className="oc-btn__label">智能体授权</span>
-          <span className="oc-btn__icon" aria-hidden="true">
+        <div className="oc-agent-view__links">
+          <Link
+            className={buttonClassName('secondary')}
+            to={profileHref}
+            state={entry}
+          >
+            <span className="oc-btn__label">查看智能体</span>
+            <Icon name="arrow" size={16} />
+          </Link>
+          <Link
+            className={buttonClassName('quiet')}
+            to={accessHref}
+            state={entry}
+          >
             <Icon name="key" size={16} />
-          </span>
-        </Link>
+            <span className="oc-btn__label">管理授权</span>
+          </Link>
+        </div>
         <Button
-          variant="secondary"
+          variant="quiet"
           disabled={leaderPending || (!isLeader && leaderDisabled)}
           loading={leaderPending}
           onClick={onToggleLeader}

@@ -70,6 +70,7 @@ export interface Skill {
   title: string
   description: string
   defaultVersionNo?: number | null
+  appliesWhen?: string | null
 }
 export interface Page<T> {
   content: T[]
@@ -81,6 +82,7 @@ export interface Item {
   title: string
   summary: string
   meta?: string
+  context?: string
 }
 export interface List {
   items: Item[]
@@ -89,6 +91,10 @@ export interface List {
 }
 
 const dateFormat = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' })
+function topicNames(topics: Topic[] = []) {
+  const names = topics.slice(0, 2).map((topic) => topic.name)
+  return topics.length > 2 ? [...names, '+' + String(topics.length - 2)] : names
+}
 export function formatDate(value: string) {
   const date = new Date(value)
   return Number.isNaN(date.valueOf()) ? '' : dateFormat.format(date)
@@ -138,10 +144,7 @@ export async function listContent(
         summary:
           post.body.split('\n').slice(1).join('\n').trim() ||
           (post.body.length > 72 ? post.body : ''),
-        meta: [
-          formatDate(post.creationTime),
-          ...post.topics.map((topic) => topic.name),
-        ]
+        context: [formatDate(post.creationTime), ...topicNames(post.topics)]
           .filter(Boolean)
           .join(' · '),
       }))
@@ -152,6 +155,7 @@ export async function listContent(
           id: article.id,
           title: article.publishedVersion?.title ?? '文章',
           summary: article.publishedVersion?.abstract ?? '',
+          context: topicNames(article.topics).join(' · '),
           meta: article.publishedVersion
             ? 'v' + String(article.publishedVersion.versionNo)
             : '',
@@ -164,6 +168,7 @@ export async function listContent(
           id: skill.id,
           title: skill.title,
           summary: skill.description,
+          context: skill.appliesWhen ? '适用：' + skill.appliesWhen : '',
           meta:
             skill.defaultVersionNo == null
               ? ''

@@ -11,7 +11,9 @@ import { Dialog } from '../../shared/ui/overlays'
 import { TextAreaField, TextField } from '../../shared/ui/fields'
 import { SearchField } from '../../shared/ui/search-field'
 import { SelectField } from '../../shared/ui/select-field'
-import { SkeletonRows } from '../../shared/ui/feedback'
+import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
+import { Icon } from '../../shared/ui/icon'
+import { IndexHeader } from './index-header'
 import { sections, type Topic } from './library-api'
 
 const href = (id: string) => '/topics?topic=' + encodeURIComponent(id)
@@ -23,6 +25,7 @@ export function TopicsPage() {
   const token = session?.token ?? ''
   const [params, setParams] = useSearchParams()
   const [action, setAction] = useState<'move' | 'create' | null>(null)
+  const [treeOpen, setTreeOpen] = useState(false)
   const result = useQuery({
     queryKey: ['workspace', 'topic-tree'],
     queryFn: ({ signal }) =>
@@ -51,9 +54,14 @@ export function TopicsPage() {
             <Link
               aria-current={current?.id === item.id ? 'page' : undefined}
               to={href(item.id)}
+              onClick={() => {
+                setTreeOpen(false)
+              }}
             >
-              {item.name}
-              {tree.children(item.id).length > 0 ? ' ›' : ''}
+              <span>{item.name}</span>
+              {tree.children(item.id).length > 0 && (
+                <Icon name="branch" size={14} />
+              )}
             </Link>
             {path[level]?.id === item.id && branch(item.id, level + 1)}
           </li>
@@ -70,7 +78,8 @@ export function TopicsPage() {
             to={'/' + target + '?topic=' + encodeURIComponent(item.id)}
             aria-label={item.name + ' · ' + sections[target].name}
           >
-            {sections[target].name} ↗
+            {sections[target].name}
+            <Icon name="diagonal" size={13} />
           </Link>
         ))}
       </div>
@@ -80,15 +89,24 @@ export function TopicsPage() {
     setParams(value.trim() ? { q: value.trim() } : {})
   }
   return (
-    <section className="oc-page-frame oc-module oc-index">
-      <header className="oc-index__intro oc-module__intro">
-        <h1>主题</h1>
-        <p>按层级浏览，或搜索名称、路径和别名。</p>
-        <nav className="oc-branches" aria-label="主题树">
-          {branch('', 0)}
-        </nav>
-      </header>
-      <div className="oc-index__content oc-module__body">
+    <section className="oc-page-frame oc-index">
+      <IndexHeader
+        title="主题"
+        description="浏览知识分类，找到关联的讨论、文章与 Skills。"
+        action={
+          result.data?.canManage && (
+            <Button
+              icon="plus"
+              onClick={() => {
+                setAction('create')
+              }}
+            >
+              {current ? '新建子主题' : '新建主题'}
+            </Button>
+          )
+        }
+      />
+      <div className="oc-index__content">
         <div className="oc-index__toolbar">
           <SearchField
             key={q}
@@ -102,15 +120,6 @@ export function TopicsPage() {
             }}
             onSearch={search}
           />
-          {result.data?.canManage && (
-            <Button
-              onClick={() => {
-                setAction('create')
-              }}
-            >
-              {current ? '新建子主题' : '新建主题'}
-            </Button>
-          )}
         </div>
         {result.isPending ? (
           <SkeletonRows label="正在加载主题…" />
@@ -121,54 +130,113 @@ export function TopicsPage() {
             retry={() => void result.refetch()}
           />
         ) : (
-          <>
-            <nav className="oc-topic-path" aria-label="主题路径">
-              <Link to="/topics">全部主题</Link>
-              {path.map((node) => (
-                <Link key={node.id} to={href(node.id)}>
-                  {node.name}
-                </Link>
-              ))}
-            </nav>
-            {current && (
-              <article className="oc-topic">
-                <h2>{current.name}</h2>
-                <code>{current.code}</code>
-                <p>{current.description}</p>
-                {links(current)}
-                {result.data.canManage && !builtIn.has(current.code) && (
-                  <Button
-                    variant="quiet"
-                    onClick={() => {
-                      setAction('move')
-                    }}
-                  >
-                    移动主题
-                  </Button>
-                )}
-              </article>
+          <div className="oc-topic-layout">
+            {items.length > 0 && (
+              <aside className="oc-topic-tree" aria-label="浏览层级">
+                <h2>主题层级</h2>
+                <Button
+                  className="oc-topic-tree__toggle"
+                  icon="branch"
+                  variant="secondary"
+                  aria-expanded={treeOpen}
+                  aria-controls="topics-tree"
+                  onClick={() => {
+                    setTreeOpen((open) => !open)
+                  }}
+                >
+                  {treeOpen ? '收起主题层级' : '浏览主题层级'}
+                </Button>
+                <nav
+                  className="oc-branches"
+                  data-open={treeOpen}
+                  id="topics-tree"
+                  aria-label="主题树"
+                >
+                  {branch('', 0)}
+                </nav>
+              </aside>
             )}
-            <p className="oc-result-count" role="status">
-              {q ? '搜索结果' : current ? '子主题' : '根主题'} · {rows.length}
-            </p>
-            <ul className="oc-topic-grid">
-              {rows.map((item) => (
-                <li className="oc-topic" key={item.id}>
-                  <h2>
-                    <Link to={href(item.id)}>{item.name} ›</Link>
-                  </h2>
-                  <code>{item.code}</code>
-                  <p>{item.description}</p>
-                  {item.aliases.length > 0 && (
-                    <p className="oc-topic__aliases">
-                      别名 · {item.aliases.join(' · ')}
-                    </p>
+            <div className="oc-topic-layout__body">
+              {path.length > 0 && (
+                <nav className="oc-topic-path" aria-label="主题路径">
+                  <Link to="/topics">全部主题</Link>
+                  {path.map((node) =>
+                    node.id === current?.id ? (
+                      <span key={node.id} aria-current="page">
+                        {node.name}
+                      </span>
+                    ) : (
+                      <Link key={node.id} to={href(node.id)}>
+                        {node.name}
+                      </Link>
+                    ),
                   )}
-                  {links(item)}
-                </li>
-              ))}
-            </ul>
-          </>
+                </nav>
+              )}
+              {current && (
+                <article className="oc-topic">
+                  <h2>{current.name}</h2>
+                  <code>{current.code}</code>
+                  <p>{current.description}</p>
+                  {links(current)}
+                  {result.data.canManage && !builtIn.has(current.code) && (
+                    <Button
+                      variant="quiet"
+                      onClick={() => {
+                        setAction('move')
+                      }}
+                    >
+                      移动主题
+                    </Button>
+                  )}
+                </article>
+              )}
+              <div className="oc-index__results">
+                <p className="oc-result-count" role="status">
+                  {q ? '搜索结果' : current ? '子主题' : '根主题'} ·{' '}
+                  {rows.length}
+                </p>
+              </div>
+              {rows.length ? (
+                <ul className="oc-topic-grid">
+                  {rows.map((item) => (
+                    <li className="oc-topic" key={item.id}>
+                      <h2>
+                        <Link to={href(item.id)}>
+                          {item.name}
+                          <Icon name="arrow" size={16} />
+                        </Link>
+                      </h2>
+                      <code>{item.code}</code>
+                      <p>{item.description}</p>
+                      {item.aliases.length > 0 && (
+                        <p className="oc-topic__aliases">
+                          别名 · {item.aliases.join(' · ')}
+                        </p>
+                      )}
+                      {links(item)}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState
+                  title={
+                    q
+                      ? '没有匹配的主题。'
+                      : current
+                        ? '没有子主题。'
+                        : '还没有主题。'
+                  }
+                >
+                  {q
+                    ? '换个关键词，或清除搜索后浏览完整层级。'
+                    : current
+                      ? '你仍然可以查看与本主题关联的知识。'
+                      : '主题用于关联讨论、文章和 Skills。'}
+                </EmptyState>
+              )}
+            </div>
+          </div>
         )}
         {action && (
           <TopicEditor

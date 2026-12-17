@@ -1,17 +1,26 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cx } from './cx'
-import { Icon } from './icon'
+import { Icon, type IconName } from './icon'
 
 export function BackLink({
   to,
   children,
+  state,
+  replace,
 }: {
   to: string
   children: ReactNode
+  state?: unknown
+  replace?: boolean
 }) {
   return (
-    <Link className="oc-backlink" to={to}>
+    <Link
+      className="oc-backlink"
+      to={to}
+      state={state}
+      replace={replace === true}
+    >
       <Icon name="arrowLeft" size={16} />
       <span>{children}</span>
     </Link>
@@ -20,33 +29,54 @@ export function BackLink({
 
 interface EntryRowProps {
   to: string
-  type: string
+  state?: unknown
+  type?: string
+  icon?: IconName
   title: string
   summary?: string | undefined
   meta?: string | undefined
+  context?: string | undefined
   tagTone?: 'default' | 'quiet' | 'leader' | 'success' | 'danger'
 }
 
 export function EntryRow({
   to,
+  state,
   type,
+  icon,
   title,
   summary,
   meta,
+  context,
   tagTone = 'default',
 }: EntryRowProps) {
   return (
-    <Link className="oc-entry" to={to}>
-      <span className="oc-entry__copy">
-        <span className="oc-entry__top">
-          <span className={cx('oc-tag', `oc-tag--${tagTone}`)}>{type}</span>
-          {meta && <span className="oc-entry__meta">{meta}</span>}
+    <Link
+      className={cx('oc-entry', icon && 'oc-entry--index')}
+      to={to}
+      state={state}
+    >
+      {icon && (
+        <span className="oc-entry__symbol">
+          <Icon name={icon} size={19} />
         </span>
+      )}
+      <span className="oc-entry__copy">
+        {type && (
+          <span className="oc-entry__top">
+            <span className={cx('oc-tag', `oc-tag--${tagTone}`)}>{type}</span>
+            {meta && !icon && <span className="oc-entry__meta">{meta}</span>}
+          </span>
+        )}
         <span className="oc-entry__title">{title}</span>
         {summary && <span className="oc-entry__summary">{summary}</span>}
+        {context && <span className="oc-entry__context">{context}</span>}
       </span>
-      <span className="oc-entry__arrow" aria-hidden="true">
-        <Icon name="arrow" size={18} />
+      <span className="oc-entry__end">
+        {icon && meta && <span className="oc-entry__version">{meta}</span>}
+        <span className="oc-entry__arrow" aria-hidden="true">
+          <Icon name="arrow" size={18} />
+        </span>
       </span>
     </Link>
   )

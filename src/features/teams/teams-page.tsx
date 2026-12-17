@@ -9,6 +9,7 @@ import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
 import { TeamWorkspaceCard } from './team-card'
 import { TeamForm } from './team-forms'
+import { teamListPage } from './team-navigation'
 import {
   createTeam,
   teamHref,
@@ -17,11 +18,6 @@ import {
   type TeamFields,
 } from './teams-api'
 import './teams.css'
-
-function safePage(value: string | null) {
-  const page = Number(value)
-  return Number.isSafeInteger(page) && page > 0 && page <= 21_474_837 ? page : 1
-}
 
 function TeamCardSkeleton() {
   return (
@@ -39,11 +35,13 @@ export function TeamsPage() {
   const { session } = useSession()
   const token = session?.token ?? ''
   const [params] = useSearchParams()
-  const page = safePage(params.get('page'))
+  const page = teamListPage(params.get('page'))
   const teams = useQuery(teamListQuery(page, token))
 
   function pageHref(value: number) {
     const next = new URLSearchParams(params)
+    next.delete('team')
+    next.delete('agent')
     if (value === 1) next.delete('page')
     else next.set('page', String(value))
     return '?' + next.toString()
@@ -90,11 +88,7 @@ export function TeamsPage() {
                   <Link className={buttonClassName('quiet')} to={pageHref(1)}>
                     <span className="oc-btn__label">回到第一页</span>
                   </Link>
-                ) : (
-                  <Link className={buttonClassName('quiet')} to="/teams/new">
-                    <span className="oc-btn__label">创建第一个团队</span>
-                  </Link>
-                )
+                ) : undefined
               }
             >
               {page > 1

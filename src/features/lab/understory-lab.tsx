@@ -4,7 +4,7 @@ import {
   useRef,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
-import { useLocation, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { Button, IconButton } from '../../shared/ui/button'
 import {
   TextField,
@@ -672,6 +672,10 @@ function LabContent() {
         <div className="u-masthead__bar">
           <span className="u-brand">Open Coppice</span>
           <div className="u-controls">
+            <Link className="oc-backlink" to="/">
+              <Icon name="arrowLeft" size={16} />
+              <span>返回站点</span>
+            </Link>
             <span className="u-dev-badge">设计工作台</span>
             <SurfaceSwitch
               surface={surface}
