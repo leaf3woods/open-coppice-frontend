@@ -177,6 +177,15 @@ export async function mockTeamApi(
       const currentAgent = agents.find((agent) => agent.id === parts[2])
       if (!team || !currentAgent) return route.fulfill({ status: 404 })
       const currentPath = parts[3]
+      if (currentPath === 'prompt' && method === 'GET') {
+        return respond(
+          route,
+          '# 团队工作要求\n\n' +
+            (team.instructions ?? '') +
+            '\n\n# Agent 角色\n\n' +
+            currentAgent.name,
+        )
+      }
       if (currentPath === 'access-key') {
         if (method === 'POST') {
           const body = requestBody(route)

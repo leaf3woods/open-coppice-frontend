@@ -131,6 +131,16 @@ export function teamAgentQuery(id: string, agentId: string, token: string) {
   })
 }
 
+export function promptPreviewQuery(id: string, agentId: string, token: string) {
+  return queryOptions({
+    queryKey: [...teamsKeys.agent(id, agentId), 'prompt'],
+    queryFn: ({ signal }) =>
+      readApi<string>(agentPath(id, agentId) + '/prompt', { token, signal }),
+    gcTime: 0,
+    staleTime: 0,
+  })
+}
+
 export function createTeam(body: TeamFields, token: string) {
   return readApi<Team>('agent-team', { token, body })
 }

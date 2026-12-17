@@ -195,6 +195,26 @@
   margin-top: 0;
 }
 
+.oc-prompt-preview {
+  padding-bottom: 1.5rem;
+}
+
+.oc-prompt-preview p {
+  color: var(--u-ink-soft);
+  font: 500 0.78rem/1.5 var(--u-font-mono);
+}
+
+.oc-prompt-preview pre {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--u-line);
+  padding-top: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
 .oc-agent-profile {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

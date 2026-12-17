@@ -96,6 +96,11 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
   await page.reload()
   await expect(page.getByText('high', { exact: true })).toBeVisible()
   await expect(page.getByText('先查证据。')).toBeVisible()
+  await page.getByRole('button', { name: '预览提示词' }).click()
+  await expect(dialog).toContainText('先验证回滚步骤')
+  await expect(dialog).toContainText('# Agent 角色')
+  await dialog.getByRole('button', { name: '关闭提示词预览' }).click()
+  await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { name: '复核智能体' })).toBeVisible()
   expect(
     await page.evaluate(

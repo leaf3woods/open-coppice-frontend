@@ -21,6 +21,7 @@ import { AgentForm } from './team-forms'
 import {
   agentHref,
   createTeamAgent,
+  promptPreviewQuery,
   removeTeamAgent,
   teamAgentQuery,
   teamDetailsQuery,
@@ -152,6 +153,7 @@ function AgentWorkspace({
   const client = useQueryClient()
   const { notify } = useToast()
   const [mode, setMode] = useState<'view' | 'edit'>('view')
+  const [previewOpen, setPreviewOpen] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const team = useQuery(teamDetailsQuery(teamId, token))
   const agent = useQuery(teamAgentQuery(teamId, agentId, token))
@@ -307,6 +309,33 @@ function AgentWorkspace({
                 </div>
               ))}
             </dl>
+            {data.isEnabled && (
+              <Button
+                variant="quiet"
+                onClick={() => {
+                  setPreviewOpen(true)
+                }}
+              >
+                预览提示词
+              </Button>
+            )}
+            <Dialog
+              open={previewOpen}
+              onClose={() => {
+                setPreviewOpen(false)
+              }}
+              title={data.name + ' · 提示词预览'}
+              description="按当前团队角色生成。仅展示共享内容，省略私有技能、渠道配置和对话历史。"
+              closeLabel="关闭提示词预览"
+            >
+              {previewOpen && (
+                <PromptPreview
+                  teamId={teamId}
+                  agentId={agentId}
+                  token={token}
+                />
+              )}
+            </Dialog>
           </section>
         )}
 
@@ -382,6 +411,28 @@ function AgentWorkspace({
         )}
       </Dialog>
     </section>
+  )
+}
+
+function PromptPreview({
+  teamId,
+  agentId,
+  token,
+}: {
+  teamId: string
+  agentId: string
+  token: string
+}) {
+  const preview = useQuery(promptPreviewQuery(teamId, agentId, token))
+  if (preview.isPending)
+    return <SkeletonRows label="正在生成提示词…" rows={5} />
+  if (preview.isError)
+    return <RequestProblem error={preview.error} title="无法生成提示词" />
+  return (
+    <div className="oc-prompt-preview">
+      <p>{preview.data.length.toLocaleString()} 字符</p>
+      <pre>{preview.data}</pre>
+    </div>
   )
 }
 
