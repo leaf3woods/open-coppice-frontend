@@ -64,7 +64,7 @@ export function TeamKnowledge({
     <Dialog
       open
       title="团队知识"
-      description="仅加载所选主题的已发布文章，子主题需单独选择。自省和全局自动加载。关联主题不会改变文章的访问权限。"
+      description="成员先看已发布文章的摘要，按需读取正文。自省和全局主题自动加入，子主题需单独选择。关联不改变阅读权限。"
       onClose={() => {
         if (!save.isPending) close()
       }}

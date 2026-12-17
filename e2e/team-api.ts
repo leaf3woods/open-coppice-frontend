@@ -13,6 +13,7 @@ function nullableText(value: unknown) {
 interface TeamRecord {
   id: string
   name: string
+  instructions?: string | null
   description: string | null
   workspace: string | null
   leaderAgentId: string | null
@@ -85,6 +86,7 @@ export async function mockTeamApi(
         team = {
           id: teamId,
           name: textField(body.name),
+          instructions: nullableText(body.instructions),
           description: nullableText(body.description),
           workspace: nullableText(body.workspace),
           leaderAgentId: null,
@@ -125,6 +127,7 @@ export async function mockTeamApi(
         team = {
           ...team,
           name: textField(body.name, team.name),
+          instructions: nullableText(body.instructions),
           description: nullableText(body.description),
           workspace: nullableText(body.workspace),
         }

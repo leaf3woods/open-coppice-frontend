@@ -17,6 +17,7 @@ import {
   teamsKeys,
   updateTeam,
   type TeamDetails,
+  type TeamFields,
 } from './teams-api'
 
 export function TeamWorkspaceCard({
@@ -49,11 +50,7 @@ export function TeamWorkspaceCard({
     enabled: Boolean(activeAgent && !initialAgent),
   })
   const update = useMutation({
-    mutationFn: (fields: {
-      name: string
-      description: string | null
-      workspace: string | null
-    }) => updateTeam(teamId, fields, token),
+    mutationFn: (fields: TeamFields) => updateTeam(teamId, fields, token),
     onSuccess: async (saved) => {
       client.setQueryData<TeamDetails>(
         teamsKeys.detail(teamId),
@@ -62,6 +59,7 @@ export function TeamWorkspaceCard({
             ...current,
             name: saved.name,
             description: saved.description ?? null,
+            instructions: saved.instructions ?? null,
             workspace: saved.workspace ?? null,
           },
       )
@@ -194,7 +192,7 @@ export function TeamWorkspaceCard({
           if (!update.isPending) setEditing(false)
         }}
         title="编辑团队"
-        description="更新团队名称、描述和工作区。这些信息会出现在团队卡片里。"
+        description="团队描述用于选择团队，工作要求会加入成员的会话。"
         closeLabel="关闭编辑团队"
       >
         {editing && (

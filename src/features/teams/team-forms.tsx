@@ -1,7 +1,7 @@
 import './team-forms.css'
 import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import type { Team, TeamAgent } from './teams-api'
+import type { Team, TeamAgent, TeamFields } from './teams-api'
 import { Button } from '../../shared/ui/button'
 import { SelectField } from '../../shared/ui/select-field'
 import { TextAreaField, TextField } from '../../shared/ui/fields'
@@ -20,14 +20,10 @@ export function TeamForm({
   submit,
   cancel,
 }: {
-  team?: Pick<Team, 'name' | 'description' | 'workspace'>
+  team?: Pick<Team, 'name' | 'description' | 'workspace' | 'instructions'>
   pending: boolean
   error: unknown
-  submit: (fields: {
-    name: string
-    description: string | null
-    workspace: string | null
-  }) => void
+  submit: (fields: TeamFields) => void
   cancel: string | (() => void)
 }) {
   return (
@@ -40,6 +36,7 @@ export function TeamForm({
         if (!name || pending) return
         submit({
           name,
+          instructions: fieldValue(fields, 'instructions').trim() || null,
           description: fieldValue(fields, 'description').trim() || null,
           workspace: fieldValue(fields, 'workspace').trim() || null,
         })
@@ -75,7 +72,19 @@ export function TeamForm({
         rows={4}
         maxLength={2000}
         defaultValue={team?.description ?? ''}
-        placeholder="说明这个团队负责什么，方便分工和交付。"
+        hint="系统根据描述选择处理请求的团队。"
+        placeholder="例如，负责后端服务开发、故障排查和发布审核。"
+      />
+      <TextAreaField
+        id="team-instructions"
+        name="instructions"
+        label="团队工作要求"
+        optional
+        rows={5}
+        maxLength={8000}
+        defaultValue={team?.instructions ?? ''}
+        hint="所有成员都会收到这些要求。可用 Markdown 写下共同遵守的流程和检查项。"
+        placeholder="例如，评审数据库变更时，检查历史数据兼容性和回滚步骤。"
       />
       {Boolean(error) && <RequestProblem error={error} title="没能保存团队" />}
       <div className="oc-form-actions">

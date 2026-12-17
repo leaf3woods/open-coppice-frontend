@@ -9,7 +9,13 @@ import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
 import { TeamWorkspaceCard } from './team-card'
 import { TeamForm } from './team-forms'
-import { createTeam, teamHref, teamListQuery, teamsKeys } from './teams-api'
+import {
+  createTeam,
+  teamHref,
+  teamListQuery,
+  teamsKeys,
+  type TeamFields,
+} from './teams-api'
 import './teams.css'
 
 function safePage(value: string | null) {
@@ -127,11 +133,8 @@ export function NewTeamPage() {
   const navigate = useNavigate()
   const client = useQueryClient()
   const create = useMutation({
-    mutationFn: (fields: {
-      name: string
-      description: string | null
-      workspace: string | null
-    }) => createTeam(fields, session?.token ?? ''),
+    mutationFn: (fields: TeamFields) =>
+      createTeam(fields, session?.token ?? ''),
     onSuccess: (team) => {
       void client.invalidateQueries({ queryKey: teamsKeys.lists() })
       void navigate(teamHref(team.id), { replace: true })

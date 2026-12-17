@@ -14,12 +14,14 @@ export interface IssuedKey {
 }
 
 export interface TeamFields {
+  instructions: string | null
   workspace: string | null
   name: string
   description: string | null
 }
 
 export interface Team {
+  instructions?: string | null
   workspace?: string | null
   id: string
   name: string

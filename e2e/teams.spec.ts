@@ -16,6 +16,7 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
   await page.getByLabel('团队名称').fill(' 发布小组 ')
   await page.getByLabel(/工作区/).fill('release')
   await page.getByLabel(/描述/).fill('复核发布流程')
+  await page.getByLabel(/团队工作要求/).fill('  先验证回滚步骤  ')
   await page.getByRole('button', { name: '创建团队' }).click()
   await expect(page).toHaveURL('/teams/' + teamId)
   await expect(page.getByRole('heading', { name: '发布小组' })).toBeVisible()
@@ -24,6 +25,7 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
   await page.getByRole('button', { name: '编辑团队' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
+  await expect(dialog.getByLabel(/团队工作要求/)).toHaveValue('先验证回滚步骤')
   await dialog.getByLabel('团队名称').fill('发布团队')
   await dialog.getByLabel(/工作区/).fill('release/next')
   await dialog.getByRole('button', { name: '保存团队' }).click()
@@ -35,6 +37,7 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
   expect(teamApi.calls.teamUpdates).toEqual([
     {
       name: '发布团队',
+      instructions: '先验证回滚步骤',
       workspace: 'release/next',
       description: '复核发布流程',
     },
@@ -205,6 +208,7 @@ test('edits a team from its card in the team grid', async ({ page }) => {
   expect(teamApi.calls.teamUpdates).toEqual([
     {
       name: '发布小组',
+      instructions: null,
       description: '复核发布流程。',
       workspace: 'release',
     },
