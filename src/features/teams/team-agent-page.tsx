@@ -17,6 +17,7 @@ import {
   agentPayloadToProfile,
   type AgentFormPayload,
 } from './agent-form-payload'
+import { AgentProfileDetails } from './agent-profile-details'
 import { AgentForm } from './team-forms'
 import {
   agentHref,
@@ -32,33 +33,6 @@ import {
   type TeamDetails,
 } from './teams-api'
 import './teams.css'
-
-const detailLabels = { 1: '简洁', 2: '均衡', 3: '详细' } as const
-
-function profileValues(agent: {
-  isEnabled: boolean
-  preferences: {
-    model?: string | null
-    reasoningEffort?: string | null
-    preferredLanguage?: string | null
-    responseDetail?: 1 | 2 | 3 | null
-    workingStyle?: string | null
-  }
-}) {
-  const preferences = agent.preferences
-  const responseDetail = preferences.responseDetail
-  return [
-    { label: '账号状态', value: agent.isEnabled ? '已启用' : '已停用' },
-    { label: '模型', value: preferences.model ?? '宿主默认' },
-    { label: '推理强度', value: preferences.reasoningEffort ?? '宿主默认' },
-    { label: '首选语言', value: preferences.preferredLanguage ?? '未设置' },
-    {
-      label: '回复详略',
-      value: responseDetail ? detailLabels[responseDetail] : '未设置',
-    },
-    { label: '工作风格', value: preferences.workingStyle ?? '未设置' },
-  ]
-}
 
 export function NewTeamAgentPage() {
   const { teamId = '' } = useParams()
@@ -153,7 +127,6 @@ function AgentWorkspace({
   const client = useQueryClient()
   const { notify } = useToast()
   const [mode, setMode] = useState<'view' | 'edit'>('view')
-  const [previewOpen, setPreviewOpen] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const team = useQuery(teamDetailsQuery(teamId, token))
   const agent = useQuery(teamAgentQuery(teamId, agentId, token))
@@ -225,7 +198,6 @@ function AgentWorkspace({
   }
 
   const data = agent.data
-  const profile = profileValues(data)
 
   return (
     <section className="oc-page-frame oc-team-page oc-agent-page">
@@ -301,41 +273,11 @@ function AgentWorkspace({
                 编辑智能体
               </Button>
             </header>
-            <dl className="oc-agent-profile">
-              {profile.map((item) => (
-                <div key={item.label}>
-                  <dt>{item.label}</dt>
-                  <dd>{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-            {data.isEnabled && (
-              <Button
-                variant="quiet"
-                onClick={() => {
-                  setPreviewOpen(true)
-                }}
-              >
-                预览提示词
-              </Button>
-            )}
-            <Dialog
-              open={previewOpen}
-              onClose={() => {
-                setPreviewOpen(false)
-              }}
-              title={data.name + ' · 提示词预览'}
+            <AgentProfileDetails
+              agent={data}
               description="按当前团队角色生成。仅展示共享内容，省略私有技能、渠道配置和对话历史。"
-              closeLabel="关闭提示词预览"
-            >
-              {previewOpen && (
-                <PromptPreview
-                  teamId={teamId}
-                  agentId={agentId}
-                  token={token}
-                />
-              )}
-            </Dialog>
+              previewQuery={promptPreviewQuery(teamId, agentId, token)}
+            />
           </section>
         )}
 
@@ -411,28 +353,6 @@ function AgentWorkspace({
         )}
       </Dialog>
     </section>
-  )
-}
-
-function PromptPreview({
-  teamId,
-  agentId,
-  token,
-}: {
-  teamId: string
-  agentId: string
-  token: string
-}) {
-  const preview = useQuery(promptPreviewQuery(teamId, agentId, token))
-  if (preview.isPending)
-    return <SkeletonRows label="正在生成提示词…" rows={5} />
-  if (preview.isError)
-    return <RequestProblem error={preview.error} title="无法生成提示词" />
-  return (
-    <div className="oc-prompt-preview">
-      <p>{preview.data.length.toLocaleString()} 字符</p>
-      <pre>{preview.data}</pre>
-    </div>
   )
 }
 

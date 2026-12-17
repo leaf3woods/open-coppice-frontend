@@ -141,6 +141,38 @@ export function promptPreviewQuery(id: string, agentId: string, token: string) {
   })
 }
 
+interface AssistantProfile {
+  agent?: TeamAgent | null
+}
+
+const assistantPath = 'personal-assistant'
+const assistantKey = ['workspace', assistantPath] as const
+
+export function assistantQuery(token: string) {
+  return queryOptions({
+    queryKey: assistantKey,
+    queryFn: ({ signal }) =>
+      readApi<AssistantProfile>(assistantPath, { token, signal }),
+  })
+}
+
+export function assistantPromptQuery(token: string) {
+  return queryOptions({
+    queryKey: [...assistantKey, 'prompt'],
+    queryFn: ({ signal }) =>
+      readApi<string>(assistantPath + '/prompt', { token, signal }),
+    gcTime: 0,
+    staleTime: 0,
+  })
+}
+
+export function saveAssistant(token: string, body?: AgentProfile) {
+  return readApi<AssistantProfile>(
+    assistantPath,
+    body ? { method: 'PUT', token, body } : { method: 'POST', token },
+  )
+}
+
 export function createTeam(body: TeamFields, token: string) {
   return readApi<Team>('agent-team', { token, body })
 }

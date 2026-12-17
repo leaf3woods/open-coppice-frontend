@@ -97,6 +97,13 @@ export const routes: RouteObject[] = [
             }),
           },
           {
+            path: 'teams/assistant',
+            lazy: async () => ({
+              Component: (await import('../features/teams/assistant-page'))
+                .AssistantPage,
+            }),
+          },
+          {
             path: 'teams/new',
             lazy: async () => ({
               Component: (await import('../features/teams/teams-page'))

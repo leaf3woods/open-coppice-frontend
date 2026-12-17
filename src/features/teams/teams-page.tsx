@@ -56,10 +56,16 @@ export function TeamsPage() {
           <h1>我的团队</h1>
           <p>查看团队工作区，管理智能体、队长和访问权限。</p>
         </div>
-        <Link className={buttonClassName()} to="/teams/new">
-          <Icon name="plus" size={17} />
-          <span className="oc-btn__label">创建团队</span>
-        </Link>
+        <div className="oc-team-page__actions">
+          <Link className={buttonClassName('secondary')} to="/teams/assistant">
+            <Icon name="user" size={17} />
+            <span className="oc-btn__label">个人助理</span>
+          </Link>
+          <Link className={buttonClassName()} to="/teams/new">
+            <Icon name="plus" size={17} />
+            <span className="oc-btn__label">创建团队</span>
+          </Link>
+        </div>
       </header>
 
       {teams.isPending ? (
