@@ -90,3 +90,19 @@ test('pairs one device with selected identities, then removes just one grant', a
     page.getByRole('button', { name: '移除授权：笔记' }),
   ).toBeVisible()
 })
+
+test('CLI pairing link focuses the form after login without granting access', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  await page.route('**/api/cli/devices/options', (route) => respond(route, []))
+  await page.route('**/api/cli/devices', (route) => {
+    expect(route.request().method()).toBe('GET')
+    return respond(route, [])
+  })
+  await page.goto('/account/devices?pair=true')
+  await signIn(page)
+  await expect(page).toHaveURL('/account/devices?pair=true')
+  await expect(page.getByLabel('设备名称')).toBeFocused()
+  await expect(page.getByRole('button', { name: '生成配对码' })).toBeDisabled()
+})

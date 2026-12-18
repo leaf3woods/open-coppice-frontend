@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { readApi, deleteApi } from '../../shared/api'
 import { Button } from '../../shared/ui/button'
@@ -62,6 +63,18 @@ export function DevicePage() {
 
 function DeviceAccess({ session }: { session: Session }) {
   const { username, token } = session
+  const [search] = useSearchParams()
+  const pairing = search.get('pair') === 'true'
+  useEffect(() => {
+    if (!pairing) return
+    // Let the layout finish its navigation focus and scroll reset first.
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('device-name')?.focus()
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+    }
+  }, [pairing])
   const client = useQueryClient()
   const queryKey = ['cli-devices', username]
   const options = useQuery({

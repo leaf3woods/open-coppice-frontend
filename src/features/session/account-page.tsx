@@ -22,6 +22,9 @@ const loginCaptcha =
     : import.meta.env.VITE_LOGIN_CAPTCHA === 'true'
 
 function safeNext(value: string | null) {
+  if (value === '/account/devices' || value === '/account/devices?pair=true') {
+    return value
+  }
   if (
     value &&
     /^\/(topics|discussions|articles|skills|teams)(?:\/|\?|$)/.test(value) &&
