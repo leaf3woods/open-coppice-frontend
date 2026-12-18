@@ -52,7 +52,7 @@ export function TeamsPage() {
       <header className="oc-team-page__head">
         <div>
           <h1>我的团队</h1>
-          <p>查看团队工作区，管理智能体、队长和访问权限。</p>
+          <p>查看团队工作区，管理智能体和队长。</p>
         </div>
         <div className="oc-team-page__actions">
           <Link className={buttonClassName('secondary')} to="/teams/assistant">

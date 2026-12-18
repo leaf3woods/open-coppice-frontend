@@ -14,6 +14,12 @@
 - 衍生值在 render 中计算。不要默认引入全局状态、表单、动画库或 memo。
 - 保持 strict、类型感知 ESLint、语义化 HTML、键盘操作和可见焦点。
 
+## UI 控件：Lab 优先
+
+- 改界面先查 /lab（src/features/lab/understory-lab.tsx），再复用 src/shared/ui 中同款组件及已有变体。
+- 没有合适控件时，在 src/shared/ui 新建或扩展组件，并在同一改动补可交互的 Lab 样例。覆盖适用的选中、禁用、焦点或错误状态；不要在业务页临时凑一个只在该页出现的控件。
+- app/、features/ 和 Lab 演示不直接写原生 button、input、select、textarea、details 等控件；ESLint 会检查。原生语义保留在共享组件内部，不用 div 模拟按钮。正常链接、表单容器和结构标签不受此限制。
+
 ## 仓库级 skills
 
 - React 开发、数据获取与性能检查：先读 .agents/skills/vercel-react-best-practices/SKILL.md，再按需读 rules/ 下适用规则。

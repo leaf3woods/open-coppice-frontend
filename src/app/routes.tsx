@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 import { AppLayout } from './app-layout'
 import { NotFoundPage, RouteErrorPage } from './route-errors'
 import { HomePage } from '../features/home/home-page'
@@ -97,6 +97,13 @@ export const routes: RouteObject[] = [
             }),
           },
           {
+            path: 'account/devices',
+            lazy: async () => ({
+              Component: (await import('../features/teams/device-page'))
+                .DevicePage,
+            }),
+          },
+          {
             path: 'teams/assistant',
             lazy: async () => ({
               Component: (await import('../features/teams/assistant-page'))
@@ -138,11 +145,12 @@ export const routes: RouteObject[] = [
             }),
           },
           {
+            path: 'teams/devices',
+            element: <Navigate to="/account/devices" replace />,
+          },
+          {
             path: 'teams/:teamId/agents/:agentId/access',
-            lazy: async () => ({
-              Component: (await import('../features/teams/team-agent-page'))
-                .TeamAgentAccessPage,
-            }),
+            element: <Navigate to="/account/devices" replace />,
           },
         ],
       },

@@ -35,5 +35,20 @@ export default defineConfig([
     files: ['src/**/*.tsx'],
     extends: [reactRefresh.configs.vite],
   },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/shared/ui/**', '**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'JSXOpeningElement[name.type="JSXIdentifier"][name.name=/^(button|input|textarea|select|option|optgroup|datalist|details|summary|dialog|progress|meter)$/]',
+          message:
+            '页面与 Lab 样例必须使用 src/shared/ui 的控件。先查 /lab；缺少控件时先封装并补 Lab 样例。',
+        },
+      ],
+    },
+  },
   prettier,
 ])

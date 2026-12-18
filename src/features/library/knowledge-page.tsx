@@ -8,6 +8,7 @@ import { Tag } from '../../shared/ui/controls'
 import { SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
 import { Markdown } from '../../shared/ui/markdown'
+import { Disclosure } from '../../shared/ui/disclosure'
 import { BackLink } from '../../shared/ui/navigation'
 import { Button } from '../../shared/ui/button'
 import { useSession } from '../session/session-context'
@@ -160,10 +161,9 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
             <div className="oc-reading__summary">
               <p className="oc-reading__abstract">{abstract}</p>
               {abstract.length > 180 && (
-                <details>
-                  <summary>完整摘要</summary>
+                <Disclosure label="完整摘要">
                   <p className="oc-reading__abstract">{abstract}</p>
-                </details>
+                </Disclosure>
               )}
             </div>
           )}

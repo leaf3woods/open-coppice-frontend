@@ -1,17 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, deleteApi, readApi } from '../../shared/api'
-
-export interface AccessRequest {
-  allowRecruitment?: boolean
-  lifetimeHours: number
-  includePrivate: boolean
-}
-export interface IssuedKey {
-  allowRecruitment: boolean
-  key: string
-  expiresAt: string
-  includePrivate: boolean
-}
+import { deleteApi, readApi } from '../../shared/api'
 
 export interface TeamFields {
   instructions: string | null
@@ -224,32 +212,4 @@ export function setTeamLeader(
 
 export function removeTeamAgent(id: string, agentId: string, token: string) {
   return deleteApi(agentPath(id, agentId), token)
-}
-
-export async function issueAgentKey(
-  teamId: string,
-  agentId: string,
-  body: AccessRequest,
-  token: string,
-): Promise<IssuedKey> {
-  const data = await readApi<IssuedKey & { agentId: string }>(
-    agentPath(teamId, agentId) + '/access-key',
-    { body, token },
-  )
-  if (
-    typeof data.agentId !== 'string' ||
-    data.agentId.toLowerCase() !== agentId.toLowerCase() ||
-    typeof data.key !== 'string' ||
-    !data.key ||
-    data.includePrivate !== body.includePrivate ||
-    data.allowRecruitment !== (body.allowRecruitment ?? false) ||
-    !Number.isFinite(Date.parse(data.expiresAt))
-  ) {
-    throw new ApiError(502, '未能核对签发结果，请撤销凭证后重试。')
-  }
-  return data
-}
-
-export function revokeAgentKey(teamId: string, agentId: string, token: string) {
-  return deleteApi(agentPath(teamId, agentId) + '/access-key', token)
 }

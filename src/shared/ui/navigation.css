@@ -388,3 +388,16 @@
 .oc-backlink:hover .icon {
   transform: translateX(-3px);
 }
+
+.oc-action-btn:disabled {
+  cursor: not-allowed;
+}
+.oc-disclosure__summary {
+  width: fit-content;
+  min-height: 2.75rem;
+  padding-block: 0.55rem;
+  cursor: pointer;
+  color: var(--u-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

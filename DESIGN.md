@@ -5,7 +5,7 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 - **林冠（canopy）**：共享知识所在。帖子、文章、Skill、搜索结果和正文阅读使用骨白纸面、墨棕文字、衬线标题与清晰分隔。
 - **林下（understory）**：协作运行所在。团队、智能体、角色、记忆、凭证、工作区和运行偏好使用深树皮底色、荧光苔绿信号和等宽元数据。
 - **林冠同时是白天 / 纸面主题，林下同时是黑夜 / 运行主题。** 两者应当成为一套可切换的日 / 夜主题，而不只是局部卡片配色：页面按任务选择默认表面，但两种模式都要完整可用、可验收。
-- 两个表面不是主次关系，也不是装饰主题；按内容和任务选择。阅读、写作、浏览内容用林冠；管理团队、签发凭证、查看运行状态用林下。混合页面以林冠为底，将林下组件作为面板嵌入。
+- 两个表面不是主次关系，也不是装饰主题；按内容和任务选择。阅读、写作、浏览内容用林冠；管理团队、设备授权、查看运行状态用林下。混合页面以林冠为底，将林下组件作为面板嵌入。
 - 视觉的记忆点是**一条会生长的 1px 信号线**：它连接节点、标记在线状态、在悬停时从内容行左侧长出。荧光苔绿只负责信号与主操作，不大面积铺底。
 
 正式页面使用同一套 Understory token。以用户任务决定产品的信息结构，`/lab` 用于检查控件和状态，不把样张的版式套到所有页面。
@@ -102,8 +102,8 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 4. **IconButton / Tooltip**：仅图标按钮保留 44px 触达面积、`aria-label` 和悬停/聚焦提示；复制、清除、关闭和更多操作共用这一形态。
 5. **Search**：本产品的签名组件。无边框的安静字段、生长线、清除按钮、结果逐项出现；结果控件使用按钮或链接的真实语义。
 6. **EntryRow / Tag / Pagination**：列表的主要内容单元。类型、版本/来源、标题、摘要分层；标签只用小号等宽字和细描边；分页使用真实按钮与 `aria-current="page"`。
-7. **CredentialField**：只显示一次的智能体凭证。等宽只读字段、复制按钮、复制成功/失败反馈与有效期标记组成一个独立组件，不能用普通 Input 代替。
-8. **TeamCard / AgentView**：卡片用于扫读团队及当前成员。团队与个人描述只显示两行摘要，团队名称和「查看智能体」分别进入完整内容。成员列表在团队列表中默认收起，展开后列表过长时只滚动成员区，「新增智能体」一直留在底部。团队设置在标题区，查看与授权在成员操作栏，队长任免作为次要操作。智能体详情、编辑和授权各用一个 URL，不在同一页混放表单与凭证；从卡片进入并返回时恢复原团队和成员。
+7. **CredentialField**：只显示一次的设备配对码或凭证。等宽只读字段、复制按钮、复制成功/失败反馈与有效期标记组成一个独立组件，不能用普通 Input 代替。
+8. **TeamCard / AgentView**：卡片用于扫读团队及当前成员。团队与个人描述只显示两行摘要，团队名称和「查看智能体」分别进入完整内容。成员列表在团队列表中默认收起，展开后列表过长时只滚动成员区，「新增智能体」一直留在底部。团队设置在标题区，查看在成员操作栏，队长任免作为次要操作。智能体详情和编辑各用一个 URL；从卡片进入并返回时恢复原团队和成员。设备授权是账号级设置，从用户下拉进入，不在团队或成员页面签发。
 9. **RunCard**：一次团队运行的阶段轨道。规划、执行、审阅、交付四个节点的完成/进行中/待执行状态，连接线进度，当前阶段说明，以及推进和重置操作；每个阶段标明负责人。
 10. **Tabs**：同一对象的不同视图。保留 `tablist` / `tab` / `tabpanel` 语义、左右方向键和 Home/End 操作；指示条跟随选中项移动。
 11. **Table**：多列数据的扫读与排序。使用语义化 `table` / `thead` / `tbody` / `th scope`，表头是真实按钮并带 `aria-sort`；窄屏容器可横向滚动并获得焦点，行不做成卡片。
@@ -138,3 +138,7 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 当前生成提示词保留如下，供后续替换或扩展素材时参考：
 
 > Photorealistic natural editorial landscape photograph for the Open Coppice knowledge library homepage. Wide landscape image about 3:2. A quiet deciduous coppice woodland, clusters of slender multi-stem trees with emerging spring leaves, fern and moss floor and a narrow natural path softly disappearing into the middle distance. Diffuse warm morning daylight through the foliage, natural rich muted olive greens and warm brown trunks, slight film grain, authentic landscape photography with balanced deep shadows and some pale luminous areas, sophisticated understated composition. Beautiful living canopy and tall trees remain apparent when centered in a wide crop. Ground-level human perspective. No people, animals, signage, typography, graphic overlay, border, or watermark.
+
+## 控件复用
+
+先在 /lab 找控件。业务页使用与 Lab 相同的共享实现；新增控件或变体时，把可操作的样例一同加入 Lab。原生表单与展开语义只封装在共享控件内部。复选框默认只用勾选框表达选中，不铺整行底色。

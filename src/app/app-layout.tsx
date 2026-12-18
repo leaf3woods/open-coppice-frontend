@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ApiError, errorMessage, postApi } from '../shared/api'
 import { Alert } from '../shared/ui/feedback'
+import { Button } from '../shared/ui/button'
 import { Avatar } from '../shared/ui/controls'
 import { Icon, type IconName } from '../shared/ui/icon'
 import { Menu } from '../shared/ui/overlays'
@@ -138,6 +139,14 @@ function SiteShell() {
                 }}
                 items={[
                   {
+                    id: 'device-access',
+                    label: '设备授权',
+                    icon: 'key',
+                    onSelect: () => {
+                      void navigate('/account/devices')
+                    },
+                  },
+                  {
                     id: 'logout',
                     label: logout.isPending ? '正在退出…' : '退出登录',
                     icon: 'logout',
@@ -166,16 +175,15 @@ function SiteShell() {
           <Alert
             title="未能退出登录"
             action={
-              <button
-                className="oc-btn oc-btn--quiet"
-                type="button"
+              <Button
+                variant="quiet"
                 onClick={() => {
                   if (session) logout.mutate(session.token)
                   setLogoutError(null)
                 }}
               >
-                <span className="oc-btn__label">重试</span>
-              </button>
+                重试
+              </Button>
             }
           >
             {logoutError} 请重试退出，或关闭本标签页。

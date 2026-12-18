@@ -2,7 +2,8 @@ import './team-runtime.css'
 import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Avatar, Status, Tag } from '../../shared/ui/controls'
-import { Button, IconButton } from '../../shared/ui/button'
+import { ActionButton, Button, IconButton } from '../../shared/ui/button'
+import { Disclosure } from '../../shared/ui/disclosure'
 import { buttonClassName } from '../../shared/ui/button-class'
 import { Icon } from '../../shared/ui/icon'
 import { orFallback } from '../../shared/text'
@@ -66,10 +67,9 @@ export function TeamRuntimeCard({
             <div className="oc-team-card__description">
               <p className="oc-team-card__summary">{description}</p>
               {canExpandDescription && (
-                <details>
-                  <summary>完整团队描述</summary>
+                <Disclosure label="完整团队描述">
                   <p>{description}</p>
-                </details>
+                </Disclosure>
               )}
             </div>
           </div>
@@ -98,8 +98,7 @@ export function TeamRuntimeCard({
             <div>
               <dt>知识</dt>
               <dd>
-                <button
-                  type="button"
+                <ActionButton
                   className="oc-knowledge-trigger"
                   onClick={onKnowledge}
                   aria-label="管理团队知识"
@@ -107,7 +106,7 @@ export function TeamRuntimeCard({
                   {team.knowledgeTopics?.length
                     ? String(team.knowledgeTopics.length) + ' 个主题'
                     : '关联主题'}
-                </button>
+                </ActionButton>
               </dd>
             </div>
           )}
@@ -134,9 +133,8 @@ export function TeamRuntimeCard({
             <ul className="oc-team-member-list" aria-label="团队成员">
               {team.agents.map((member) => (
                 <li key={member.id}>
-                  <button
+                  <ActionButton
                     className="oc-team-member"
-                    type="button"
                     aria-current={
                       activeAgentId === member.id ? 'true' : undefined
                     }
@@ -156,15 +154,20 @@ export function TeamRuntimeCard({
                     <Status online={member.isEnabled}>
                       {member.isEnabled ? '已启用' : '已停用'}
                     </Status>
-                  </button>
+                  </ActionButton>
                 </li>
               ))}
             </ul>
           )}
           <div className="oc-team-drawer__footer">
-            <Link className="oc-team-add" to={newAgentHref} state={entry}>
-              <Icon name="plus" size={16} />
-              新增智能体
+            <Link
+              className="oc-team-add"
+              to={newAgentHref}
+              state={entry}
+              aria-label="新增智能体"
+              title="新增智能体"
+            >
+              <Icon name="plus" size={19} />
             </Link>
           </div>
         </div>
@@ -176,7 +179,6 @@ export function TeamRuntimeCard({
 
 export function AgentRuntimeView({
   profileHref,
-  accessHref,
   entry,
   agent,
   isLeader,
@@ -189,7 +191,6 @@ export function AgentRuntimeView({
   leaderDisabled,
 }: {
   profileHref: string
-  accessHref: string
   entry?: AgentEntry
   agent: AgentSummary
   isLeader: boolean
@@ -227,13 +228,9 @@ export function AgentRuntimeView({
       {detailError ? (
         <p className="oc-agent-view__meta-note" role="alert">
           运行偏好没有读到。
-          <button
-            className="oc-btn oc-btn--quiet"
-            type="button"
-            onClick={onRetryDetail}
-          >
-            <span className="oc-btn__label">重试</span>
-          </button>
+          <Button variant="quiet" onClick={onRetryDetail}>
+            重试
+          </Button>
         </p>
       ) : (
         <dl className="oc-agent-view__meta">
@@ -281,14 +278,6 @@ export function AgentRuntimeView({
           >
             <span className="oc-btn__label">查看智能体</span>
             <Icon name="arrow" size={16} />
-          </Link>
-          <Link
-            className={buttonClassName('quiet')}
-            to={accessHref}
-            state={entry}
-          >
-            <Icon name="key" size={16} />
-            <span className="oc-btn__label">管理授权</span>
           </Link>
         </div>
         <Button

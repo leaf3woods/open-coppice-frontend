@@ -20,7 +20,6 @@ import { BackLink } from '../../shared/ui/navigation'
 import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
 import { orFallback } from '../../shared/text'
-import { AgentAccessPanel } from './agent-access'
 import {
   agentPayloadToProfile,
   type AgentFormPayload,
@@ -138,7 +137,7 @@ export function NewTeamAgentPage() {
   )
 }
 
-type AgentMode = 'view' | 'edit' | 'access'
+type AgentMode = 'view' | 'edit'
 
 function AgentWorkspace({
   teamId,
@@ -158,9 +157,7 @@ function AgentWorkspace({
   const entry = readAgentEntry(useLocation().state)
   const home = agentHref(teamId, agentId)
   const cardHref = teamCardHref(teamId, agentId, entry.listPage)
-  const returnsToProfile =
-    mode === 'edit' ||
-    (mode === 'access' && (!entry.fromCard || entry.fromProfile === true))
+  const returnsToProfile = mode === 'edit'
   const backHref = returnsToProfile ? home : cardHref
   const backLabel = returnsToProfile ? '返回智能体' : '返回团队'
   const fromProfile: AgentEntry = { ...entry, fromProfile: true }
@@ -168,12 +165,8 @@ function AgentWorkspace({
     ...teamDetailsQuery(teamId, token),
     enabled: mode === 'view',
   })
-  const agent = useQuery({
-    ...teamAgentQuery(teamId, agentId, token),
-    refetchOnMount: mode === 'access' ? 'always' : true,
-  })
-  const modeLabel =
-    mode === 'edit' ? '编辑资料' : mode === 'access' ? '管理授权' : ''
+  const agent = useQuery(teamAgentQuery(teamId, agentId, token))
+  const modeLabel = mode === 'edit' ? '编辑资料' : ''
   const name = agent.data?.name ?? '智能体'
   useDocumentTitle(modeLabel ? modeLabel + ' · ' + name : name)
 
@@ -275,6 +268,18 @@ function AgentWorkspace({
           </div>
           {team.data && <p>所属团队 · {team.data.name}</p>}
         </div>
+        {mode === 'view' && (
+          <div className="oc-agent-head__actions">
+            <Link
+              className={buttonClassName('secondary')}
+              to={home + '/edit'}
+              state={fromProfile}
+            >
+              <Icon name="edit" size={16} />
+              <span className="oc-btn__label">编辑资料</span>
+            </Link>
+          </div>
+        )}
       </header>
 
       <div className="oc-agent-workspace">
@@ -297,44 +302,12 @@ function AgentWorkspace({
               }}
             />
           </section>
-        ) : mode === 'access' ? (
-          <AgentAccessPanel
-            key={agentId + String(data.isTeamLeader)}
-            teamId={teamId}
-            agentId={agentId}
-            name={data.name}
-            token={token}
-            enabled={data.isEnabled}
-            leader={data.isTeamLeader === true}
-            refreshing={agent.isFetching}
-            refresh={() => {
-              void agent.refetch()
-            }}
-          />
         ) : (
           <>
             <section className="oc-panel" aria-labelledby="agent-profile-title">
               <header className="oc-panel__head">
                 <div>
                   <h2 id="agent-profile-title">个人档案</h2>
-                </div>
-                <div className="oc-agent-profile-actions">
-                  <Link
-                    className={buttonClassName('secondary')}
-                    to={home + '/edit'}
-                    state={fromProfile}
-                  >
-                    <Icon name="edit" size={16} />
-                    <span className="oc-btn__label">编辑资料</span>
-                  </Link>
-                  <Link
-                    className={buttonClassName('quiet')}
-                    to={home + '/access'}
-                    state={fromProfile}
-                  >
-                    <Icon name="key" size={16} />
-                    <span className="oc-btn__label">管理授权</span>
-                  </Link>
                 </div>
               </header>
               <Markdown source={orFallback(data.profile, '还没有个人档案。')} />
@@ -428,13 +401,7 @@ function AgentPage({ mode }: { mode: AgentMode }) {
   const { teamId = '', agentId = '' } = useParams()
   const location = useLocation()
   if (mode === 'view' && location.hash === '#access') {
-    return (
-      <Navigate
-        to={agentHref(teamId, agentId) + '/access'}
-        state={readAgentEntry(location.state)}
-        replace
-      />
-    )
+    return <Navigate to="/account/devices" replace />
   }
   return (
     <AgentWorkspace
@@ -452,8 +419,4 @@ export function TeamAgentPage() {
 
 export function EditTeamAgentPage() {
   return <AgentPage mode="edit" />
-}
-
-export function TeamAgentAccessPage() {
-  return <AgentPage mode="access" />
 }

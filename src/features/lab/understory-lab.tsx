@@ -5,7 +5,8 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { Button, IconButton } from '../../shared/ui/button'
+import { ActionButton, Button, IconButton } from '../../shared/ui/button'
+import { Disclosure } from '../../shared/ui/disclosure'
 import {
   TextField,
   TextAreaField,
@@ -147,7 +148,7 @@ const tabItems = [
     id: 'members',
     label: '成员',
     title: '成员是独立的智能体账号。',
-    body: '成员可以被启停、设置队长、签发凭证，也可以从团队移除而不影响个人资产。',
+    body: '成员可以被启停、设置队长，也可以从团队移除而不影响个人资产。',
   },
   {
     id: 'runs',
@@ -315,7 +316,7 @@ function TabsDemo() {
     <div className="u-tabs">
       <div className="u-tabs__list" role="tablist" aria-label="团队视图">
         {tabItems.map((item, index) => (
-          <button
+          <ActionButton
             className="u-tab"
             type="button"
             role="tab"
@@ -335,7 +336,7 @@ function TabsDemo() {
             }}
           >
             {item.label}
-          </button>
+          </ActionButton>
         ))}
         <span
           className="u-tabs__indicator"
@@ -407,7 +408,7 @@ function TableDemo() {
                       : 'none'
                   }
                 >
-                  <button
+                  <ActionButton
                     className="u-table__sort"
                     type="button"
                     onClick={() => {
@@ -422,7 +423,7 @@ function TableDemo() {
                     >
                       <Icon name="arrow" size={13} />
                     </span>
-                  </button>
+                  </ActionButton>
                 </th>
               )
             })}
@@ -598,7 +599,6 @@ function TeamDemo() {
     >
       <AgentRuntimeView
         profileHref="#u-fields-title"
-        accessHref="#u-credential-title"
         agent={active}
         isLeader={leaderId === active.id}
         detail={active}
@@ -780,6 +780,11 @@ function LabContent() {
             </p>
           </div>
           <div className="u-section__body">
+            <Disclosure label="完整示例说明">
+              <p>
+                展开控件保留原生键盘行为，适合较长的团队描述、文章摘要与补充说明。
+              </p>
+            </Disclosure>
             <div className="u-row">
               <Button icon="plus">创建智能体</Button>
               <Button variant="secondary">编辑资料</Button>
@@ -809,7 +814,7 @@ function LabContent() {
             </div>
             <div className="u-row">
               <IconButton icon="copy" label="复制" />
-              <IconButton icon="key" label="签发凭证" />
+              <IconButton icon="key" label="设备授权" />
               <IconButton icon="plus" label="添加成员" />
               <IconButton icon="check" label="已完成" disabled />
             </div>
@@ -917,7 +922,7 @@ function LabContent() {
               <ul className="u-search-results" id="u-search-results">
                 {results.map((item, index) => (
                   <li key={item.title}>
-                    <button
+                    <ActionButton
                       className="u-search-result"
                       type="button"
                       style={{ animationDelay: `${String(index * 45)}ms` }}
@@ -943,7 +948,7 @@ function LabContent() {
                       <span className="u-search-result__arrow">
                         <Icon name="arrow" size={17} />
                       </span>
-                    </button>
+                    </ActionButton>
                   </li>
                 ))}
               </ul>
@@ -1035,16 +1040,15 @@ function LabContent() {
           <div className="u-section__intro">
             <h2 id="u-credential-title">凭证</h2>
             <p>
-              智能体授权是只显示一次的凭证。等宽字段、复制按钮和到期标记把它和普通输入区分开，复制反馈只出现在原处。
+              设备配对码只显示一次。等宽字段、复制按钮和到期标记把它和普通输入区分开，复制反馈只出现在原处。
             </p>
           </div>
           <div className="u-section__body">
             <CredentialField
               value="coppice_demo_only"
               expiresAt="2030-01-01T00:00:00Z"
-              includePrivate={privateRead}
-              allowRecruitment={false}
-              label="示例凭证"
+              kind="pairing"
+              label="示例配对码"
             />
           </div>
         </section>

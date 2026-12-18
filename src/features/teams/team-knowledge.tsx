@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { topicTree } from '../../shared/topic-tree'
 import { readApi } from '../../shared/api'
-import { Button } from '../../shared/ui/button'
+import { ActionButton, Button } from '../../shared/ui/button'
+import { CheckboxField } from '../../shared/ui/fields'
 import { Dialog } from '../../shared/ui/overlays'
 import { useToast } from '../../shared/ui/toast-context'
 import { RequestProblem } from '../session/session-problem'
@@ -105,8 +106,8 @@ export function TeamKnowledge({
                 }}
               >
                 {tree.children(topic.id).length > 0 && (
-                  <button
-                    type="button"
+                  <ActionButton
+                    className="oc-topic-list__expand"
                     aria-expanded={!collapsed.includes(topic.id)}
                     aria-label={'展开或收起' + topic.name}
                     onClick={() => {
@@ -118,32 +119,30 @@ export function TeamKnowledge({
                     }}
                   >
                     {collapsed.includes(topic.id) ? '▸' : '▾'}
-                  </button>
+                  </ActionButton>
                 )}
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={ids.includes(topic.id)}
-                    disabled={save.isPending}
-                    onChange={(event) => {
-                      const checked = event.target.checked
-                      setIds((current) =>
-                        checked
-                          ? [...current, topic.id]
-                          : current.filter((id) => id !== topic.id),
-                      )
-                    }}
-                  />
-                  <span>
-                    {topic.name}
-                    <small aria-hidden="true">{topic.code}</small>
-                  </span>
-                  {!topic.isEnabled && '（已停用）'}
-                </label>
+                <CheckboxField
+                  checked={ids.includes(topic.id)}
+
+                  disabled={save.isPending}
+                  onChange={(checked) => {
+                    setIds((current) =>
+                      checked
+                        ? [...current, topic.id]
+                        : current.filter((id) => id !== topic.id),
+                    )
+                  }}
+                  label={
+                    <span>
+                      {topic.name}
+                      <small aria-hidden="true">{topic.code}</small>
+                      {!topic.isEnabled && '（已停用）'}
+                    </span>
+                  }
+                />
                 {tree.children(topic.id).length > 0 && (
-                  <button
+                  <ActionButton
                     className="oc-knowledge-trigger"
-                    type="button"
                     disabled={save.isPending}
                     onClick={() => {
                       const descendants = topics
@@ -156,7 +155,7 @@ export function TeamKnowledge({
                     }}
                   >
                     选中子级
-                  </button>
+                  </ActionButton>
                 )}
                 {topic.isEnabled && (
                   <Link

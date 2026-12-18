@@ -14,12 +14,14 @@ export function CredentialField({
   expiresAt,
   includePrivate,
   allowRecruitment,
-  label = '新凭证',
+  kind = 'credential',
+  label = kind === 'pairing' ? '一次性配对码' : '新凭证',
 }: {
   value: string
   expiresAt: string
-  includePrivate: boolean
-  allowRecruitment: boolean
+  includePrivate?: boolean
+  allowRecruitment?: boolean
+  kind?: 'credential' | 'pairing'
   label?: string
 }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
@@ -28,6 +30,8 @@ export function CredentialField({
   const input = useRef<HTMLInputElement>(null)
   const id = useId()
   const expires = new Date(expiresAt)
+  const pairing = kind === 'pairing'
+  const subject = pairing ? '配对码' : '凭证'
   const { notify } = useToast()
 
   useEffect(() => {
@@ -44,7 +48,7 @@ export function CredentialField({
     try {
       await navigator.clipboard.writeText(value)
       setCopyState('copied')
-      notify({ text: '凭证已复制到剪贴板。' })
+      notify({ text: subject + '已复制到剪贴板。' })
     } catch {
       input.current?.select()
       setCopyState('failed')
@@ -71,7 +75,7 @@ export function CredentialField({
         />
         <IconButton
           icon={copyState === 'copied' ? 'check' : 'copy'}
-          label={copyState === 'copied' ? '已复制' : '复制凭证'}
+          label={copyState === 'copied' ? '已复制' : '复制' + subject}
           tone={copyState === 'copied' ? 'success' : 'default'}
           onClick={() => {
             void copyCredential()
@@ -84,21 +88,28 @@ export function CredentialField({
             ? '有效期未知'
             : '有效期至 ' + expiryFormat.format(expires)}
         </Tag>
-        <Tag>{allowRecruitment ? '可招募成员' : '只读'}</Tag>
-        <Tag tone="quiet">{includePrivate ? '含私人内容' : '不含私人内容'}</Tag>
+        {!pairing && (
+          <>
+            <Tag>{allowRecruitment ? '可招募成员' : '只读'}</Tag>
+            <Tag tone="quiet">
+              {includePrivate ? '含私人内容' : '不含私人内容'}
+            </Tag>
+          </>
+        )}
         <Tag tone="quiet">仅显示一次</Tag>
       </div>
       <p className="oc-field__hint">
-        在可信终端运行 <code>coppice auth login</code>
-        ，按提示粘贴凭证；不要发送给对话或写进文章。
+        在可信终端运行{' '}
+        <code>{pairing ? 'coppice device pair' : 'coppice auth login'}</code>
+        ，按提示粘贴{subject}。不要发给对话或放进命令参数。
       </p>
       {copyState === 'failed' && (
         <p className="oc-field__error" role="alert">
-          无法自动复制，请手动选中上方凭证。
+          无法自动复制，请手动选中上方{subject}。
         </p>
       )}
       <span className="oc-sr" role="status" aria-live="polite">
-        {copyState === 'copied' ? '凭证已复制' : ''}
+        {copyState === 'copied' ? subject + '已复制' : ''}
       </span>
     </div>
   )

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, ComponentPropsWithRef } from 'react'
 import { Icon, type IconName } from './icon'
 import { cx } from './cx'
 import { buttonClassName, type ButtonVariant } from './button-class'
@@ -78,5 +78,16 @@ export function IconButton({
     >
       <Icon name={icon} size={18} />
     </button>
+  )
+}
+
+// Used by compound patterns showcased in Lab, such as member rows and tabs.
+export function ActionButton({
+  type = 'button',
+  className,
+  ...props
+}: ComponentPropsWithRef<'button'>) {
+  return (
+    <button {...props} type={type} className={cx('oc-action-btn', className)} />
   )
 }

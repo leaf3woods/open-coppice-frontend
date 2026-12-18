@@ -142,7 +142,6 @@ export function TeamWorkspaceCard({
         {activeAgent ? (
           <AgentRuntimeView
             profileHref={profileHref}
-            accessHref={profileHref + '/access'}
             entry={entry}
             agent={activeAgent}
             isLeader={activeAgent.id === data.leaderAgentId}

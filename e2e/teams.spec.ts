@@ -45,14 +45,20 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
 
   const knowledge = page.getByRole('button', { name: '管理团队知识' })
   await knowledge.click()
-  await dialog.getByRole('checkbox', { name: 'RWC' }).check()
+  const topicChoice = dialog.getByRole('checkbox', { name: 'RWC' })
+  await topicChoice.press('Space')
+  await expect(topicChoice).toBeChecked()
   await expect(dialog.getByRole('checkbox', { name: '架构' })).not.toBeChecked()
   await dialog.getByRole('button', { name: '保存关联' }).click()
   await expect(knowledge).toHaveText('1 个主题')
   await page.reload()
   await knowledge.click()
   await expect(dialog.getByRole('checkbox', { name: 'RWC' })).toBeChecked()
-  await dialog.getByRole('checkbox', { name: 'RWC' }).uncheck()
+  await dialog
+    .locator('label')
+    .filter({ has: page.getByRole('checkbox', { name: 'RWC', exact: true }) })
+    .click()
+  await expect(topicChoice).not.toBeChecked()
   await dialog.getByRole('button', { name: '保存关联' }).click()
   await expect(knowledge).toHaveText('关联主题')
 
@@ -340,13 +346,6 @@ test('card navigation preserves the selected member and separates edit, preview,
   await expect(
     card.getByRole('button', { name: /质量复核员/ }),
   ).toHaveAttribute('aria-current', 'true')
-  await card.getByRole('link', { name: '管理授权' }).click()
-  await expect(page).toHaveURL(profileUrl + '/access')
-  await expect(
-    page.getByRole('heading', { name: '智能体授权', exact: true }),
-  ).toBeVisible()
-  await expect(page.getByLabel('显示名称')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: '编辑资料' })).toHaveCount(0)
-  await page.getByRole('link', { name: '返回团队' }).click()
+  await expect(card.getByRole('link', { name: '管理授权' })).toHaveCount(0)
   await expect(card.getByRole('heading', { name: '质量复核员' })).toBeVisible()
 })

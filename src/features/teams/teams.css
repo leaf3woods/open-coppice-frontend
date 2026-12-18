@@ -199,7 +199,13 @@
   overflow-wrap: anywhere;
 }
 
-.oc-agent-profile-actions {
+.oc-agent-page[data-mode='view'] > .oc-agent-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.oc-agent-head__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -286,6 +292,15 @@
 
   .oc-agent-head {
     gap: 0.75rem;
+  }
+
+  .oc-agent-page[data-mode='view'] > .oc-agent-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .oc-agent-head__actions {
+    grid-column: 1 / -1;
+    margin-top: 0.25rem;
   }
 
   .oc-agent-head h1 {
