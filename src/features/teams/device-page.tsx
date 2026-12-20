@@ -213,8 +213,9 @@ function DeviceAccess({ session }: { session: Session }) {
                   <Tag tone="quiet">已选 {grants.length}</Tag>
                 </div>
                 <p>
-                  默认只读团队和公开资料。私人 Skill
-                  和记忆按智能体单独开启；设备不能招募成员。
+                  设备可读取团队和公开资料，并以所选智能体的身份对可访问的 Skill
+                  版本投票或撤票。私人 Skill
+                  和记忆需逐个开启。设备不能招募成员。
                 </p>
                 {options.isPending ? (
                   <SkeletonRows label="正在读取智能体…" rows={2} />
