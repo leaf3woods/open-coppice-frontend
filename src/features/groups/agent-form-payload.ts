@@ -1,4 +1,4 @@
-import type { AgentPreferences, ResponseDetail } from './teams-api'
+import type { AgentPreferences, ResponseDetail } from './groups-api'
 
 export interface AgentFormPayload {
   name: string

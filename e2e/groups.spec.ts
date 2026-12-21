@@ -1,49 +1,49 @@
 import { expect, test } from '@playwright/test'
 import { signIn, mockAuth, choose } from './support'
-import { teamId, agentId, mockTeamApi } from './team-api'
-test('creates and edits a Team and an Agent without losing the team route', async ({
+import { groupId, agentId, mockGroupApi } from './group-api'
+test('creates and edits a Group and an Agent without losing the group route', async ({
   page,
 }) => {
   await mockAuth(page)
-  const teamApi = await mockTeamApi(page)
+  const groupApi = await mockGroupApi(page)
 
-  await page.goto('/teams')
+  await page.goto('/groups')
   await signIn(page)
-  await expect(page).toHaveURL('/teams')
-  await expect(page.getByText('共 0 个团队')).toBeVisible()
-  await page.getByRole('link', { name: '创建团队', exact: true }).click()
-  await expect(page).toHaveURL('/teams/new')
-  await page.getByLabel('团队名称').fill(' 发布小组 ')
+  await expect(page).toHaveURL('/groups')
+  await expect(page.getByText('共 0 个小组')).toBeVisible()
+  await page.getByRole('link', { name: '创建小组', exact: true }).click()
+  await expect(page).toHaveURL('/groups/new')
+  await page.getByLabel('小组名称').fill(' 发布小组 ')
   await page.getByLabel(/工作区/).fill('release')
   await page.getByLabel(/描述/).fill('复核发布流程')
-  await page.getByLabel(/团队工作要求/).fill('  先验证回滚步骤  ')
-  await page.getByRole('button', { name: '创建团队' }).click()
-  await expect(page).toHaveURL('/teams/' + teamId)
+  await page.getByLabel(/小组工作要求/).fill('  先验证回滚步骤  ')
+  await page.getByRole('button', { name: '创建小组' }).click()
+  await expect(page).toHaveURL('/groups/' + groupId)
   await expect(page.getByRole('heading', { name: '发布小组' })).toBeVisible()
-  expect(teamApi.calls.teamUpdates).toHaveLength(0)
+  expect(groupApi.calls.groupUpdates).toHaveLength(0)
 
-  await page.getByRole('button', { name: '编辑团队' }).click()
+  await page.getByRole('button', { name: '编辑小组' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
-  await expect(dialog.getByLabel(/团队工作要求/)).toHaveValue('先验证回滚步骤')
-  await dialog.getByLabel('团队名称').fill('发布团队')
+  await expect(dialog.getByLabel(/小组工作要求/)).toHaveValue('先验证回滚步骤')
+  await dialog.getByLabel('小组名称').fill('发布小组')
   await dialog.getByLabel(/工作区/).fill('release/next')
-  await dialog.getByRole('button', { name: '保存团队' }).click()
+  await dialog.getByRole('button', { name: '保存小组' }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByRole('heading', { name: '发布团队' })).toBeVisible()
-  await expect(page.locator('.oc-team-card__facts').first()).toContainText(
+  await expect(page.getByRole('heading', { name: '发布小组' })).toBeVisible()
+  await expect(page.locator('.oc-group-card__facts').first()).toContainText(
     'release/next',
   )
-  expect(teamApi.calls.teamUpdates).toEqual([
+  expect(groupApi.calls.groupUpdates).toEqual([
     {
-      name: '发布团队',
+      name: '发布小组',
       instructions: '先验证回滚步骤',
       workspace: 'release/next',
       description: '复核发布流程',
     },
   ])
 
-  const knowledge = page.getByRole('button', { name: '管理团队知识' })
+  const knowledge = page.getByRole('button', { name: '管理小组知识' })
   await knowledge.click()
   const topicChoice = dialog.getByRole('checkbox', { name: 'RWC' })
   await topicChoice.press('Space')
@@ -63,16 +63,16 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
   await expect(knowledge).toHaveText('关联主题')
 
   await page.getByRole('link', { name: '新增智能体', exact: true }).click()
-  await expect(page).toHaveURL(/\/teams\/team-1\/agents\/new$/)
+  await expect(page).toHaveURL(/\/groups\/group-1\/agents\/new$/)
   await page.getByLabel('显示名称').fill('发布智能体')
   await page.getByLabel(/^个人档案/).fill('**复核发布**')
   await page.getByLabel(/^模型/).fill('custom')
   await choose(page, '推理强度', 'medium')
   await page.getByRole('button', { name: '创建智能体' }).click()
-  await expect(page).toHaveURL('/teams/' + teamId + '/agents/' + agentId)
+  await expect(page).toHaveURL('/groups/' + groupId + '/agents/' + agentId)
   await expect(page.getByRole('heading', { name: '发布智能体' })).toBeVisible()
-  expect(teamApi.calls.agentCreates).toHaveLength(1)
-  expect(teamApi.calls.agentCreates[0]).toMatchObject({
+  expect(groupApi.calls.agentCreates).toHaveLength(1)
+  expect(groupApi.calls.agentCreates[0]).toMatchObject({
     name: '发布智能体',
     preferences: { model: 'custom', reasoningEffort: 'medium' },
   })
@@ -87,7 +87,7 @@ test('creates and edits a Team and an Agent without losing the team route', asyn
   await page.getByLabel(/^工作风格/).fill('先查证据。')
   await page.getByRole('button', { name: '保存智能体' }).click()
   await expect(page.getByRole('heading', { name: '复核智能体' })).toBeVisible()
-  expect(teamApi.calls.agentUpdates).toEqual([
+  expect(groupApi.calls.agentUpdates).toEqual([
     {
       name: '复核智能体',
       profile: '**复核发布**',
@@ -120,9 +120,9 @@ test('sets and clears a leader, then removes the member with confirmation', asyn
   page,
 }) => {
   await mockAuth(page)
-  const teamApi = await mockTeamApi(page, {
-    team: {
-      id: teamId,
+  const groupApi = await mockGroupApi(page, {
+    group: {
+      id: groupId,
       name: '复核小组',
       description: '复核发布流程。',
       workspace: 'release',
@@ -139,85 +139,87 @@ test('sets and clears a leader, then removes the member with confirmation', asyn
     ],
   })
 
-  await page.goto('/teams/' + teamId)
+  await page.goto('/groups/' + groupId)
   await signIn(page)
-  await expect(page).toHaveURL('/teams/' + teamId)
+  await expect(page).toHaveURL('/groups/' + groupId)
   await expect(page.getByRole('heading', { name: '复核小组' })).toBeVisible()
   await page.getByRole('button', { name: '设为队长' }).click()
   await expect(page.getByRole('button', { name: '卸任队长' })).toBeVisible()
   await page.getByRole('button', { name: '卸任队长' }).click()
-  await expect(page.getByRole('dialog')).toContainText('现有凭证将立即失效')
-  expect(teamApi.calls.leader).toEqual([agentId])
+  await expect(page.getByRole('dialog')).toContainText(
+    '现有设备授权不受队长变更影响',
+  )
+  expect(groupApi.calls.leader).toEqual([agentId])
   await page.getByRole('button', { name: '确认卸任' }).click()
   await expect(page.getByRole('button', { name: '设为队长' })).toBeVisible()
   await page.getByRole('button', { name: '设为队长' }).click()
   await expect(page.getByRole('button', { name: '卸任队长' })).toBeVisible()
-  expect(teamApi.calls.leader).toEqual([agentId, null, agentId])
+  expect(groupApi.calls.leader).toEqual([agentId, null, agentId])
 
   await page.getByRole('link', { name: '查看智能体' }).click()
-  await expect(page).toHaveURL('/teams/' + teamId + '/agents/' + agentId)
+  await expect(page).toHaveURL('/groups/' + groupId + '/agents/' + agentId)
   await page.getByRole('button', { name: '移除成员' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: '取消' }).click()
   await expect(dialog).toBeHidden()
-  expect(teamApi.calls.deletes).toBe(0)
+  expect(groupApi.calls.deletes).toBe(0)
   await page.getByRole('button', { name: '移除成员' }).click()
   await page.getByRole('button', { name: '确认移除' }).click()
-  await expect(page).toHaveURL('/teams/' + teamId)
+  await expect(page).toHaveURL('/groups/' + groupId)
   await expect(page.getByText('成员已移除。')).toBeVisible()
   await expect(
-    page.getByRole('heading', { name: '这个团队还没有智能体。' }),
+    page.getByRole('heading', { name: '这个小组还没有智能体。' }),
   ).toBeVisible()
-  await expect(page.getByText('待指定队长')).toBeVisible()
-  expect(teamApi.calls.deletes).toBe(1)
-  expect(teamApi.getTeam()?.leaderAgentId).toBeNull()
+  await expect(page.getByText('按任务自动协调')).toBeVisible()
+  expect(groupApi.calls.deletes).toBe(1)
+  expect(groupApi.getGroup()?.leaderAgentId).toBeNull()
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true)
 })
-test('direct Team detail returns after login and surfaces missing access', async ({
+test('direct Group detail returns after login and surfaces missing access', async ({
   page,
 }) => {
   await mockAuth(page)
-  await page.route('**/api/agent-team/team-missing', (route) =>
+  await page.route('**/api/agent-group/group-missing', (route) =>
     route.fulfill({ status: 404 }),
   )
-  await page.goto('/teams/team-missing')
+  await page.goto('/groups/group-missing')
   await signIn(page)
-  await expect(page).toHaveURL('/teams/team-missing')
+  await expect(page).toHaveURL('/groups/group-missing')
   await expect(
     page.getByRole('alert').filter({ hasText: '找不到此内容' }),
   ).toBeVisible()
   await expect(page.getByRole('link', { name: '创建智能体' })).toHaveCount(0)
 })
 
-test('edits a team from its card in the team grid', async ({ page }) => {
+test('edits a group from its card in the group grid', async ({ page }) => {
   await mockAuth(page)
-  const teamApi = await mockTeamApi(page, {
-    team: {
-      id: teamId,
+  const groupApi = await mockGroupApi(page, {
+    group: {
+      id: groupId,
       name: '复核小组',
       description: '复核发布流程。',
       workspace: 'release',
       leaderAgentId: null,
     },
   })
-  await page.goto('/teams')
+  await page.goto('/groups')
   await signIn(page)
-  await expect(page).toHaveURL('/teams')
+  await expect(page).toHaveURL('/groups')
   await expect(page.getByRole('heading', { name: '复核小组' })).toBeVisible()
-  await expect(page.getByText('共 1 个团队')).toBeVisible()
-  await page.getByRole('button', { name: '编辑团队' }).click()
+  await expect(page.getByText('共 1 个小组')).toBeVisible()
+  await page.getByRole('button', { name: '编辑小组' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
-  await dialog.getByLabel('团队名称').fill('发布小组')
-  await dialog.getByRole('button', { name: '保存团队' }).click()
+  await dialog.getByLabel('小组名称').fill('发布小组')
+  await dialog.getByRole('button', { name: '保存小组' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { name: '发布小组' })).toBeVisible()
-  expect(teamApi.calls.teamUpdates).toEqual([
+  expect(groupApi.calls.groupUpdates).toEqual([
     {
       name: '发布小组',
       instructions: null,
@@ -243,11 +245,11 @@ test('loads a populated grid in one request and fetches only newly selected memb
   const requests: string[] = []
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname
-    if (path.startsWith('/api/agent-team')) requests.push(path)
+    if (path.startsWith('/api/agent-group')) requests.push(path)
   })
-  await mockTeamApi(page, {
-    team: {
-      id: teamId,
+  await mockGroupApi(page, {
+    group: {
+      id: groupId,
       name: '复核小组',
       workspace: 'release',
       description: null,
@@ -270,26 +272,26 @@ test('loads a populated grid in one request and fetches only newly selected memb
       },
     ],
   })
-  await page.goto('/teams')
+  await page.goto('/groups')
   await signIn(page)
   await expect(page.getByText('default-demo')).toBeVisible()
-  expect(requests).toEqual(['/api/agent-team/cards'])
+  expect(requests).toEqual(['/api/agent-group/cards'])
   await page.getByRole('button', { name: '成员详情' }).click()
   await page.getByRole('button', { name: /助理/ }).click()
   await expect(page.getByText('second-demo')).toBeVisible()
   expect(requests).toEqual([
-    '/api/agent-team/cards',
-    '/api/agent-team/team-1/agents/other',
+    '/api/agent-group/cards',
+    '/api/agent-group/group-1/agents/other',
   ])
 })
 
-test('card navigation preserves the selected member and separates edit, preview, and access', async ({
+test('card navigation preserves the selected member and separates edit from preview', async ({
   page,
 }) => {
   await mockAuth(page)
-  await mockTeamApi(page, {
-    team: {
-      id: teamId,
+  await mockGroupApi(page, {
+    group: {
+      id: groupId,
       name: '回归小组',
       description: '复核发布。',
       workspace: null,
@@ -313,20 +315,19 @@ test('card navigation preserves the selected member and separates edit, preview,
     ],
   })
 
-  await page.goto('/teams?page=2')
+  await page.goto('/groups?page=2')
   await signIn(page)
-  const teamLink = page.getByRole('link', { name: '回归小组' })
-  await expect(teamLink).toHaveAttribute('href', '/teams/' + teamId)
+  const groupLink = page.getByRole('link', { name: '回归小组' })
+  await expect(groupLink).toHaveAttribute('href', '/groups/' + groupId)
   await page.getByRole('button', { name: '成员详情' }).click()
   await page.getByRole('button', { name: /质量复核员/ }).click()
-  const card = page.locator('#team-' + teamId)
-  const profileUrl = '/teams/' + teamId + '/agents/other'
+  const card = page.locator('#group-' + groupId)
+  const profileUrl = '/groups/' + groupId + '/agents/other'
   await expect(card.getByRole('heading', { name: '质量复核员' })).toBeVisible()
   await card.getByRole('link', { name: '查看智能体' }).click()
   await expect(page).toHaveURL(profileUrl)
   await expect(page.getByText('核对实验结果。', { exact: true })).toBeVisible()
   await expect(page.getByLabel('显示名称')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: '签发凭证' })).toHaveCount(0)
 
   await page.getByRole('link', { name: '编辑资料' }).click()
   await expect(page).toHaveURL(profileUrl + '/edit')
@@ -341,11 +342,50 @@ test('card navigation preserves the selected member and separates edit, preview,
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page).toHaveURL(profileUrl)
 
-  await page.getByRole('link', { name: '返回团队' }).click()
-  await expect(page).toHaveURL(/\/teams\?.*page=2.*#team-team-1$/)
+  await page.getByRole('link', { name: '返回小组' }).click()
+  await expect(page).toHaveURL(/\/groups\?.*page=2.*#group-group-1$/)
   await expect(
     card.getByRole('button', { name: /质量复核员/ }),
   ).toHaveAttribute('aria-current', 'true')
   await expect(card.getByRole('link', { name: '管理授权' })).toHaveCount(0)
   await expect(card.getByRole('heading', { name: '质量复核员' })).toBeVisible()
+})
+
+test('adds an independent agent and preserves it after disbanding', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  await mockGroupApi(page, {
+    group: {
+      id: groupId,
+      name: '研发组',
+      description: null,
+      workspace: null,
+      leaderAgentId: null,
+    },
+  })
+  await page.goto('/groups')
+  await signIn(page)
+  const click = async (name: string) =>
+    page.getByRole('button', { name, exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await click('我的智能体')
+  await click('创建独立智能体')
+  await dialog.getByLabel('显示名称').fill('复核员')
+  await click('创建智能体')
+  await expect(dialog.getByText('复核员')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await click('管理成员与小组')
+  await choose(page, '添加已有智能体', '复核员')
+  await click('加入小组')
+  await expect(dialog).toBeHidden()
+  await expect(
+    page.getByRole('article').getByText('复核员').first(),
+  ).toBeVisible()
+  await click('管理成员与小组')
+  await click('解散小组')
+  await click('确认解散')
+  await expect(page.getByText('共 0 个小组')).toBeVisible()
+  await click('我的智能体')
+  await expect(dialog.getByText('复核员')).toBeVisible()
 })

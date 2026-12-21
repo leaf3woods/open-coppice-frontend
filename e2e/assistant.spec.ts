@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { mockAuth, signIn, respond, requestBody } from './support'
-import { mockTeamApi } from './team-api'
+import { mockGroupApi } from './group-api'
 
-test('personal assistant can be created and edited without a team and previews the saved profile', async ({
+test('personal assistant can be created and edited without a group and previews the saved profile', async ({
   page,
 }) => {
   await mockAuth(page)
-  await mockTeamApi(page)
+  await mockGroupApi(page)
   let agent: Record<string, unknown> | null = null
   let previews = 0
   await page.route('**/api/personal-assistant', (route) => {
@@ -33,7 +33,7 @@ test('personal assistant can be created and edited without a team and previews t
     previews++
     return respond(route, 'assistant · 先说结论')
   })
-  await page.goto('/teams')
+  await page.goto('/groups')
   await signIn(page)
   await page.getByRole('link', { name: '个人助理' }).click()
   await page.getByRole('button', { name: '创建个人助理' }).click()

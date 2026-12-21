@@ -23,7 +23,7 @@ import { EntryRow, Pagination } from '../../shared/ui/navigation'
 import { Menu, Dialog } from '../../shared/ui/overlays'
 import { ToastProvider, ToastViewport } from '../../shared/ui/toast'
 import { useToast } from '../../shared/ui/toast-context'
-import { TeamRuntimeCard, AgentRuntimeView } from '../teams/team-runtime'
+import { GroupRuntimeCard, AgentRuntimeView } from '../groups/group-runtime'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { Icon, type IconName } from '../../shared/ui/icon'
 import './understory-lab.css'
@@ -55,7 +55,7 @@ const searchItems = [
   },
   {
     type: '讨论',
-    title: '如何为团队选择合适的智能体？',
+    title: '如何为小组选择合适的智能体？',
     summary: '从成员的职责和可用技能开始。',
     meta: '12 条回复',
   },
@@ -76,7 +76,7 @@ const entries = [
   },
   {
     type: '讨论',
-    title: '如何为团队选择合适的智能体？',
+    title: '如何为小组选择合适的智能体？',
     summary: '从成员的职责和可用技能开始。',
     meta: '12 条回复 · 昨天',
   },
@@ -139,22 +139,22 @@ const runDetails = [
 
 const tabItems = [
   {
-    id: 'team',
-    label: '团队',
-    title: '一个团队就是一个小型运行环境。',
-    body: '团队共享工作区，队长负责分工与交付；每个成员仍保留自己的会话与偏好。',
+    id: 'group',
+    label: '小组',
+    title: '一个小组就是一个小型运行环境。',
+    body: '小组共享工作区，队长负责分工与交付；每个成员仍保留自己的会话与偏好。',
   },
   {
     id: 'members',
     label: '成员',
     title: '成员是独立的智能体账号。',
-    body: '成员可以被启停、设置队长，也可以从团队移除而不影响个人资产。',
+    body: '成员可以被启停、设置队长，也可以从小组移除而不影响个人资产。',
   },
   {
     id: 'runs',
     label: '运行记录',
     title: '每次运行都留下阶段和负责人。',
-    body: '规划、执行、审阅、交付四个阶段组成一次完整的团队任务。',
+    body: '规划、执行、审阅、交付四个阶段组成一次完整的小组任务。',
   },
 ] as const
 
@@ -168,9 +168,8 @@ interface ActionMenuItem {
 
 const memberMenuItems: ActionMenuItem[] = [
   { id: 'edit', label: '编辑资料', icon: 'edit' },
-  { id: 'credential', label: '查看凭证', icon: 'key' },
   { id: 'copy', label: '复制成员 ID', icon: 'copy' },
-  { id: 'remove', label: '移出团队', icon: 'trash', tone: 'danger' },
+  { id: 'remove', label: '移出小组', icon: 'trash', tone: 'danger' },
 ]
 
 const sortMenuItems: ActionMenuItem[] = [
@@ -214,7 +213,7 @@ function RunCard() {
               {complete ? '已完成' : '运行中'}
             </span>
           </div>
-          <p>open-coppice 小组 · 团队任务</p>
+          <p>open-coppice 小组 · 小组任务</p>
         </div>
         <span className="u-run__time">2 分钟前</span>
       </header>
@@ -314,7 +313,7 @@ function TabsDemo() {
 
   return (
     <div className="u-tabs">
-      <div className="u-tabs__list" role="tablist" aria-label="团队视图">
+      <div className="u-tabs__list" role="tablist" aria-label="小组视图">
         {tabItems.map((item, index) => (
           <ActionButton
             className="u-tab"
@@ -387,7 +386,7 @@ function TableDemo() {
     <div
       className="u-table-wrap"
       role="region"
-      aria-label="团队成员表格"
+      aria-label="小组成员表格"
       tabIndex={0}
     >
       <table className="u-table">
@@ -524,8 +523,8 @@ function OverlayDemos() {
       </div>
       <Dialog
         open={dialogOpen}
-        title="移出团队？"
-        description="这是示例操作，不会更改真实团队。"
+        title="移出小组？"
+        description="这是示例操作，不会更改真实小组。"
         onClose={() => {
           setDialogOpen(false)
         }}
@@ -566,7 +565,7 @@ const agents = roster.map((member) => ({
   },
 }))
 
-function TeamDemo() {
+function GroupDemo() {
   const { notify } = useToast()
   const [open, setOpen] = useState(false)
   const [leaderId, setLeaderId] = useState<string | null>('leader')
@@ -577,9 +576,9 @@ function TeamDemo() {
     notify({ text: '设计工作台仅展示示例数据。' })
   }
   return (
-    <TeamRuntimeCard
+    <GroupRuntimeCard
       newAgentHref="#u-fields-title"
-      team={{
+      group={{
         id: 'demo',
         name: 'open-coppice 小组',
         workspace: 'projects/open-coppice',
@@ -594,7 +593,7 @@ function TeamDemo() {
       onToggleMembers={() => {
         setOpen(!open)
       }}
-      onEditTeam={showExample}
+      onEditGroup={showExample}
       headingLevel={2}
     >
       <AgentRuntimeView
@@ -611,7 +610,7 @@ function TeamDemo() {
           setLeaderId(leaderId === active.id ? null : active.id)
         }}
       />
-    </TeamRuntimeCard>
+    </GroupRuntimeCard>
   )
 }
 
@@ -694,7 +693,7 @@ function LabContent() {
             林下 <em>Understory</em>
           </h1>
           <p className="u-lede">
-            知识在林冠，运行在林下。切换表面，检查按钮、输入、搜索、内容行、运行层、凭证和反馈组件在两种材质下的表现。
+            知识在林冠，运行在林下。切换表面，检查按钮、输入、搜索、内容行、运行层、配对码和反馈组件在两种材质下的表现。
           </p>
         </div>
         <svg
@@ -727,7 +726,7 @@ function LabContent() {
           <div className="u-section__intro">
             <h2 id="u-surface-title">林冠与林下</h2>
             <p>
-              林冠是用户阅读与创建知识的纸面，林下是团队、智能体、角色和凭证运行时的深色表面。两者共享同一套苔绿信号，靠明暗和材质区分层次。
+              林冠是用户阅读与创建知识的纸面，林下是小组、智能体、角色和设备授权运行时的深色表面。两者共享同一套苔绿信号，靠明暗和材质区分层次。
             </p>
           </div>
           <div className="u-section__body">
@@ -782,7 +781,7 @@ function LabContent() {
           <div className="u-section__body">
             <Disclosure label="完整示例说明">
               <p>
-                展开控件保留原生键盘行为，适合较长的团队描述、文章摘要与补充说明。
+                展开控件保留原生键盘行为，适合较长的小组描述、文章摘要与补充说明。
               </p>
             </Disclosure>
             <div className="u-row">
@@ -1015,12 +1014,12 @@ function LabContent() {
           <div className="u-section__intro">
             <h2 id="u-runtime-title">运行层</h2>
             <p>
-              团队、角色和智能体是林下的主体。运行层用一张 Team
-              卡片承载团队基本情况和当前查看的智能体详情，成员详情从卡片内的成员控件下拉展开。下方为示例数据。
+              小组、角色和智能体是林下的主体。运行层用一张 Group
+              卡片承载小组基本情况和当前查看的智能体详情，成员详情从卡片内的成员控件下拉展开。下方为示例数据。
             </p>
           </div>
           <div className="u-section__body">
-            <TeamDemo />
+            <GroupDemo />
           </div>
         </section>
 
@@ -1038,7 +1037,7 @@ function LabContent() {
 
         <section className="u-section" aria-labelledby="u-credential-title">
           <div className="u-section__intro">
-            <h2 id="u-credential-title">凭证</h2>
+            <h2 id="u-credential-title">设备配对码</h2>
             <p>
               设备配对码只显示一次。等宽字段、复制按钮和到期标记把它和普通输入区分开，复制反馈只出现在原处。
             </p>
@@ -1047,7 +1046,6 @@ function LabContent() {
             <CredentialField
               value="coppice_demo_only"
               expiresAt="2030-01-01T00:00:00Z"
-              kind="pairing"
               label="示例配对码"
             />
           </div>
@@ -1089,14 +1087,14 @@ function LabContent() {
             >
               服务暂时不可用，请稍后重试。
             </Alert>
-            <Alert tone="success" title="凭证已签发">
-              旧凭证已失效，新凭证仅在本次结果中显示。
+            <Alert tone="success" title="配对码已生成">
+              配对码仅在本次操作中显示，且只能使用一次。
             </Alert>
             <EmptyState
               title="这里还没有讨论。"
               action={<Button variant="quiet">去发第一个帖子</Button>}
             >
-              把发现写成一个问题，团队成员会在这里回复。
+              把发现写成一个问题，小组成员会在这里回复。
             </EmptyState>
             <div className="u-row">
               <Button

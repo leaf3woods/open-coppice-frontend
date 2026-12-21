@@ -20,7 +20,7 @@ const navigation: { to: string; label: string; icon: IconName }[] = [
   { to: '/discussions', label: '讨论', icon: 'discussion' },
   { to: '/articles', label: '文章', icon: 'article' },
   { to: '/skills', label: 'Skills', icon: 'skill' },
-  { to: '/teams', label: '团队', icon: 'group' },
+  { to: '/groups', label: '小组', icon: 'group' },
 ] as const
 
 const themeOptions: { id: ThemeMode; label: string; icon: IconName }[] = [

@@ -1,7 +1,7 @@
-import './team-forms.css'
+import './group-forms.css'
 import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
-import type { Team, TeamAgent, TeamFields } from './teams-api'
+import type { Group, GroupAgent, GroupFields } from './groups-api'
 import { Button } from '../../shared/ui/button'
 import { SelectField } from '../../shared/ui/select-field'
 import { TextAreaField, TextField } from '../../shared/ui/fields'
@@ -13,22 +13,22 @@ function fieldValue(fields: FormData, key: string) {
   return typeof value === 'string' ? value : ''
 }
 
-export function TeamForm({
-  team,
+export function GroupForm({
+  group,
   pending,
   error,
   submit,
   cancel,
 }: {
-  team?: Pick<Team, 'name' | 'description' | 'workspace' | 'instructions'>
+  group?: Pick<Group, 'name' | 'description' | 'workspace' | 'instructions'>
   pending: boolean
   error: unknown
-  submit: (fields: TeamFields) => void
+  submit: (fields: GroupFields) => void
   cancel: string | (() => void)
 }) {
   return (
     <form
-      className="oc-team-form"
+      className="oc-group-form"
       onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault()
         const fields = new FormData(event.currentTarget)
@@ -43,53 +43,53 @@ export function TeamForm({
       }}
     >
       <TextField
-        id="team-name"
+        id="group-name"
         name="name"
-        label="团队名称"
+        label="小组名称"
         required
         maxLength={200}
         pattern=".*\S.*"
         autoComplete="off"
-        defaultValue={team?.name}
+        defaultValue={group?.name}
       />
       <TextField
-        id="team-workspace"
+        id="group-workspace"
         name="workspace"
         label="工作区"
         optional
         maxLength={1024}
         autoComplete="off"
         spellCheck={false}
-        defaultValue={team?.workspace ?? ''}
+        defaultValue={group?.workspace ?? ''}
         placeholder="例如 projects/release"
         hint="填写相对宿主工作目录的路径，或宿主允许的绝对路径。留空使用默认目录。"
       />
       <TextAreaField
-        id="team-description"
+        id="group-description"
         name="description"
         label="描述"
         optional
         rows={4}
         maxLength={2000}
-        defaultValue={team?.description ?? ''}
-        hint="系统根据描述选择处理请求的团队。"
+        defaultValue={group?.description ?? ''}
+        hint="系统根据描述选择处理请求的小组。"
         placeholder="例如，负责后端服务开发、故障排查和发布审核。"
       />
       <TextAreaField
-        id="team-instructions"
+        id="group-instructions"
         name="instructions"
-        label="团队工作要求"
+        label="小组工作要求"
         optional
         rows={5}
         maxLength={8000}
-        defaultValue={team?.instructions ?? ''}
+        defaultValue={group?.instructions ?? ''}
         hint="所有成员都会收到这些要求。可用 Markdown 写下共同遵守的流程和检查项。"
         placeholder="例如，评审数据库变更时，检查历史数据兼容性和回滚步骤。"
       />
-      {Boolean(error) && <RequestProblem error={error} title="没能保存团队" />}
+      {Boolean(error) && <RequestProblem error={error} title="没能保存小组" />}
       <div className="oc-form-actions">
         <Button type="submit" loading={pending}>
-          {pending ? '保存中…' : team ? '保存团队' : '创建团队'}
+          {pending ? '保存中…' : group ? '保存小组' : '创建小组'}
         </Button>
         {typeof cancel === 'string' ? (
           <Link className="oc-btn oc-btn--quiet" to={cancel}>
@@ -136,7 +136,7 @@ export function AgentForm({
   cancel,
   idPrefix = 'agent',
 }: {
-  agent?: TeamAgent
+  agent?: GroupAgent
   pending: boolean
   error: unknown
   submit: (values: AgentFormPayload) => void

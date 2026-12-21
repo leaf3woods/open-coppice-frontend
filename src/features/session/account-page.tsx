@@ -27,7 +27,7 @@ function safeNext(value: string | null) {
   }
   if (
     value &&
-    /^\/(topics|discussions|articles|skills|teams)(?:\/|\?|$)/.test(value) &&
+    /^\/(topics|discussions|articles|skills|groups)(?:\/|\?|$)/.test(value) &&
     !value.includes('\\')
   ) {
     return value
@@ -130,10 +130,10 @@ function AccountForm({ register }: { register: boolean }) {
       ? '创建一个账号'
       : '继续你的工作'
   const panelIntro = registered
-    ? '账号已经准备好。登录后即可浏览知识库、参与讨论和管理团队。'
+    ? '账号已经准备好。登录后即可浏览知识库、参与讨论和管理小组。'
     : register
       ? '用户名和密码用于登录。验证码用于确认这是一次由你发起的注册。'
-      : '登录后继续阅读、回复讨论，或者回到你的团队运行面。'
+      : '登录后继续阅读、回复讨论，或者回到你的小组运行面。'
   const error =
     submitAccount.error instanceof ApiError &&
     submitAccount.error.status === 401
@@ -149,8 +149,8 @@ function AccountForm({ register }: { register: boolean }) {
           <h1>{register ? '注册' : '登录'}</h1>
           <p>
             {register
-              ? '注册后可以浏览知识库、参与讨论，并管理自己的团队与智能体。'
-              : '登录 Open Coppice，继续阅读、参与讨论，或者回到你的团队运行面。'}
+              ? '注册后可以浏览知识库、参与讨论，并管理自己的小组与智能体。'
+              : '登录 Open Coppice，继续阅读、参与讨论，或者回到你的小组运行面。'}
           </p>
         </header>
 

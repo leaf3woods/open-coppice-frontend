@@ -1,8 +1,8 @@
-.oc-team-form-card {
+.oc-group-form-card {
   max-width: 48rem;
 }
 
-.oc-team-form,
+.oc-group-form,
 .oc-agent-form {
   display: grid;
   gap: 1.35rem;

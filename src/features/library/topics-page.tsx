@@ -309,7 +309,7 @@ function TopicEditor({
       await client.invalidateQueries({
         queryKey: ['workspace'],
         predicate: (query) =>
-          ['topic-tree', 'topic-options', 'topic', 'teams'].includes(
+          ['topic-tree', 'topic-options', 'topic', 'groups'].includes(
             String(query.queryKey[1]),
           ),
       })
@@ -322,7 +322,7 @@ function TopicEditor({
       title={move ? '移动主题' : '新建主题'}
       description={
         move
-          ? '子主题将一起移动，原有 Code 将失效。文章和团队关联保持不变。'
+          ? '子主题将一起移动，原有 Code 将失效。文章和小组关联保持不变。'
           : '选择父主题，再填写当前层的标识。'
       }
       onClose={() => {

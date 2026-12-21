@@ -116,11 +116,11 @@ export function HomePage() {
 
       <section className="oc-home-runtime" aria-labelledby="home-runtime-title">
         <header className="oc-home-section__intro">
-          <h2 id="home-runtime-title">团队工作区</h2>
+          <h2 id="home-runtime-title">小组工作区</h2>
           <p>配置成员与队长，选择共享知识，按需要签发智能体凭证。</p>
         </header>
-        <Link className="oc-btn oc-btn--secondary" to="/teams">
-          <span className="oc-btn__label">进入团队</span>
+        <Link className="oc-btn oc-btn--secondary" to="/groups">
+          <span className="oc-btn__label">进入小组</span>
           <Icon name="arrow" size={17} />
         </Link>
       </section>

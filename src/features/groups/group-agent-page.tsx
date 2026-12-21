@@ -1,12 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import {
-  Link,
-  Navigate,
-  useLocation,
-  useNavigate,
-  useParams,
-} from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { Avatar, Status, Tag } from '../../shared/ui/controls'
 import { Markdown } from '../../shared/ui/markdown'
@@ -25,46 +19,46 @@ import {
   type AgentFormPayload,
 } from './agent-form-payload'
 import { AgentProfileDetails } from './agent-profile-details'
-import { AgentForm } from './team-forms'
+import { AgentForm } from './group-forms'
 import {
   readAgentEntry,
-  teamCardHref,
+  groupCardHref,
   type AgentEntry,
-} from './team-navigation'
+} from './group-navigation'
 import {
   agentHref,
-  createTeamAgent,
+  createGroupAgent,
   promptPreviewQuery,
-  removeTeamAgent,
-  teamAgentQuery,
-  teamDetailsQuery,
-  teamHref,
-  teamsKeys,
-  updateTeamAgent,
+  removeGroupAgent,
+  groupAgentQuery,
+  groupDetailsQuery,
+  groupHref,
+  groupsKeys,
+  updateGroupAgent,
   type AgentProfile,
-  type TeamDetails,
-} from './teams-api'
-import './teams.css'
+  type GroupDetails,
+} from './groups-api'
+import './groups.css'
 
-export function NewTeamAgentPage() {
-  const { teamId = '' } = useParams()
+export function NewGroupAgentPage() {
+  const { groupId = '' } = useParams()
   const { session } = useSession()
   const token = session?.token ?? ''
   const navigate = useNavigate()
   const entry = readAgentEntry(useLocation().state)
   const backHref =
     entry.listPage === undefined
-      ? teamHref(teamId)
-      : '/teams' + (entry.listPage > 1 ? '?page=' + String(entry.listPage) : '')
+      ? groupHref(groupId)
+      : '/groups' + (entry.listPage > 1 ? '?page=' + String(entry.listPage) : '')
   const client = useQueryClient()
   const { notify } = useToast()
-  const team = useQuery(teamDetailsQuery(teamId, token))
+  const group = useQuery(groupDetailsQuery(groupId, token))
   useDocumentTitle('创建智能体')
 
   const create = useMutation({
     mutationFn: (payload: AgentFormPayload) =>
-      createTeamAgent(
-        teamId,
+      createGroupAgent(
+        groupId,
         {
           name: payload.name,
           profile: payload.profile,
@@ -73,53 +67,53 @@ export function NewTeamAgentPage() {
         token,
       ),
     onSuccess: (agent) => {
-      client.setQueryData(teamsKeys.agent(teamId, agent.id), agent)
-      void client.invalidateQueries({ queryKey: teamsKeys.detail(teamId) })
-      void client.invalidateQueries({ queryKey: teamsKeys.lists() })
+      client.setQueryData(groupsKeys.agent(groupId, agent.id), agent)
+      void client.invalidateQueries({ queryKey: groupsKeys.detail(groupId) })
+      void client.invalidateQueries({ queryKey: groupsKeys.lists() })
       notify({ text: '智能体已创建。' })
-      void navigate(agentHref(teamId, agent.id), {
+      void navigate(agentHref(groupId, agent.id), {
         replace: true,
         state: entry,
       })
     },
   })
 
-  if (team.isError) {
+  if (group.isError) {
     return (
-      <section className="oc-page-frame oc-team-page">
+      <section className="oc-page-frame oc-group-page">
         <BackLink to={backHref} replace>
-          返回团队
+          返回小组
         </BackLink>
         <RequestProblem
-          error={team.error}
-          retry={() => void team.refetch()}
-          title="团队没有读到"
+          error={group.error}
+          retry={() => void group.refetch()}
+          title="小组没有读到"
         />
       </section>
     )
   }
 
   return (
-    <section className="oc-page-frame oc-team-page">
+    <section className="oc-page-frame oc-group-page">
       <BackLink to={backHref} replace>
-        返回团队
+        返回小组
       </BackLink>
-      <header className="oc-team-page__head">
+      <header className="oc-group-page__head">
         <div>
           <h1>创建智能体</h1>
           <p>
-            {team.data
-              ? `为「${team.data.name}」添加一位成员。填写它的职责和运行偏好，稍后还可以修改。`
-              : '为团队添加一位成员。填写它的职责和运行偏好，稍后还可以修改。'}
+            {group.data
+              ? `为「${group.data.name}」添加一位成员。填写它的职责和运行偏好，稍后还可以修改。`
+              : '为小组添加一位成员。填写它的职责和运行偏好，稍后还可以修改。'}
           </p>
         </div>
       </header>
-      {team.isPending ? (
-        <div className="oc-team-card oc-team-card--loading">
-          <SkeletonRows label="正在加载团队…" rows={3} />
+      {group.isPending ? (
+        <div className="oc-group-card oc-group-card--loading">
+          <SkeletonRows label="正在加载小组…" rows={3} />
         </div>
       ) : (
-        <section className="oc-panel oc-team-form-card">
+        <section className="oc-panel oc-group-form-card">
           <AgentForm
             idPrefix="new-agent"
             pending={create.isPending}
@@ -140,11 +134,11 @@ export function NewTeamAgentPage() {
 type AgentMode = 'view' | 'edit'
 
 function AgentWorkspace({
-  teamId,
+  groupId,
   agentId,
   mode,
 }: {
-  teamId: string
+  groupId: string
   agentId: string
   mode: AgentMode
 }) {
@@ -155,17 +149,17 @@ function AgentWorkspace({
   const { notify } = useToast()
   const [confirmRemove, setConfirmRemove] = useState(false)
   const entry = readAgentEntry(useLocation().state)
-  const home = agentHref(teamId, agentId)
-  const cardHref = teamCardHref(teamId, agentId, entry.listPage)
+  const home = agentHref(groupId, agentId)
+  const cardHref = groupCardHref(groupId, agentId, entry.listPage)
   const returnsToProfile = mode === 'edit'
   const backHref = returnsToProfile ? home : cardHref
-  const backLabel = returnsToProfile ? '返回智能体' : '返回团队'
+  const backLabel = returnsToProfile ? '返回智能体' : '返回小组'
   const fromProfile: AgentEntry = { ...entry, fromProfile: true }
-  const team = useQuery({
-    ...teamDetailsQuery(teamId, token),
+  const group = useQuery({
+    ...groupDetailsQuery(groupId, token),
     enabled: mode === 'view',
   })
-  const agent = useQuery(teamAgentQuery(teamId, agentId, token))
+  const agent = useQuery(groupAgentQuery(groupId, agentId, token))
   const modeLabel = mode === 'edit' ? '编辑资料' : ''
   const name = agent.data?.name ?? '智能体'
   useDocumentTitle(modeLabel ? modeLabel + ' · ' + name : name)
@@ -177,19 +171,19 @@ function AgentWorkspace({
 
   const update = useMutation({
     mutationFn: (profile: AgentProfile) =>
-      updateTeamAgent(teamId, agentId, profile, token),
+      updateGroupAgent(groupId, agentId, profile, token),
     onSuccess: (saved) => {
-      client.setQueryData(teamsKeys.agent(teamId, agentId), saved)
-      void client.invalidateQueries({ queryKey: teamsKeys.all })
+      client.setQueryData(groupsKeys.agent(groupId, agentId), saved)
+      void client.invalidateQueries({ queryKey: groupsKeys.all })
       closeEdit()
       notify({ text: '智能体资料已保存。' })
     },
   })
   const remove = useMutation({
-    mutationFn: () => removeTeamAgent(teamId, agentId, token),
+    mutationFn: () => removeGroupAgent(groupId, agentId, token),
     onSuccess: async () => {
-      client.setQueryData<TeamDetails>(
-        teamsKeys.detail(teamId),
+      client.setQueryData<GroupDetails>(
+        groupsKeys.detail(groupId),
         (current) =>
           current && {
             ...current,
@@ -201,13 +195,13 @@ function AgentWorkspace({
           },
       )
       client.removeQueries({
-        queryKey: teamsKeys.agent(teamId, agentId),
+        queryKey: groupsKeys.agent(groupId, agentId),
         exact: true,
       })
       setConfirmRemove(false)
       notify({ text: '成员已移除。' })
-      await client.invalidateQueries({ queryKey: teamsKeys.all })
-      void navigate(teamCardHref(teamId, undefined, entry.listPage), {
+      await client.invalidateQueries({ queryKey: groupsKeys.all })
+      void navigate(groupCardHref(groupId, undefined, entry.listPage), {
         replace: true,
       })
     },
@@ -215,11 +209,11 @@ function AgentWorkspace({
 
   if (agent.isPending) {
     return (
-      <section className="oc-page-frame oc-team-page">
+      <section className="oc-page-frame oc-group-page">
         <BackLink to={backHref} state={entry} replace>
           {backLabel}
         </BackLink>
-        <div className="oc-team-card oc-team-card--loading">
+        <div className="oc-group-card oc-group-card--loading">
           <SkeletonRows label="正在加载智能体…" rows={4} />
         </div>
       </section>
@@ -228,7 +222,7 @@ function AgentWorkspace({
 
   if (agent.isError) {
     return (
-      <section className="oc-page-frame oc-team-page">
+      <section className="oc-page-frame oc-group-page">
         <BackLink to={backHref} state={entry} replace>
           {backLabel}
         </BackLink>
@@ -242,13 +236,13 @@ function AgentWorkspace({
   }
 
   const data = agent.data
-  const knowledge = team.data?.knowledgeTopics?.filter(
+  const knowledge = group.data?.knowledgeTopics?.filter(
     (topic) => topic.isEnabled,
   )
 
   return (
     <section
-      className="oc-page-frame oc-team-page oc-agent-page"
+      className="oc-page-frame oc-group-page oc-agent-page"
       data-mode={mode}
     >
       <BackLink to={backHref} state={entry} replace>
@@ -259,14 +253,14 @@ function AgentWorkspace({
         <div className="oc-agent-head__copy">
           <div className="oc-agent-head__title-row">
             <h1>{modeLabel ? modeLabel + ' · ' + data.name : data.name}</h1>
-            <Tag tone={data.isTeamLeader ? 'leader' : 'quiet'}>
-              {data.isTeamLeader ? '队长' : '成员'}
+            <Tag tone={data.isGroupLeader ? 'leader' : 'quiet'}>
+              {data.isGroupLeader ? '队长' : '成员'}
             </Tag>
             <Status online={data.isEnabled}>
               {data.isEnabled ? '已启用' : '已停用'}
             </Status>
           </div>
-          {team.data && <p>所属团队 · {team.data.name}</p>}
+          {group.data && <p>所属小组 · {group.data.name}</p>}
         </div>
         {mode === 'view' && (
           <div className="oc-agent-head__actions">
@@ -321,12 +315,12 @@ function AgentWorkspace({
               </header>
               <AgentProfileDetails
                 agent={data}
-                description="按当前团队角色生成。仅展示共享内容，省略私有技能、渠道配置和对话历史。"
-                previewQuery={promptPreviewQuery(teamId, agentId, token)}
+                description="按当前小组角色生成。仅展示共享内容，省略私有技能、渠道配置和对话历史。"
+                previewQuery={promptPreviewQuery(groupId, agentId, token)}
               />
               {Boolean(knowledge?.length) && (
                 <p className="oc-agent-knowledge">
-                  团队知识 · {knowledge?.map((topic) => topic.name).join('、')}
+                  小组知识 · {knowledge?.map((topic) => topic.name).join('、')}
                 </p>
               )}
             </section>
@@ -338,8 +332,8 @@ function AgentWorkspace({
                 <div>
                   <h2 id="agent-remove-title">移除成员</h2>
                   <p>
-                    移除后，已签发的凭证立即失效，同时失去队长和本团队 Skill
-                    维护者身份。账号与个人资产仍可使用。
+                    移除后，设备中该智能体的小组授权立即失效，同时失去队长和本小组
+                    Skill 维护者身份。账号与个人资产仍可使用。
                   </p>
                 </div>
                 <Button
@@ -364,7 +358,7 @@ function AgentWorkspace({
           if (!remove.isPending) setConfirmRemove(false)
         }}
         title={`移除 ${data.name}？`}
-        description="该智能体将退出这个团队，已签发的凭证立即失效，同时失去队长和本团队 Skill 维护者身份。账号与个人资产仍可使用。"
+        description="该智能体将退出这个小组，设备中该智能体的小组授权立即失效，同时失去队长和本小组 Skill 维护者身份。账号与个人资产仍可使用。"
         closeLabel="关闭移除确认"
         actions={
           <>
@@ -398,25 +392,21 @@ function AgentWorkspace({
 }
 
 function AgentPage({ mode }: { mode: AgentMode }) {
-  const { teamId = '', agentId = '' } = useParams()
-  const location = useLocation()
-  if (mode === 'view' && location.hash === '#access') {
-    return <Navigate to="/account/devices" replace />
-  }
+  const { groupId = '', agentId = '' } = useParams()
   return (
     <AgentWorkspace
-      key={teamId + '/' + agentId + '/' + mode}
-      teamId={teamId}
+      key={groupId + '/' + agentId + '/' + mode}
+      groupId={groupId}
       agentId={agentId}
       mode={mode}
     />
   )
 }
 
-export function TeamAgentPage() {
+export function GroupAgentPage() {
   return <AgentPage mode="view" />
 }
 
-export function EditTeamAgentPage() {
+export function EditGroupAgentPage() {
   return <AgentPage mode="edit" />
 }

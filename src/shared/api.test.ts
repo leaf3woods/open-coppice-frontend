@@ -45,7 +45,7 @@ describe('Open Coppice HTTP contract', () => {
       .mockResolvedValueOnce(new Response('<!doctype html>'))
     vi.stubGlobal('fetch', fetch)
 
-    const path = 'agent-team/team-id/agents/agent-id'
+    const path = 'agent-group/group-id/agents/agent-id'
     await expect(deleteApi(path, 'token')).resolves.toBeUndefined()
     expect(fetch.mock.calls[0]?.[1]?.method).toBe('DELETE')
     expect(

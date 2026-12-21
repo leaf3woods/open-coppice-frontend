@@ -98,7 +98,7 @@
     .oc-page,
     .oc-result-count,
     .oc-entry__meta,
-    .oc-team-card__facts dd,
+    .oc-group-card__facts dd,
     .oc-agent-view__meta dd
   ) {
   font-variant-numeric: tabular-nums;
@@ -161,8 +161,8 @@
     p,
     dd,
     .oc-entry__title,
-    .oc-team-member__name,
-    .oc-team-member__detail
+    .oc-group-member__name,
+    .oc-group-member__detail
   ) {
   overflow-wrap: anywhere;
 }
@@ -179,7 +179,7 @@
 }
 
 .oc-module__intro h1,
-.oc-team-page__head h1 {
+.oc-group-page__head h1 {
   font-family: var(--u-font-display);
   font-size: var(--oc-heading);
   font-weight: 600;

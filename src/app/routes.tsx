@@ -1,4 +1,4 @@
-import { Navigate, type RouteObject } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { AppLayout } from './app-layout'
 import { NotFoundPage, RouteErrorPage } from './route-errors'
 import { HomePage } from '../features/home/home-page'
@@ -90,67 +90,59 @@ export const routes: RouteObject[] = [
             }),
           },
           {
-            path: 'teams',
+            path: 'groups',
             lazy: async () => ({
-              Component: (await import('../features/teams/teams-page'))
-                .TeamsPage,
+              Component: (await import('../features/groups/groups-page'))
+                .GroupsPage,
             }),
           },
           {
             path: 'account/devices',
             lazy: async () => ({
-              Component: (await import('../features/teams/device-page'))
+              Component: (await import('../features/groups/device-page'))
                 .DevicePage,
             }),
           },
           {
-            path: 'teams/assistant',
+            path: 'groups/assistant',
             lazy: async () => ({
-              Component: (await import('../features/teams/assistant-page'))
+              Component: (await import('../features/groups/assistant-page'))
                 .AssistantPage,
             }),
           },
           {
-            path: 'teams/new',
+            path: 'groups/new',
             lazy: async () => ({
-              Component: (await import('../features/teams/teams-page'))
-                .NewTeamPage,
+              Component: (await import('../features/groups/groups-page'))
+                .NewGroupPage,
             }),
           },
           {
-            path: 'teams/:teamId',
+            path: 'groups/:groupId',
             lazy: async () => ({
-              Component: (await import('../features/teams/team-page')).TeamPage,
+              Component: (await import('../features/groups/group-page')).GroupPage,
             }),
           },
           {
-            path: 'teams/:teamId/agents/new',
+            path: 'groups/:groupId/agents/new',
             lazy: async () => ({
-              Component: (await import('../features/teams/team-agent-page'))
-                .NewTeamAgentPage,
+              Component: (await import('../features/groups/group-agent-page'))
+                .NewGroupAgentPage,
             }),
           },
           {
-            path: 'teams/:teamId/agents/:agentId',
+            path: 'groups/:groupId/agents/:agentId',
             lazy: async () => ({
-              Component: (await import('../features/teams/team-agent-page'))
-                .TeamAgentPage,
+              Component: (await import('../features/groups/group-agent-page'))
+                .GroupAgentPage,
             }),
           },
           {
-            path: 'teams/:teamId/agents/:agentId/edit',
+            path: 'groups/:groupId/agents/:agentId/edit',
             lazy: async () => ({
-              Component: (await import('../features/teams/team-agent-page'))
-                .EditTeamAgentPage,
+              Component: (await import('../features/groups/group-agent-page'))
+                .EditGroupAgentPage,
             }),
-          },
-          {
-            path: 'teams/devices',
-            element: <Navigate to="/account/devices" replace />,
-          },
-          {
-            path: 'teams/:teamId/agents/:agentId/access',
-            element: <Navigate to="/account/devices" replace />,
           },
         ],
       },

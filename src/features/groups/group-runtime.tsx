@@ -1,4 +1,4 @@
-import './team-runtime.css'
+import './group-runtime.css'
 import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Avatar, Status, Tag } from '../../shared/ui/controls'
@@ -7,13 +7,13 @@ import { Disclosure } from '../../shared/ui/disclosure'
 import { buttonClassName } from '../../shared/ui/button-class'
 import { Icon } from '../../shared/ui/icon'
 import { orFallback } from '../../shared/text'
-import type { AgentEntry } from './team-navigation'
-import type { AgentSummary, TeamAgent, TeamDetails } from './teams-api'
+import type { AgentEntry } from './group-navigation'
+import type { AgentSummary, GroupAgent, GroupDetails } from './groups-api'
 
 const detailLabels = { 1: '简洁', 2: '均衡', 3: '详细' } as const
 
-export function TeamRuntimeCard({
-  team,
+export function GroupRuntimeCard({
+  group,
   cardId,
   detailHref,
   leader,
@@ -21,14 +21,14 @@ export function TeamRuntimeCard({
   onToggleMembers,
   activeAgentId,
   onSelectAgent,
-  onEditTeam,
+  onEditGroup,
   onKnowledge,
   newAgentHref,
   entry,
   headingLevel = 1,
   children,
 }: {
-  team: TeamDetails
+  group: GroupDetails
   cardId?: string
   detailHref?: string | undefined
   leader: AgentSummary | undefined
@@ -36,7 +36,7 @@ export function TeamRuntimeCard({
   onToggleMembers: () => void
   activeAgentId: string
   onSelectAgent: (id: string) => void
-  onEditTeam: () => void
+  onEditGroup: () => void
   onKnowledge?: () => void
   newAgentHref: string
   entry?: AgentEntry
@@ -46,52 +46,50 @@ export function TeamRuntimeCard({
   const base = useId()
   const triggerId = `${base}-members-trigger`
   const drawerId = `${base}-members`
-  const description = orFallback(team.description, '还没有描述。')
+  const description = orFallback(group.description, '还没有描述。')
   const canExpandDescription =
     !detailHref && (description.length > 100 || /\r?\n/.test(description))
   const Heading = headingLevel === 2 ? 'h2' : 'h1'
 
   return (
-    <article className="oc-team-card" data-open={membersOpen} id={cardId}>
-      <header className="oc-team-card__head">
-        <div className="oc-team-card__identity">
-          <Avatar name={team.name} />
+    <article className="oc-group-card" data-open={membersOpen} id={cardId}>
+      <header className="oc-group-card__head">
+        <div className="oc-group-card__identity">
+          <Avatar name={group.name} />
           <div>
-            <Heading className="oc-team-card__title">
+            <Heading className="oc-group-card__title">
               {detailHref ? (
-                <Link to={detailHref}>{team.name}</Link>
+                <Link to={detailHref}>{group.name}</Link>
               ) : (
-                team.name
+                group.name
               )}
             </Heading>
-            <div className="oc-team-card__description">
-              <p className="oc-team-card__summary">{description}</p>
+            <div className="oc-group-card__description">
+              <p className="oc-group-card__summary">{description}</p>
               {canExpandDescription && (
-                <Disclosure label="完整团队描述">
+                <Disclosure label="完整小组描述">
                   <p>{description}</p>
                 </Disclosure>
               )}
             </div>
           </div>
         </div>
-        <IconButton icon="edit" label="编辑团队" onClick={onEditTeam} />
+        <IconButton icon="edit" label="编辑小组" onClick={onEditGroup} />
       </header>
-      <div className="oc-team-card__facts-row">
-        <dl className="oc-team-card__facts">
+      <div className="oc-group-card__facts-row">
+        <dl className="oc-group-card__facts">
           <div>
             <dt>成员</dt>
-            <dd>{team.agents.length} 位</dd>
+            <dd>{group.agents.length} 位</dd>
           </div>
           <div>
             <dt>队长</dt>
-            <dd>
-              {leader?.name ?? <Status online={false}>待指定队长</Status>}
-            </dd>
+            <dd>{leader?.name ?? '按任务自动协调'}</dd>
           </div>
-          <div className="oc-team-card__workspace">
+          <div className="oc-group-card__workspace">
             <dt>工作区</dt>
-            <dd title={team.workspace ?? undefined}>
-              {orFallback(team.workspace, '未设置')}
+            <dd title={group.workspace ?? undefined}>
+              {orFallback(group.workspace, '未设置')}
             </dd>
           </div>
           {onKnowledge && (
@@ -101,10 +99,10 @@ export function TeamRuntimeCard({
                 <ActionButton
                   className="oc-knowledge-trigger"
                   onClick={onKnowledge}
-                  aria-label="管理团队知识"
+                  aria-label="管理小组知识"
                 >
-                  {team.knowledgeTopics?.length
-                    ? String(team.knowledgeTopics.length) + ' 个主题'
+                  {group.knowledgeTopics?.length
+                    ? String(group.knowledgeTopics.length) + ' 个主题'
                     : '关联主题'}
                 </ActionButton>
               </dd>
@@ -113,7 +111,7 @@ export function TeamRuntimeCard({
         </dl>
         <IconButton
           id={triggerId}
-          className="oc-team-members-trigger"
+          className="oc-group-members-trigger"
           icon="group"
           label="成员详情"
           aria-expanded={membersOpen}
@@ -122,19 +120,19 @@ export function TeamRuntimeCard({
         />
       </div>
       <div
-        className="oc-team-drawer"
+        className="oc-group-drawer"
         id={drawerId}
         role="region"
         aria-labelledby={triggerId}
         inert={!membersOpen}
       >
-        <div className="oc-team-drawer__inner">
-          {team.agents.length > 0 && (
-            <ul className="oc-team-member-list" aria-label="团队成员">
-              {team.agents.map((member) => (
+        <div className="oc-group-drawer__inner">
+          {group.agents.length > 0 && (
+            <ul className="oc-group-member-list" aria-label="小组成员">
+              {group.agents.map((member) => (
                 <li key={member.id}>
                   <ActionButton
-                    className="oc-team-member"
+                    className="oc-group-member"
                     aria-current={
                       activeAgentId === member.id ? 'true' : undefined
                     }
@@ -143,13 +141,13 @@ export function TeamRuntimeCard({
                     }}
                   >
                     <Avatar name={member.name} size="small" />
-                    <span className="oc-team-member__name">{member.name}</span>
+                    <span className="oc-group-member__name">{member.name}</span>
                     <Tag
                       tone={
-                        team.leaderAgentId === member.id ? 'leader' : 'quiet'
+                        group.leaderAgentId === member.id ? 'leader' : 'quiet'
                       }
                     >
-                      {team.leaderAgentId === member.id ? '队长' : '成员'}
+                      {group.leaderAgentId === member.id ? '队长' : '成员'}
                     </Tag>
                     <Status online={member.isEnabled}>
                       {member.isEnabled ? '已启用' : '已停用'}
@@ -159,9 +157,9 @@ export function TeamRuntimeCard({
               ))}
             </ul>
           )}
-          <div className="oc-team-drawer__footer">
+          <div className="oc-group-drawer__footer">
             <Link
-              className="oc-team-add"
+              className="oc-group-add"
               to={newAgentHref}
               state={entry}
               aria-label="新增智能体"
@@ -194,7 +192,7 @@ export function AgentRuntimeView({
   entry?: AgentEntry
   agent: AgentSummary
   isLeader: boolean
-  detail: TeamAgent | undefined
+  detail: GroupAgent | undefined
   detailPending: boolean
   detailError: boolean
   onRetryDetail: () => void

@@ -13,17 +13,21 @@ import { Dialog } from '../../shared/ui/overlays'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { useSession, type Session } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
-import './teams.css'
+import './groups.css'
 import './device-page.css'
 
 interface AgentOption {
   id: string
   name: string
-  teamName: string | null
+  groupName: string | null
+  isAssistant: boolean
+  groups: { id: string; name: string }[]
 }
 interface Grant {
   agentId: string
   includePrivate: boolean
+  groupId?: string | null
+  allowGroupChanges?: boolean
 }
 interface Device {
   id: string
@@ -128,8 +132,8 @@ function DeviceAccess({ session }: { session: Session }) {
   })
   const labels = new Map(options.data?.map((agent) => [agent.id, agent.name]))
   return (
-    <section className="oc-page-frame oc-team-page oc-devices">
-      <header className="oc-team-page__head">
+    <section className="oc-page-frame oc-group-page oc-devices">
+      <header className="oc-group-page__head">
         <div>
           <h1>设备授权</h1>
           <p>
@@ -164,7 +168,6 @@ function DeviceAccess({ session }: { session: Session }) {
                 每个配对码只能使用一次。尚未配对时，可以在「已授权设备」撤销。
               </Alert>
               <CredentialField
-                kind="pairing"
                 value={issue.data.secret}
                 expiresAt={issue.data.expiresUtc}
               />
@@ -213,9 +216,8 @@ function DeviceAccess({ session }: { session: Session }) {
                   <Tag tone="quiet">已选 {grants.length}</Tag>
                 </div>
                 <p>
-                  设备可读取团队和公开资料，并以所选智能体的身份对可访问的 Skill
-                  版本投票或撤票。私人 Skill
-                  和记忆需逐个开启。设备不能招募成员。
+                  设备可读取小组和公开资料，并以所选智能体的身份对可访问的 Skill
+                  版本投票或撤票。私人 Skill 和记忆需逐个开启。
                 </p>
                 {options.isPending ? (
                   <SkeletonRows label="正在读取智能体…" rows={2} />
@@ -252,10 +254,58 @@ function DeviceAccess({ session }: { session: Session }) {
                           label={
                             <span className="oc-devices__agent">
                               <span>{agent.name}</span>{' '}
-                              <small>{agent.teamName ?? '个人助理'}</small>
+                              <small>
+                                {agent.isAssistant
+                                  ? '个人助理'
+                                  : (agent.groupName ??
+                                    (agent.groups.length
+                                      ? '多个小组'
+                                      : '独立智能体'))}
+                              </small>
                             </span>
                           }
                         />
+                        {selected && agent.groups.length > 1 && (
+                          <SelectField
+                            id={'grant-' + agent.id}
+                            label={agent.name + ' 的授权小组'}
+                            value={selected.groupId ?? ''}
+                            options={[
+                              { value: '', label: '不授予小组读取权限' },
+                              ...agent.groups.map((g) => ({
+                                value: g.id,
+                                label: g.name,
+                              })),
+                            ]}
+                            onChange={(value) => {
+                              setGrants((current) =>
+                                current.map((g) =>
+                                  g.agentId === agent.id
+                                    ? { ...g, groupId: value || null }
+                                    : g,
+                                ),
+                              )
+                            }}
+                          />
+                        )}
+                        {selected && (
+                          <CheckboxField
+                            className="oc-devices__private"
+                            checked={selected.allowGroupChanges ?? false}
+                            onChange={(checked) => {
+                              setGrants((current) =>
+                                current.map((g) =>
+                                  g.agentId === agent.id
+                                    ? { ...g, allowGroupChanges: checked }
+                                    : g,
+                                ),
+                              )
+                            }}
+                            label={
+                              '允许 ' + agent.name + ' 管理自己的小组和成员身份'
+                            }
+                          />
+                        )}
                         {selected && (
                           <CheckboxField
                             className="oc-devices__private"
@@ -351,6 +401,7 @@ function DeviceAccess({ session }: { session: Session }) {
                         <span>{labels.get(g.agentId) ?? '不可用的智能体'}</span>
                         <small>
                           {g.includePrivate ? '含私人资料' : '共享资料'}
+                          {g.allowGroupChanges && ' · 可变更小组'}
                         </small>
                       </span>
                       <Button

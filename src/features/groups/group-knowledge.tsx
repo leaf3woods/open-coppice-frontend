@@ -9,44 +9,44 @@ import { Dialog } from '../../shared/ui/overlays'
 import { useToast } from '../../shared/ui/toast-context'
 import { RequestProblem } from '../session/session-problem'
 import {
-  teamsKeys,
+  groupsKeys,
   updateKnowledge,
   type KnowledgeTopic,
-  type TeamDetails,
-} from './teams-api'
+  type GroupDetails,
+} from './groups-api'
 
-export function TeamKnowledge({
-  team,
+export function GroupKnowledge({
+  group,
   token,
   close,
 }: {
-  team: TeamDetails
+  group: GroupDetails
   token: string
   close: () => void
 }) {
   const client = useQueryClient()
   const { notify } = useToast()
-  const linked = team.knowledgeTopics ?? []
+  const linked = group.knowledgeTopics ?? []
   const [ids, setIds] = useState(() => linked.map((topic) => topic.id))
   const options = useQuery({
-    queryKey: [...teamsKeys.all, 'knowledge-options'],
+    queryKey: [...groupsKeys.all, 'knowledge-options'],
     queryFn: ({ signal }) =>
-      readApi<KnowledgeTopic[]>('agent-team/knowledge-options', {
+      readApi<KnowledgeTopic[]>('agent-group/knowledge-options', {
         token,
         signal,
       }),
   })
   const [collapsed, setCollapsed] = useState<string[]>([])
   const save = useMutation({
-    mutationFn: () => updateKnowledge(team.id, ids, token),
+    mutationFn: () => updateKnowledge(group.id, ids, token),
     onSuccess: async (knowledgeTopics) => {
-      client.setQueryData<TeamDetails>(
-        teamsKeys.detail(team.id),
+      client.setQueryData<GroupDetails>(
+        groupsKeys.detail(group.id),
         (current) => current && { ...current, knowledgeTopics },
       )
-      notify({ text: '团队知识已更新。' })
+      notify({ text: '小组知识已更新。' })
       close()
-      await client.invalidateQueries({ queryKey: teamsKeys.lists() })
+      await client.invalidateQueries({ queryKey: groupsKeys.lists() })
     },
   })
   const topics = [
@@ -64,7 +64,7 @@ export function TeamKnowledge({
   return (
     <Dialog
       open
-      title="团队知识"
+      title="小组知识"
       description="成员先看已发布文章的摘要，按需读取正文。自省和全局主题自动加入，子主题需单独选择。关联不改变阅读权限。"
       onClose={() => {
         if (!save.isPending) close()

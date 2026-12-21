@@ -6,8 +6,14 @@ test('pairs one device with selected identities, then removes just one grant', a
 }) => {
   await mockAuth(page)
   const agents = [
-    { id: 'a', name: '审校', teamName: '工程组' },
-    { id: 'b', name: '笔记', teamName: null },
+    {
+      id: 'a',
+      name: '审校',
+      groupName: '工程组',
+      isAssistant: false,
+      groups: [{ id: 'engineering', name: '工程组' }],
+    },
+    { id: 'b', name: '笔记', groupName: null, isAssistant: true, groups: [] },
   ]
   const device = {
     id: 'd',
@@ -44,10 +50,10 @@ test('pairs one device with selected identities, then removes just one grant', a
     device.agents = device.agents.filter((x) => x.agentId !== 'a')
     return route.fulfill({ status: 204 })
   })
-  await page.route('**/api/agent-team?*', (route) =>
-    respond(route, { items: [], totalCount: 0 }),
+  await page.route('**/api/agent-group/cards?*', (route) =>
+    respond(route, { content: [], totalItems: 0, totalPages: 0 }),
   )
-  await page.goto('/teams')
+  await page.goto('/groups')
   await signIn(page)
   await expect(page.getByRole('link', { name: '设备授权' })).toHaveCount(0)
   await page.getByRole('button', { name: '账号：reader' }).click()
@@ -74,6 +80,7 @@ test('pairs one device with selected identities, then removes just one grant', a
   await page.getByRole('button', { name: '生成配对码' }).click()
   await expect(page.getByLabel('一次性配对码')).toHaveValue('fixture-only-code')
   await expect(page.getByRole('button', { name: '复制配对码' })).toBeVisible()
+  await expect(page.getByText('coppice device pair')).toBeVisible()
   await page.getByRole('button', { name: '完成，隐藏配对码' }).click()
   await expect(page.getByLabel('一次性配对码')).toHaveCount(0)
   await page.getByRole('button', { name: '移除授权：审校' }).click()

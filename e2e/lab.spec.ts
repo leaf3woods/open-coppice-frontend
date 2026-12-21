@@ -23,7 +23,7 @@ test('lab remains an isolated design surface with its theme controls', async ({
   await expect(page.locator('.u-lab')).toHaveAttribute('data-motion', 'off')
 })
 
-test('previews shared controls and team interactions without calling the API', async ({
+test('previews shared controls and group interactions without calling the API', async ({
   page,
 }) => {
   const requests: string[] = []
@@ -48,7 +48,7 @@ test('previews shared controls and team interactions without calling the API', a
   await expect(page.getByRole('link', { name: '管理授权' })).toHaveCount(0)
   await expect(page.getByLabel('示例配对码')).toBeVisible()
   await page.getByRole('button', { name: '成员操作' }).click()
-  await page.getByRole('menuitem', { name: '移出团队' }).click()
+  await page.getByRole('menuitem', { name: '移出小组' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()

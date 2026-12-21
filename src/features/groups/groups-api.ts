@@ -1,14 +1,14 @@
 import { queryOptions } from '@tanstack/react-query'
 import { deleteApi, readApi } from '../../shared/api'
 
-export interface TeamFields {
+export interface GroupFields {
   instructions: string | null
   workspace: string | null
   name: string
   description: string | null
 }
 
-export interface Team {
+export interface Group {
   instructions?: string | null
   workspace?: string | null
   id: string
@@ -32,10 +32,10 @@ export interface KnowledgeTopic {
   isEnabled: boolean
 }
 
-export interface TeamDetails extends Team {
+export interface GroupDetails extends Group {
   knowledgeTopics?: KnowledgeTopic[]
   agents: AgentSummary[]
-  activeAgent?: TeamAgent | null
+  activeAgent?: GroupAgent | null
 }
 
 export type ResponseDetail = 1 | 2 | 3
@@ -48,15 +48,9 @@ export interface AgentPreferences {
   workingStyle?: string | null
 }
 
-export interface TeamAgent extends AgentSummary {
-  isTeamLeader?: boolean
+export interface GroupAgent extends AgentSummary {
+  isGroupLeader?: boolean
   preferences: AgentPreferences
-}
-
-export interface AgentCredentials {
-  preferences: AgentPreferences
-  profile?: string
-  name: string
 }
 
 export interface AgentProfile {
@@ -65,63 +59,63 @@ export interface AgentProfile {
   preferences: AgentPreferences
 }
 
-interface TeamList {
-  content: TeamDetails[]
+interface GroupList {
+  content: GroupDetails[]
   totalItems: number
   totalPages: number
 }
 
-export const teamsKeys = {
-  all: ['workspace', 'teams'] as const,
-  lists: () => [...teamsKeys.all, 'list'] as const,
-  detail: (id: string) => [...teamsKeys.all, 'detail', id] as const,
-  agents: (id: string) => [...teamsKeys.all, 'agent', id] as const,
+export const groupsKeys = {
+  all: ['workspace', 'groups'] as const,
+  lists: () => [...groupsKeys.all, 'list'] as const,
+  detail: (id: string) => [...groupsKeys.all, 'detail', id] as const,
+  agents: (id: string) => [...groupsKeys.all, 'agent', id] as const,
   agent: (id: string, agentId: string) =>
-    [...teamsKeys.agents(id), agentId] as const,
+    [...groupsKeys.agents(id), agentId] as const,
 }
 
-const teamPath = (id: string) => 'agent-team/' + encodeURIComponent(id)
+const groupPath = (id: string) => 'agent-group/' + encodeURIComponent(id)
 const agentPath = (id: string, agentId: string) =>
-  teamPath(id) + '/agents/' + encodeURIComponent(agentId)
+  groupPath(id) + '/agents/' + encodeURIComponent(agentId)
 
-export function teamHref(id: string) {
-  return '/teams/' + encodeURIComponent(id)
+export function groupHref(id: string) {
+  return '/groups/' + encodeURIComponent(id)
 }
 
 export function agentHref(id: string, agentId: string) {
-  return teamHref(id) + '/agents/' + encodeURIComponent(agentId)
+  return groupHref(id) + '/agents/' + encodeURIComponent(agentId)
 }
 
-export function teamListQuery(page: number, token: string) {
+export function groupListQuery(page: number, token: string) {
   return queryOptions({
-    queryKey: [...teamsKeys.lists(), page],
+    queryKey: [...groupsKeys.lists(), page],
     queryFn: ({ signal }) =>
-      readApi<TeamList>(
-        'agent-team/cards?pageSize=20&pageIndex=' + String(page - 1),
+      readApi<GroupList>(
+        'agent-group/cards?pageSize=20&pageIndex=' + String(page - 1),
         { token, signal },
       ),
   })
 }
 
-export function teamDetailsQuery(id: string, token: string) {
+export function groupDetailsQuery(id: string, token: string) {
   return queryOptions({
-    queryKey: teamsKeys.detail(id),
+    queryKey: groupsKeys.detail(id),
     queryFn: ({ signal }) =>
-      readApi<TeamDetails>(teamPath(id), { token, signal }),
+      readApi<GroupDetails>(groupPath(id), { token, signal }),
   })
 }
 
-export function teamAgentQuery(id: string, agentId: string, token: string) {
+export function groupAgentQuery(id: string, agentId: string, token: string) {
   return queryOptions({
-    queryKey: teamsKeys.agent(id, agentId),
+    queryKey: groupsKeys.agent(id, agentId),
     queryFn: ({ signal }) =>
-      readApi<TeamAgent>(agentPath(id, agentId), { token, signal }),
+      readApi<GroupAgent>(agentPath(id, agentId), { token, signal }),
   })
 }
 
 export function promptPreviewQuery(id: string, agentId: string, token: string) {
   return queryOptions({
-    queryKey: [...teamsKeys.agent(id, agentId), 'prompt'],
+    queryKey: [...groupsKeys.agent(id, agentId), 'prompt'],
     queryFn: ({ signal }) =>
       readApi<string>(agentPath(id, agentId) + '/prompt', { token, signal }),
     gcTime: 0,
@@ -130,7 +124,7 @@ export function promptPreviewQuery(id: string, agentId: string, token: string) {
 }
 
 interface AssistantProfile {
-  agent?: TeamAgent | null
+  agent?: GroupAgent | null
 }
 
 const assistantPath = 'personal-assistant'
@@ -161,55 +155,78 @@ export function saveAssistant(token: string, body?: AgentProfile) {
   )
 }
 
-export function createTeam(body: TeamFields, token: string) {
-  return readApi<Team>('agent-team', { token, body })
+export function ownedAgentsQuery(token: string) {
+  return queryOptions({
+    queryKey: [...groupsKeys.all, 'owned'],
+    queryFn: ({ signal }) =>
+      readApi<AgentSummary[]>('agent-group/agents', { token, signal }),
+  })
 }
 
-export function updateTeam(id: string, body: TeamFields, token: string) {
-  return readApi<Team>(teamPath(id), { token, body, method: 'PUT' })
+export function createIndependent(body: AgentProfile, token: string) {
+  return readApi<GroupAgent>('agent-group/agents', { token, body })
+}
+
+export function addMember(id: string, agentId: string, token: string) {
+  return readApi<string>(
+    groupPath(id) + '/members/' + encodeURIComponent(agentId),
+    { token, method: 'PUT' },
+  )
+}
+
+export function disbandGroup(id: string, token: string) {
+  return deleteApi(groupPath(id), token)
+}
+
+export function createGroup(body: GroupFields, token: string) {
+  return readApi<Group>('agent-group', { token, body })
+}
+
+export function updateGroup(id: string, body: GroupFields, token: string) {
+  return readApi<Group>(groupPath(id), { token, body, method: 'PUT' })
 }
 
 export function updateKnowledge(id: string, topicIds: string[], token: string) {
-  return readApi<KnowledgeTopic[]>(teamPath(id) + '/knowledge', {
+  return readApi<KnowledgeTopic[]>(groupPath(id) + '/knowledge', {
     token,
     body: { topicIds },
     method: 'PUT',
   })
 }
 
-export function createTeamAgent(
+export function createGroupAgent(
   id: string,
-  body: AgentCredentials,
+  body: AgentProfile,
   token: string,
 ) {
-  return readApi<TeamAgent>(teamPath(id) + '/agents', { token, body })
+  return readApi<GroupAgent>(groupPath(id) + '/agents', { token, body })
 }
 
-export function updateTeamAgent(
+export function updateGroupAgent(
   id: string,
   agentId: string,
   body: AgentProfile,
   token: string,
 ) {
-  return readApi<TeamAgent>(agentPath(id, agentId), {
+  return readApi<GroupAgent>(agentPath(id, agentId), {
     token,
     body,
     method: 'PUT',
   })
 }
 
-export function setTeamLeader(
+export function setGroupLeader(
   id: string,
   agentId: string | null,
   token: string,
 ) {
-  return readApi<Team>(teamPath(id) + '/leader', {
+  return readApi<Group>(groupPath(id) + '/leader', {
     token,
     body: { agentId },
     method: 'PUT',
   })
 }
 
-export function removeTeamAgent(id: string, agentId: string, token: string) {
+export function removeGroupAgent(id: string, agentId: string, token: string) {
   return deleteApi(agentPath(id, agentId), token)
 }

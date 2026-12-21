@@ -1,9 +1,9 @@
-.oc-page-frame.oc-team-page {
+.oc-page-frame.oc-group-page {
   width: min(var(--oc-width), 69rem);
   padding-top: clamp(1.5rem, 4vw, 3rem);
 }
 
-.oc-team-page__actions {
+.oc-group-page__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -22,7 +22,7 @@
   margin-bottom: 1.25rem;
 }
 
-.oc-team-page__head {
+.oc-group-page__head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -33,16 +33,16 @@
   border-bottom: 1px solid var(--u-line);
 }
 
-.oc-team-page__head > div {
+.oc-group-page__head > div {
   min-width: 0;
   max-width: 48rem;
 }
 
-.oc-team-page__head .oc-backlink {
+.oc-group-page__head .oc-backlink {
   margin-bottom: 0.35rem;
 }
 
-.oc-team-page__head p {
+.oc-group-page__head p {
   max-width: 58ch;
   margin-top: 0.65rem;
   color: var(--u-ink-soft);
@@ -51,24 +51,24 @@
   text-wrap: pretty;
 }
 
-.oc-team-page__notice {
+.oc-group-page__notice {
   margin-bottom: 1rem;
 }
 
-.oc-team-grid {
+.oc-group-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 26.5rem), 1fr));
   align-items: start;
   gap: 1.5rem;
 }
 
-.oc-team-grid > li {
+.oc-group-grid > li {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 
-.oc-teams__footer {
+.oc-groups__footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -79,7 +79,7 @@
   padding-top: 1rem;
 }
 
-.oc-teams__footer .oc-result-count {
+.oc-groups__footer .oc-result-count {
   margin-right: auto;
 }
 
@@ -273,20 +273,20 @@
 }
 
 @media (max-width: 640px) {
-  .oc-team-page__head:has(> .oc-btn) {
+  .oc-group-page__head:has(> .oc-btn) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.75rem;
   }
-  .oc-team-page__head:has(> .oc-btn) > div {
+  .oc-group-page__head:has(> .oc-btn) > div {
     display: contents;
   }
-  .oc-team-page__head:has(> .oc-btn) p {
+  .oc-group-page__head:has(> .oc-btn) p {
     grid-column: 1/-1;
     grid-row: 2;
     margin-top: 0;
   }
-  .oc-team-page__head > .oc-btn {
+  .oc-group-page__head > .oc-btn {
     grid-area: 1/2;
   }
 
@@ -311,7 +311,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .oc-teams__footer {
+  .oc-groups__footer {
     align-items: flex-start;
   }
 }

@@ -4,11 +4,11 @@ import { Button } from '../../shared/ui/button'
 import { Dialog } from '../../shared/ui/overlays'
 import { SkeletonRows } from '../../shared/ui/feedback'
 import { RequestProblem } from '../session/session-problem'
-import type { TeamAgent, promptPreviewQuery } from './teams-api'
+import type { GroupAgent, promptPreviewQuery } from './groups-api'
 
 const detailLabels = { 1: '简洁', 2: '均衡', 3: '详细' } as const
 
-function profileValues(agent: TeamAgent) {
+function profileValues(agent: GroupAgent) {
   const preferences = agent.preferences
   const responseDetail = preferences.responseDetail
   return [
@@ -31,7 +31,7 @@ export function AgentProfileDetails({
   description,
   previewQuery,
 }: {
-  agent: TeamAgent
+  agent: GroupAgent
   description: string
   previewQuery: PreviewQuery
 }) {

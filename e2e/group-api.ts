@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { respond, requestBody, asRecord } from './support'
-export const teamId = 'team-1'
+export const groupId = 'group-1'
 export const agentId = 'agent-1'
 function textField(value: unknown, fallback = '') {
   return typeof value === 'string' ? value : fallback
@@ -10,7 +10,7 @@ function nullableText(value: unknown) {
   return typeof value === 'string' ? value : null
 }
 
-interface TeamRecord {
+interface GroupRecord {
   id: string
   name: string
   instructions?: string | null
@@ -27,9 +27,9 @@ interface AgentRecord {
   preferences: Record<string, unknown>
 }
 
-export async function mockTeamApi(
+export async function mockGroupApi(
   page: Page,
-  options: { team?: TeamRecord; agents?: AgentRecord[] } = {},
+  options: { group?: GroupRecord; agents?: AgentRecord[] } = {},
 ) {
   const optionsList = [
     { id: 'rwc', name: 'RWC', isEnabled: true, code: 'rwc', parentId: null },
@@ -42,76 +42,96 @@ export async function mockTeamApi(
     },
   ]
   let knowledgeTopics: typeof optionsList = []
-  let team = options.team
+  let group = options.group
   const agents = [...(options.agents ?? [])]
+  const owned: AgentRecord[] = []
   const calls = {
-    teamUpdates: [] as Record<string, unknown>[],
+    groupUpdates: [] as Record<string, unknown>[],
     agentCreates: [] as Record<string, unknown>[],
     agentUpdates: [] as Record<string, unknown>[],
     leader: [] as (string | null)[],
     deletes: 0,
-    issueBodies: [] as Record<string, unknown>[],
-    revokes: 0,
   }
-  const secret = 'test-only-credential-not-a-real-key'
 
-  await page.route('**/api/agent-team**', async (route) => {
+  await page.route('**/api/agent-group**', async (route) => {
     const request = route.request()
     expect(request.headers().authorization).toBe('Bearer test-token')
     const pathname = new URL(request.url()).pathname
-    const relative = pathname.replace(/^\/api\/agent-team/, '')
+    const relative = pathname.replace(/^\/api\/agent-group/, '')
     const parts = relative.split('/').filter(Boolean)
     const method = request.method()
 
     if (parts.length === 0 || parts[0] === 'cards') {
       if (method === 'GET') {
         return respond(route, {
-          content: team
+          content: group
             ? [
                 {
-                  ...team,
+                  ...group,
                   agents,
                   activeAgent:
-                    agents.find((agent) => agent.id === team?.leaderAgentId) ??
+                    agents.find((agent) => agent.id === group?.leaderAgentId) ??
                     agents[0],
                 },
               ]
             : [],
-          totalItems: team ? 1 : 0,
-          totalPages: team ? 1 : 0,
+          totalItems: group ? 1 : 0,
+          totalPages: group ? 1 : 0,
         })
       }
       if (method === 'POST') {
         const body = requestBody(route)
-        team = {
-          id: teamId,
+        group = {
+          id: groupId,
           name: textField(body.name),
           instructions: nullableText(body.instructions),
           description: nullableText(body.description),
           workspace: nullableText(body.workspace),
           leaderAgentId: null,
         }
-        return respond(route, team, 201)
+        return respond(route, group, 201)
       }
     }
 
+    if (parts[0] === 'agents') {
+      if (method === 'GET') return respond(route, owned)
+      const agent = {
+        id: agentId,
+        name: textField(requestBody(route).name),
+        isEnabled: true,
+        profile: '',
+        preferences: {},
+      }
+      owned.push(agent)
+      return respond(route, agent)
+    }
+    if (parts[0] === groupId && parts[1] === 'members' && method === 'PUT') {
+      const agent = owned.find((item) => item.id === parts[2])
+      if (!agent) return route.fulfill({ status: 404 })
+      agents.push(agent)
+      return respond(route, groupId)
+    }
+    if (parts[0] === groupId && parts.length === 1 && method === 'DELETE') {
+      group = undefined
+      return route.fulfill({ status: 204 })
+    }
     if (parts[0] === 'knowledge-options') return respond(route, optionsList)
-    if (parts[0] === teamId && parts[1] === 'knowledge' && method === 'PUT') {
+    if (parts[0] === groupId && parts[1] === 'knowledge' && method === 'PUT') {
       const ids = requestBody(route).topicIds
       if (!Array.isArray(ids)) throw new Error('Missing topicIds')
       knowledgeTopics = optionsList.filter((topic) => ids.includes(topic.id))
       return respond(route, knowledgeTopics)
     }
 
-    if (parts[0] !== teamId) {
-      throw new Error('Unexpected Team path: ' + pathname)
+    if (parts[0] !== groupId) {
+      throw new Error('Unexpected Group path: ' + pathname)
     }
 
     if (parts.length === 1) {
-      if (!team) return route.fulfill({ status: 404 })
+      if (!group) return route.fulfill({ status: 404 })
       if (method === 'GET') {
         return respond(route, {
-          ...team,
+          ...group,
           knowledgeTopics,
           agents: agents.map((agent) => ({
             id: agent.id,
@@ -123,32 +143,32 @@ export async function mockTeamApi(
       }
       if (method === 'PUT') {
         const body = requestBody(route)
-        calls.teamUpdates.push(body)
-        team = {
-          ...team,
-          name: textField(body.name, team.name),
+        calls.groupUpdates.push(body)
+        group = {
+          ...group,
+          name: textField(body.name, group.name),
           instructions: nullableText(body.instructions),
           description: nullableText(body.description),
           workspace: nullableText(body.workspace),
         }
-        return respond(route, team)
+        return respond(route, group)
       }
     }
 
     if (parts[1] === 'leader' && method === 'PUT') {
-      if (!team) return route.fulfill({ status: 404 })
+      if (!group) return route.fulfill({ status: 404 })
       const body = requestBody(route)
       const leaderValue =
         body.agentId === null || typeof body.agentId === 'string'
           ? body.agentId
           : null
       calls.leader.push(leaderValue)
-      team = { ...team, leaderAgentId: leaderValue }
-      return respond(route, team)
+      group = { ...group, leaderAgentId: leaderValue }
+      return respond(route, group)
     }
 
     if (parts[1] === 'agents' && parts.length === 2 && method === 'POST') {
-      if (!team) return route.fulfill({ status: 404 })
+      if (!group) return route.fulfill({ status: 404 })
       const body = requestBody(route)
       calls.agentCreates.push(body)
       const agent: AgentRecord = {
@@ -166,7 +186,7 @@ export async function mockTeamApi(
           name: agent.name,
           isEnabled: agent.isEnabled,
           profile: agent.profile,
-          isTeamLeader: false,
+          isGroupLeader: false,
           preferences: agent.preferences,
         },
         201,
@@ -175,31 +195,19 @@ export async function mockTeamApi(
 
     if (parts[1] === 'agents' && parts[2]) {
       const currentAgent = agents.find((agent) => agent.id === parts[2])
-      if (!team || !currentAgent) return route.fulfill({ status: 404 })
+      if (!group || !currentAgent) return route.fulfill({ status: 404 })
       const currentPath = parts[3]
       if (currentPath === 'prompt' && method === 'GET') {
         return respond(
           route,
-          '# 团队工作要求\n\n' +
-            (team.instructions ?? '') +
+          '# 小组工作要求\n\n' +
+            (group.instructions ?? '') +
             '\n\n# Agent 角色\n\n' +
             currentAgent.name,
         )
       }
-      if (currentPath === 'access-key') {
-        if (method === 'POST') {
-          const body = requestBody(route)
-          calls.issueBodies.push(body)
-          return respond(route, {
-            agentId: currentAgent.id,
-            key: secret,
-            expiresAt: '2027-01-01T00:00:00Z',
-            includePrivate: body.includePrivate === true,
-            allowRecruitment: body.allowRecruitment === true,
-          })
-        }
-        calls.revokes += 1
-        return route.fulfill({ status: 204 })
+      if (currentPath) {
+        throw new Error('Unexpected Agent path: ' + pathname)
       }
       if (method === 'GET') {
         return respond(route, {
@@ -207,7 +215,7 @@ export async function mockTeamApi(
           name: currentAgent.name,
           isEnabled: currentAgent.isEnabled,
           profile: currentAgent.profile,
-          isTeamLeader: team.leaderAgentId === currentAgent.id,
+          isGroupLeader: group.leaderAgentId === currentAgent.id,
           preferences: currentAgent.preferences,
         })
       }
@@ -222,27 +230,26 @@ export async function mockTeamApi(
           name: currentAgent.name,
           isEnabled: currentAgent.isEnabled,
           profile: currentAgent.profile,
-          isTeamLeader: team.leaderAgentId === currentAgent.id,
+          isGroupLeader: group.leaderAgentId === currentAgent.id,
           preferences: currentAgent.preferences,
         })
       }
       if (method === 'DELETE') {
         calls.deletes += 1
         agents.splice(agents.indexOf(currentAgent), 1)
-        if (team.leaderAgentId === currentAgent.id) {
-          team = { ...team, leaderAgentId: null }
+        if (group.leaderAgentId === currentAgent.id) {
+          group = { ...group, leaderAgentId: null }
         }
         return route.fulfill({ status: 204 })
       }
     }
 
-    throw new Error('Unexpected Team request: ' + method + ' ' + pathname)
+    throw new Error('Unexpected Group request: ' + method + ' ' + pathname)
   })
 
   return {
     calls,
-    secret,
-    getTeam: () => team,
+    getGroup: () => group,
     getAgents: () => agents,
   }
 }

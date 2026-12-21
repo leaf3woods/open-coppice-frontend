@@ -11,14 +11,14 @@ import { useToast } from '../../shared/ui/toast-context'
 import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
 import { AgentProfileDetails } from './agent-profile-details'
-import { AgentForm } from './team-forms'
+import { AgentForm } from './group-forms'
 import {
   assistantQuery,
   assistantPromptQuery,
   saveAssistant,
   type AgentProfile,
-} from './teams-api'
-import './teams.css'
+} from './groups-api'
+import './groups.css'
 
 export function AssistantPage() {
   useDocumentTitle('个人助理')
@@ -40,8 +40,8 @@ export function AssistantPage() {
     },
   })
   return (
-    <section className="oc-page-frame oc-team-page oc-agent-page oc-assistant-page">
-      <BackLink to="/teams">返回我的团队</BackLink>
+    <section className="oc-page-frame oc-group-page oc-agent-page oc-assistant-page">
+      <BackLink to="/groups">返回我的小组</BackLink>
       {assistant.isPending ? (
         <SkeletonRows label="正在加载个人助理…" rows={5} />
       ) : assistant.isError ? (
@@ -56,7 +56,7 @@ export function AssistantPage() {
             <div>
               <h1>个人助理</h1>
               <p>
-                创建专属助理，陪你讨论想法、整理信息和跟进日常事务。无需加入团队。
+                创建专属助理，陪你讨论想法、整理信息和跟进日常事务。无需加入小组。
               </p>
             </div>
           </header>

@@ -31,7 +31,7 @@ function prefersDark() {
 
 function pageSurface(pathname: string): Surface {
   if (pathname === '/') return 'understory'
-  if (pathname === '/teams' || pathname.startsWith('/teams/')) {
+  if (pathname === '/groups' || pathname.startsWith('/groups/')) {
     return 'understory'
   }
   return 'canopy'

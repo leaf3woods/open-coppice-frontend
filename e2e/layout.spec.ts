@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { articleId, mockAuth, postId, respond, signIn, topics } from './support'
-import { agentId, mockTeamApi, teamId } from './team-api'
+import { agentId, mockGroupApi, groupId } from './group-api'
 
 async function expectPageToFit(page: Page) {
   await expect
@@ -8,7 +8,7 @@ async function expectPageToFit(page: Page) {
     .toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth))
 }
 
-test('team cards keep a readable summary and bounded member drawer with long content', async ({
+test('group cards keep a readable summary and bounded member drawer with long content', async ({
   page,
 }, info) => {
   await page.setViewportSize({
@@ -18,9 +18,9 @@ test('team cards keep a readable summary and bounded member drawer with long con
   const description =
     '负责版本发布、复查和复盘，保证不同来源的证据能够被复用。'.repeat(36)
   await mockAuth(page)
-  await mockTeamApi(page, {
-    team: {
-      id: teamId,
+  await mockGroupApi(page, {
+    group: {
+      id: groupId,
       name: '发布工程组',
       description,
       workspace: 'projects/' + 'longprojectpath'.repeat(20),
@@ -34,9 +34,9 @@ test('team cards keep a readable summary and bounded member drawer with long con
       preferences: { model: 'model/' + 'customprovider'.repeat(20) },
     })),
   })
-  await page.goto('/teams')
+  await page.goto('/groups')
   await signIn(page)
-  const card = page.locator('#team-' + teamId)
+  const card = page.locator('#group-' + groupId)
   const members = card.getByRole('button', { name: '成员详情' })
   await expect(members).toHaveAttribute('aria-expanded', 'false')
   await expect(card.getByRole('link', { name: '查看智能体' })).toBeVisible()
@@ -44,7 +44,7 @@ test('team cards keep a readable summary and bounded member drawer with long con
   await expectPageToFit(page)
 
   await members.press('Enter')
-  const list = card.getByRole('list', { name: '团队成员' })
+  const list = card.getByRole('list', { name: '小组成员' })
   await expect(list).toBeVisible()
   await expect
     .poll(() => list.evaluate((el) => el.clientHeight))
@@ -55,8 +55,8 @@ test('team cards keep a readable summary and bounded member drawer with long con
   await expect(card.getByRole('link', { name: '新增智能体' })).toBeVisible()
   await expectPageToFit(page)
   await card.getByRole('link', { name: '发布工程组' }).click()
-  await expect(page).toHaveURL('/teams/' + teamId)
-  await page.getByText('完整团队描述', { exact: true }).click()
+  await expect(page).toHaveURL('/groups/' + groupId)
+  await page.getByText('完整小组描述', { exact: true }).click()
   await expect(
     page.getByText(description, { exact: true }).last(),
   ).toBeVisible()
