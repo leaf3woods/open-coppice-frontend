@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
+import { SessionProvider } from '../features/session/session-provider'
 import { routes } from '../app/routes'
 
 export function renderApp(path = '/') {
@@ -11,7 +12,9 @@ export function renderApp(path = '/') {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   const view = render(
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <SessionProvider>
+        <RouterProvider router={router} />
+      </SessionProvider>
     </QueryClientProvider>,
   )
   return { ...view, router, client }

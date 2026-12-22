@@ -33,6 +33,13 @@ export function respond(route: Route, data: unknown, status = 200) {
 }
 
 export async function mockAuth(page: Page, token = 'test-token') {
+  await page.route('**/api/knowledge/authoring', (route) =>
+    respond(route, {
+      createArticle: false,
+      publishArticle: false,
+      publishSkill: false,
+    }),
+  )
   await page.route('**/api/home/captcha', (route) => respond(route, captcha))
   await page.route('**/api/home/login', (route) => {
     expect(route.request().method()).toBe('POST')

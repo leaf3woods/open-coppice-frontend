@@ -111,11 +111,12 @@ test('an expired session can sign in again and retry the protected page', async 
 
   await page.goto('/skills')
   await signIn(page)
-  await expect(page).toHaveURL('/skills')
+  await expect(page.getByRole('button', { name: '账号：reader' })).toHaveCount(
+    0,
+  )
   await expect(
     page.getByRole('alert').filter({ hasText: '登录状态已失效' }),
   ).toBeVisible()
-  await page.getByRole('link', { name: '重新登录' }).click()
   await expect(page).toHaveURL(/\/login\?next=%2Fskills$/)
   await signIn(page)
   await expect(page.getByRole('link', { name: /复核版本/ })).toBeVisible()

@@ -7,7 +7,10 @@ export interface Session {
 
 export const SessionContext = createContext<{
   session: Session | null
+  restoring: boolean
+  expired: boolean
   saveSession: (session: Session | null) => void
+  signOutIfCurrent: (token: string) => boolean
 } | null>(null)
 
 export function useSession() {

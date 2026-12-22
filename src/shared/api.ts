@@ -19,7 +19,9 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function failure(status: number, payload: unknown) {
+function failure(status: number, payload: unknown, token?: string) {
+  if (status === 401 && token)
+    window.dispatchEvent(new CustomEvent('coppice:expired', { detail: token }))
   const info =
     isObject(payload) && typeof payload.info === 'string' ? payload.info : ''
   if (status === 401)
@@ -65,12 +67,12 @@ export async function readApi<T>(
 ): Promise<T> {
   const response = await request(path, options)
   const payload: unknown = await response.json().catch(() => null)
-  if (!response.ok) throw failure(response.status, payload)
+  if (!response.ok) throw failure(response.status, payload, options.token)
   if (!isObject(payload) || typeof payload.status !== 'number') {
     throw new ApiError(502, '服务返回了无法读取的数据，请检查 API 配置。')
   }
   if (payload.status < 200 || payload.status >= 300)
-    throw failure(payload.status, payload)
+    throw failure(payload.status, payload, options.token)
   if (!Object.hasOwn(payload, 'data') || payload.data == null) {
     throw new ApiError(502, '服务响应缺少所需数据。')
   }
@@ -80,14 +82,22 @@ export async function readApi<T>(
 export async function postApi(path: string, token: string) {
   const response = await request(path, { token, method: 'POST' })
   if (!response.ok)
-    throw failure(response.status, await response.json().catch(() => null))
+    throw failure(
+      response.status,
+      await response.json().catch(() => null),
+      token,
+    )
 }
 
 export async function deleteApi(path: string, token: string) {
   const response = await request(path, { token, method: 'DELETE' })
   if (response.status === 204) return
   if (!response.ok)
-    throw failure(response.status, await response.json().catch(() => null))
+    throw failure(
+      response.status,
+      await response.json().catch(() => null),
+      token,
+    )
   throw new ApiError(502, '服务返回了异常的删除响应，请刷新页面核对结果。')
 }
 
@@ -95,4 +105,14 @@ export function errorMessage(error: unknown) {
   return error instanceof ApiError
     ? error.message
     : '发生了意外错误，请稍后重试。'
+}
+
+export async function putApi(path: string, token: string) {
+  const response = await request(path, { token, method: 'PUT' })
+  if (!response.ok)
+    throw failure(
+      response.status,
+      await response.json().catch(() => null),
+      token,
+    )
 }

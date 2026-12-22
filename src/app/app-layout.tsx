@@ -8,7 +8,6 @@ import { Avatar } from '../shared/ui/controls'
 import { Icon, type IconName } from '../shared/ui/icon'
 import { Menu } from '../shared/ui/overlays'
 import { ToastProvider, ToastViewport } from '../shared/ui/toast'
-import { SessionProvider } from '../features/session/session-provider'
 import { useSession } from '../features/session/session-context'
 import { ThemeProvider } from './theme'
 import { useTheme, type ThemeMode } from './theme-context'
@@ -57,7 +56,7 @@ function ThemeMenu() {
 }
 
 function SiteShell() {
-  const { session, saveSession } = useSession()
+  const { session, signOutIfCurrent } = useSession()
   const { surface } = useTheme()
   const navigate = useNavigate()
   const { pathname, hash } = useLocation()
@@ -73,10 +72,11 @@ function SiteShell() {
         if (!(error instanceof ApiError && error.status === 401)) throw error
       }
     },
-    onSuccess: async () => {
+    onSuccess: async (_result, requestedToken) => {
       setLogoutError(null)
-      await navigate('/', { replace: true, flushSync: true })
-      saveSession(null)
+      // An old logout may finish after another tab established a new session.
+      if (signOutIfCurrent(requestedToken))
+        await navigate('/', { replace: true, flushSync: true })
     },
     onError: (error) => {
       setLogoutError(errorMessage(error))
@@ -135,7 +135,7 @@ function SiteShell() {
                 header={{
                   avatar: <Avatar name={session.username} size="small" />,
                   title: session.username,
-                  meta: '登录状态保存在当前标签页',
+                  meta: '同一浏览器的活动标签页共享登录',
                 }}
                 items={[
                   {
@@ -186,7 +186,7 @@ function SiteShell() {
               </Button>
             }
           >
-            {logoutError} 请重试退出，或关闭本标签页。
+            {logoutError} 请重试退出。
           </Alert>
         </div>
       )}
@@ -214,12 +214,10 @@ function SiteShell() {
 
 export function AppLayout() {
   return (
-    <SessionProvider>
-      <ThemeProvider>
-        <ToastProvider>
-          <SiteShell />
-        </ToastProvider>
-      </ThemeProvider>
-    </SessionProvider>
+    <ThemeProvider>
+      <ToastProvider>
+        <SiteShell />
+      </ToastProvider>
+    </ThemeProvider>
   )
 }

@@ -2,8 +2,14 @@ import { Navigate, Outlet, useLocation } from 'react-router'
 import { useSession } from './session-context'
 
 export function RequireSession() {
-  const { session } = useSession()
+  const { session, restoring } = useSession()
   const { pathname, search } = useLocation()
+  if (restoring)
+    return (
+      <p role="status" className="oc-page-frame">
+        正在确认登录状态…
+      </p>
+    )
   if (session) return <Outlet />
   return (
     <Navigate

@@ -36,7 +36,7 @@ function safeNext(value: string | null) {
 }
 
 function AccountForm({ register }: { register: boolean }) {
-  const { session, saveSession } = useSession()
+  const { session, saveSession, expired } = useSession()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const [answer, setAnswer] = useState('')
@@ -171,6 +171,11 @@ function AccountForm({ register }: { register: boolean }) {
               </Link>
             </nav>
 
+            {expired && !register && (
+              <Alert title="登录状态已失效">
+                请重新登录，完成后会回到刚才的页面。
+              </Alert>
+            )}
             <header className="oc-auth__panel-head">
               <h2>{panelTitle}</h2>
               <p>{panelIntro}</p>
