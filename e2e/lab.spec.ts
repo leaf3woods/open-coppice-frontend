@@ -54,3 +54,23 @@ test('previews shared controls and group interactions without calling the API', 
   await expect(page.getByRole('dialog')).toBeHidden()
   expect(requests).toEqual([])
 })
+
+test('the shared content row keeps its hover rail and keyboard focus inside its link', async ({
+  page,
+}) => {
+  await page.goto('/lab')
+  const row = page
+    .locator('section[aria-labelledby="u-entries-title"] a.oc-entry')
+    .first()
+  await row.scrollIntoViewIfNeeded()
+  await row.hover()
+  await expect(row).toHaveCSS('position', 'relative')
+  const inset = await row.evaluate((el) =>
+    parseFloat(getComputedStyle(el, '::before').left),
+  )
+  expect(inset).toBeGreaterThanOrEqual(0)
+  const before = await row.boundingBox()
+  await row.focus()
+  await expect(row).toBeFocused()
+  expect((await row.boundingBox())?.x).toEqual(before?.x)
+})

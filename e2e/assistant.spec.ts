@@ -35,6 +35,7 @@ test('personal assistant can be created and edited without a group and previews 
   })
   await page.goto('/groups')
   await signIn(page)
+  await page.getByRole('link', { name: '我的智能体', exact: true }).click()
   await page.getByRole('link', { name: '个人助理' }).click()
   await page.getByRole('button', { name: '创建个人助理' }).click()
   await expect(page.getByRole('heading', { name: '三木' })).toBeVisible()

@@ -21,12 +21,6 @@ const unitLabels: Record<Section, string> = {
   articles: '篇文章',
   skills: '项 Skill',
 }
-const itemIcons = {
-  discussions: 'discussion',
-  articles: 'article',
-  skills: 'skill',
-} as const
-
 const emptyCopy: Record<Section, { title: string; body: string }> = {
   topics: {
     title: '还没有主题。',
@@ -223,7 +217,6 @@ function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
                     <EntryRow
                       to={'/' + section + '/' + encodeURIComponent(item.id)}
                       state={{ librarySearch: params.toString() }}
-                      icon={itemIcons[section]}
                       title={item.title}
                       summary={item.summary}
                       meta={item.meta}

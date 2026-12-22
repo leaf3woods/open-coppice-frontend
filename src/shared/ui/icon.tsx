@@ -50,6 +50,13 @@ const glyphs = {
       <path d="M17 14.75c2.3.4 4 2.2 4 4.75" />
     </>
   ),
+  topics: (
+    <>
+      <path d="M5 3.5v15a2 2 0 0 0 2 2h11M5 8h7M5 14h6" />
+      <circle cx="15" cy="8" r="2.5" />
+      <circle cx="14" cy="14" r="2.5" />
+    </>
+  ),
   discussion: (
     <>
       <path d="M4 5.5h16v10.5h-9.5L6 19.5v-3.5H4z" />

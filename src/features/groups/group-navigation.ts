@@ -27,7 +27,11 @@ export function groupCardId(groupId: string) {
   return 'group-' + groupId
 }
 
-export function groupCardHref(groupId: string, agentId?: string, page?: number) {
+export function groupCardHref(
+  groupId: string,
+  agentId?: string,
+  page?: number,
+) {
   const params = new URLSearchParams()
   if (agentId) params.set('agent', agentId)
   if (page === undefined) {

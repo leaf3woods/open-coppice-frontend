@@ -23,8 +23,7 @@ export function GroupRuntimeCard({
   onSelectAgent,
   onEditGroup,
   onKnowledge,
-  newAgentHref,
-  entry,
+  onAddMember,
   headingLevel = 1,
   children,
 }: {
@@ -38,8 +37,7 @@ export function GroupRuntimeCard({
   onSelectAgent: (id: string) => void
   onEditGroup: () => void
   onKnowledge?: () => void
-  newAgentHref: string
-  entry?: AgentEntry
+  onAddMember: () => void
   headingLevel?: 1 | 2
   children: ReactNode
 }) {
@@ -158,15 +156,14 @@ export function GroupRuntimeCard({
             </ul>
           )}
           <div className="oc-group-drawer__footer">
-            <Link
+            <ActionButton
               className="oc-group-add"
-              to={newAgentHref}
-              state={entry}
-              aria-label="新增智能体"
-              title="新增智能体"
+              onClick={onAddMember}
+              aria-label="添加成员"
+              title="添加成员"
             >
               <Icon name="plus" size={19} />
-            </Link>
+            </ActionButton>
           </div>
         </div>
       </div>

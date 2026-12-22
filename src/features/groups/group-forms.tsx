@@ -62,7 +62,7 @@ export function GroupForm({
         spellCheck={false}
         defaultValue={group?.workspace ?? ''}
         placeholder="例如 projects/release"
-        hint="填写相对宿主工作目录的路径，或宿主允许的绝对路径。留空使用默认目录。"
+        hint="留空使用默认目录。也可选已有目录：填写绝对路径，或填写相对默认目录的路径。若宿主设置了允许范围，所选目录须在范围内。"
       />
       <TextAreaField
         id="group-description"

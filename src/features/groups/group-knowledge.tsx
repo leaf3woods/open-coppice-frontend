@@ -64,6 +64,7 @@ export function GroupKnowledge({
   return (
     <Dialog
       open
+      size="form"
       title="小组知识"
       description="成员先看已发布文章的摘要，按需读取正文。自省和全局主题自动加入，子主题需单独选择。关联不改变阅读权限。"
       onClose={() => {

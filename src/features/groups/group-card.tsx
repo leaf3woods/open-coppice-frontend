@@ -9,11 +9,14 @@ import { Dialog } from '../../shared/ui/overlays'
 import { useToast } from '../../shared/ui/toast-context'
 import { RequestProblem } from '../session/session-problem'
 import { GroupKnowledge } from './group-knowledge'
-import { GroupForm } from './group-forms'
+import { AgentForm, GroupForm } from './group-forms'
+import { RadioGroup } from '../../shared/ui/fields'
 import { AgentRuntimeView, GroupRuntimeCard } from './group-runtime'
 import { groupCardId, groupListPage, type AgentEntry } from './group-navigation'
 import {
   addMember,
+  createGroupAgent,
+  type AgentProfile,
   disbandGroup,
   ownedAgentsQuery,
   setGroupLeader,
@@ -50,12 +53,39 @@ export function GroupWorkspaceCard({
   const [manage, setManage] = useState(false)
   const [confirmDisband, setConfirmDisband] = useState(false)
   const [selected, setSelected] = useState('')
-  const owned = useQuery({ ...ownedAgentsQuery(token), enabled: manage })
+  const [mode, setMode] = useState('join')
+  function showMember(memberId: string) {
+    setMembersOverride(true)
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (inList) next.set('group', groupId)
+        next.set('agent', memberId)
+        return next
+      },
+      { replace: true, preventScrollReset: true },
+    )
+  }
+  const create = useMutation({
+    mutationFn: (profile: AgentProfile) =>
+      createGroupAgent(groupId, profile, token),
+    onSuccess: async (agent) => {
+      setManage(false)
+      client.setQueryData(groupsKeys.agent(groupId, agent.id), agent)
+      showMember(agent.id)
+      notify({ text: '已创建智能体并加入本组。' })
+      await client.invalidateQueries({ queryKey: groupsKeys.all })
+    },
+  })
+  const owned = useQuery({
+    ...ownedAgentsQuery(token),
+    enabled: manage && mode === 'join',
+  })
   const join = useMutation({
     mutationFn: (id: string) => addMember(groupId, id, token),
-    onSuccess: async () => {
+    onSuccess: async (_, agentId) => {
       setManage(false)
-      setMembersOverride(true)
+      showMember(agentId)
       notify({ text: '成员已加入小组。' })
       await client.invalidateQueries({ queryKey: groupsKeys.all })
     },
@@ -64,18 +94,23 @@ export function GroupWorkspaceCard({
     mutationFn: () => disbandGroup(groupId, token),
     onSuccess: async () => {
       setManage(false)
+      setConfirmDisband(false)
       if (!inList) await navigate('/groups', { replace: true })
       await client.invalidateQueries({ queryKey: groupsKeys.lists() })
       notify({ text: '小组已解散，智能体已保留。' })
     },
   })
   const agents = data.agents
+  const candidates = (owned.data ?? []).filter(
+    (a) => a.isEnabled && !agents.some((m) => m.id === a.id),
+  )
   const leader = agents.find((agent) => agent.id === data.leaderAgentId)
   const selectedId =
     !inList || params.get('group') === groupId ? params.get('agent') : null
   const activeAgent =
     agents.find((agent) => agent.id === selectedId) ?? leader ?? agents[0]
-  const membersOpen = membersOverride ?? (!inList || Boolean(selectedId))
+  const membersOpen =
+    membersOverride ?? (!inList || !agents.length || Boolean(selectedId))
   const entry: AgentEntry = {
     fromCard: true,
     ...(inList ? { listPage: groupListPage(params.get('page')) } : {}),
@@ -138,25 +173,20 @@ export function GroupWorkspaceCard({
         group={data}
         cardId={cardId}
         detailHref={inList ? groupHref(groupId) : undefined}
-        newAgentHref={groupHref(groupId) + '/agents/new'}
-        entry={entry}
+        onAddMember={() => {
+          setMode('join')
+          setSelected('')
+          join.reset()
+          create.reset()
+          setManage(true)
+        }}
         leader={leader}
         membersOpen={membersOpen}
         onToggleMembers={() => {
           setMembersOverride(!membersOpen)
         }}
         activeAgentId={activeAgent?.id ?? ''}
-        onSelectAgent={(agentId) => {
-          setParams(
-            (current) => {
-              const next = new URLSearchParams(current)
-              if (inList) next.set('group', groupId)
-              next.set('agent', agentId)
-              return next
-            },
-            { replace: true, preventScrollReset: true },
-          )
-        }}
+        onSelectAgent={showMember}
         onKnowledge={() => {
           setKnowledgeOpen(true)
         }}
@@ -188,112 +218,135 @@ export function GroupWorkspaceCard({
           />
         ) : (
           <EmptyState title="这个小组还没有智能体。">
-            展开成员列表即可新增第一位成员。
+            点成员区的「＋」，可以加入已有智能体，也可以新建。
           </EmptyState>
         )}
-        <Button
-          variant="quiet"
-          onClick={() => {
-            setManage(true)
-            setConfirmDisband(false)
-            setSelected('')
-            join.reset()
-            disband.reset()
-          }}
-        >
-          管理成员与小组
-        </Button>
       </GroupRuntimeCard>
       <Dialog
         open={manage}
+        size="form"
+        title="添加成员"
+        description={'为「' + data.name + '」添加一位成员。'}
         onClose={() => {
-          if (!join.isPending && !disband.isPending) setManage(false)
+          if (!join.isPending && !create.isPending) setManage(false)
         }}
-        title={
-          confirmDisband ? '解散 ' + data.name + '？' : '管理 ' + data.name
-        }
-        description={
-          confirmDisband
-            ? '小组授权立即失效。保留历史、智能体和公共知识。此操作无法撤销。'
-            : '同一智能体可以加入多个小组。加入后可使用本组共享资源。'
-        }
-        closeLabel="关闭小组管理"
       >
-        {confirmDisband ? (
-          <>
-            {disband.isError && (
-              <RequestProblem error={disband.error} title="无法解散小组" />
-            )}
-            <div className="oc-form-actions">
-              <Button
-                variant="quiet"
-                disabled={disband.isPending}
-                onClick={() => {
-                  setConfirmDisband(false)
-                }}
-              >
-                取消
-              </Button>
-              <Button
-                variant="danger"
-                loading={disband.isPending}
-                onClick={() => {
-                  disband.mutate()
-                }}
-              >
-                确认解散
-              </Button>
-            </div>
-          </>
-        ) : (
-          <>
-            {owned.isError && (
-              <RequestProblem error={owned.error} title="无法加载智能体" />
-            )}
-            <SelectField
-              id={cardId + '-join'}
-              label="添加已有智能体"
-              value={selected}
-              onChange={setSelected}
+        {manage && (
+          <div className="oc-member-choice">
+            <RadioGroup
+              name={cardId + '-mode'}
+              legend="添加方式"
+              value={mode}
               options={[
                 {
-                  value: '',
-                  label: owned.isPending ? '加载中…' : '选择智能体',
+                  value: 'join',
+                  label: '加入已有智能体',
+                  disabled: create.isPending,
                 },
-                ...(owned.data ?? [])
-                  .filter(
-                    (a) => a.isEnabled && !agents.some((m) => m.id === a.id),
-                  )
-                  .map((a) => ({ value: a.id, label: a.name })),
+                {
+                  value: 'create',
+                  label: '新建并加入',
+                  disabled: join.isPending,
+                },
               ]}
+              onChange={setMode}
             />
-            {join.isError && (
-              <RequestProblem error={join.error} title="无法添加成员" />
+            {mode === 'create' ? (
+              <AgentForm
+                idPrefix={cardId + '-new'}
+                pending={create.isPending}
+                error={create.error}
+                submit={(body) => {
+                  create.mutate(body)
+                }}
+                cancel={() => {
+                  setManage(false)
+                }}
+              />
+            ) : (
+              <>
+                {owned.isError ? (
+                  <RequestProblem
+                    error={owned.error}
+                    retry={() => void owned.refetch()}
+                    title="无法加载智能体"
+                  />
+                ) : owned.isPending ? (
+                  <p role="status">正在读取你名下的智能体…</p>
+                ) : !candidates.length ? (
+                  <EmptyState title="没有可加入的智能体。">
+                    可切换到「新建并加入」，或先在智能体目录创建一个。
+                  </EmptyState>
+                ) : (
+                  <SelectField
+                    id={cardId + '-join'}
+                    label="添加已有智能体"
+                    value={selected}
+                    onChange={setSelected}
+                    options={[
+                      { value: '', label: '选择智能体' },
+                      ...candidates.map((a) => ({
+                        value: a.id,
+                        label: a.name,
+                      })),
+                    ]}
+                  />
+                )}
+                {join.isError && (
+                  <RequestProblem error={join.error} title="无法添加成员" />
+                )}
+                {!!candidates.length && (
+                  <div className="oc-form-actions">
+                    <Button
+                      disabled={!selected}
+                      loading={join.isPending}
+                      onClick={() => {
+                        join.mutate(selected)
+                      }}
+                    >
+                      加入小组
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
-            <div className="oc-form-actions">
-              <Button
-                disabled={!selected}
-                loading={join.isPending}
-                onClick={() => {
-                  join.mutate(selected)
-                }}
-              >
-                加入小组
-              </Button>
-              <Button
-                variant="quiet"
-                disabled={join.isPending}
-                onClick={() => {
-                  setConfirmDisband(true)
-                }}
-              >
-                解散小组
-              </Button>
-            </div>
-          </>
+          </div>
         )}
       </Dialog>
-
+      <Dialog
+        open={confirmDisband}
+        title={'解散「' + data.name + '」？'}
+        description="小组授权立即失效；智能体、历史和公共知识会保留。此操作无法撤销。"
+        onClose={() => {
+          if (!disband.isPending) setConfirmDisband(false)
+        }}
+        actions={
+          <>
+            <Button
+              variant="quiet"
+              disabled={disband.isPending}
+              onClick={() => {
+                setConfirmDisband(false)
+              }}
+            >
+              取消
+            </Button>
+            <Button
+              variant="danger"
+              loading={disband.isPending}
+              onClick={() => {
+                disband.mutate()
+              }}
+            >
+              确认解散
+            </Button>
+          </>
+        }
+      >
+        {disband.isError && (
+          <RequestProblem error={disband.error} title="无法解散小组" />
+        )}
+      </Dialog>
       {knowledgeOpen && (
         <GroupKnowledge
           group={data}
@@ -345,6 +398,7 @@ export function GroupWorkspaceCard({
       )}
       <Dialog
         open={editing}
+        size="form"
         onClose={() => {
           if (!update.isPending) setEditing(false)
         }}
@@ -353,17 +407,33 @@ export function GroupWorkspaceCard({
         closeLabel="关闭编辑小组"
       >
         {editing && (
-          <GroupForm
-            group={data}
-            pending={update.isPending}
-            error={update.error}
-            cancel={() => {
-              setEditing(false)
-            }}
-            submit={(fields) => {
-              update.mutate(fields)
-            }}
-          />
+          <>
+            <GroupForm
+              group={data}
+              pending={update.isPending}
+              error={update.error}
+              cancel={() => {
+                setEditing(false)
+              }}
+              submit={(fields) => {
+                update.mutate(fields)
+              }}
+            />
+            <div className="oc-group-danger">
+              <p>解散后，组内智能体仍归各自的拥有者。</p>
+              <Button
+                variant="danger"
+                disabled={update.isPending}
+                onClick={() => {
+                  disband.reset()
+                  setEditing(false)
+                  setConfirmDisband(true)
+                }}
+              >
+                解散小组
+              </Button>
+            </div>
+          </>
         )}
       </Dialog>
     </>

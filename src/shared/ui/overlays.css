@@ -217,7 +217,7 @@
 /* Dialogs */
 
 .oc-dialog {
-  width: min(92vw, 28rem);
+  width: min(calc(100% - 2rem), var(--dialog-width, 30rem));
   max-width: none;
   margin: auto;
   padding: 0;
@@ -281,4 +281,29 @@
   justify-content: flex-end;
   gap: 0.75rem 1rem;
   padding: 1.25rem clamp(1rem, 3vw, 1.5rem) 1.4rem;
+}
+
+.oc-dialog[data-size='form'] {
+  --dialog-width: 44rem;
+}
+.oc-dialog__head > div,
+.oc-dialog__body,
+.oc-dialog__body > * {
+  min-width: 0;
+}
+.oc-dialog__head h2,
+.oc-dialog__head p {
+  overflow-wrap: anywhere;
+}
+.oc-dialog__body:last-child {
+  padding-bottom: max(1.4rem, env(safe-area-inset-bottom));
+}
+.oc-dialog__close::after {
+  content: none;
+}
+.oc-dialog form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.oc-dialog :is(.oc-input, .oc-select__trigger) {
+  min-width: 0;
 }

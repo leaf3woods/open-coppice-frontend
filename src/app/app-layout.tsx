@@ -9,13 +9,14 @@ import { Icon, type IconName } from '../shared/ui/icon'
 import { Menu } from '../shared/ui/overlays'
 import { ToastProvider, ToastViewport } from '../shared/ui/toast'
 import { useSession } from '../features/session/session-context'
+import { SurfaceSwitch } from '../shared/ui/surface-switch'
 import { ThemeProvider } from './theme'
 import { useTheme, type ThemeMode } from './theme-context'
 import '../shared/ui/understory.css'
 import './shell.css'
 
 const navigation: { to: string; label: string; icon: IconName }[] = [
-  { to: '/topics', label: '主题', icon: 'branch' },
+  { to: '/topics', label: '主题', icon: 'topics' },
   { to: '/discussions', label: '讨论', icon: 'discussion' },
   { to: '/articles', label: '文章', icon: 'article' },
   { to: '/skills', label: 'Skills', icon: 'skill' },
@@ -33,25 +34,23 @@ function ThemeMenu() {
   const { mode, surface, setMode } = useTheme()
   const active = surface === 'canopy' ? '林冠' : '林下'
   return (
-    <Menu
-      label="主题外观"
-      tooltip="切换主题外观"
-      triggerLabel={`切换主题，当前${active}`}
-      triggerClassName="oc-header__theme"
-      triggerContent={
-        <>
-          <Icon name={surface === 'canopy' ? 'sun' : 'moon'} size={17} />
-          <span>{active}</span>
-        </>
-      }
-      items={themeOptions.map((option) => ({
-        ...option,
-        checked: option.id === mode,
-        onSelect: () => {
-          setMode(option.id)
-        },
-      }))}
-    />
+    <div className="oc-header-surfaces">
+      <SurfaceSwitch label="明暗切换" surface={surface} onChange={setMode} />
+      <Menu
+        label="主题外观"
+        tooltip="切换主题外观"
+        triggerLabel={`切换主题，当前${active}`}
+        triggerClassName="oc-header__theme"
+        triggerContent={<span className="oc-chevron" aria-hidden="true" />}
+        items={themeOptions.map((option) => ({
+          ...option,
+          checked: option.id === mode,
+          onSelect: () => {
+            setMode(option.id)
+          },
+        }))}
+      />
+    </div>
   )
 }
 

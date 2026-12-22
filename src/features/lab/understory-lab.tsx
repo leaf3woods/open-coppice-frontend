@@ -522,6 +522,7 @@ function OverlayDemos() {
         </span>
       </div>
       <Dialog
+        size="form"
         open={dialogOpen}
         title="移出小组？"
         description="这是示例操作，不会更改真实小组。"
@@ -577,7 +578,7 @@ function GroupDemo() {
   }
   return (
     <GroupRuntimeCard
-      newAgentHref="#u-fields-title"
+      onAddMember={showExample}
       group={{
         id: 'demo',
         name: 'open-coppice 小组',

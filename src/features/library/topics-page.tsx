@@ -318,6 +318,7 @@ function TopicEditor({
   })
   return (
     <Dialog
+      size="form"
       open
       title={move ? '移动主题' : '新建主题'}
       description={

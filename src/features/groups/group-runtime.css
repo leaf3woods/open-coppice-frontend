@@ -459,3 +459,26 @@
     justify-content: flex-start;
   }
 }
+
+.oc-group-card__workspace dd {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.oc-group-add {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.oc-group-member .oc-avatar {
+  transition:
+    border-color var(--u-dur-2) var(--u-ease-out),
+    transform var(--u-dur-2) var(--u-ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .oc-group-member:hover .oc-avatar {
+    border-color: var(--u-link);
+    transform: translateX(2px);
+  }
+}

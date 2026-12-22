@@ -62,9 +62,11 @@ export function EntryRow({
         </span>
       )}
       <span className="oc-entry__copy">
-        {type && (
+        {(type ?? meta) && (
           <span className="oc-entry__top">
-            <span className={cx('oc-tag', `oc-tag--${tagTone}`)}>{type}</span>
+            {type && (
+              <span className={cx('oc-tag', `oc-tag--${tagTone}`)}>{type}</span>
+            )}
             {meta && !icon && <span className="oc-entry__meta">{meta}</span>}
           </span>
         )}

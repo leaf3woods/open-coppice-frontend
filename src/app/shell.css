@@ -382,3 +382,28 @@
     transition: none;
   }
 }
+
+.oc-header-surfaces {
+  display: flex;
+  align-items: center;
+  gap: 0.12rem;
+}
+.oc-header-surfaces .oc-header__theme {
+  min-width: 1.85rem;
+  padding-inline: 0.35rem;
+}
+.oc-header-surfaces .oc-header__theme > .oc-chevron {
+  display: inline-block;
+}
+.oc-header-surfaces .oc-surface-switch button {
+  padding: 0.3rem 0.55rem;
+  min-height: 2.25rem;
+}
+@media (max-width: 420px) {
+  .oc-header-surfaces {
+    gap: 0;
+  }
+  .oc-header-surfaces .oc-surface-switch button {
+    padding-inline: 0.35rem;
+  }
+}

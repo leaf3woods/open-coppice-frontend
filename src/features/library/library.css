@@ -387,3 +387,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.oc-knowledge-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+}
+.oc-knowledge-editor .oc-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}

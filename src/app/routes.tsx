@@ -120,14 +120,8 @@ export const routes: RouteObject[] = [
           {
             path: 'groups/:groupId',
             lazy: async () => ({
-              Component: (await import('../features/groups/group-page')).GroupPage,
-            }),
-          },
-          {
-            path: 'groups/:groupId/agents/new',
-            lazy: async () => ({
-              Component: (await import('../features/groups/group-agent-page'))
-                .NewGroupAgentPage,
+              Component: (await import('../features/groups/group-page'))
+                .GroupPage,
             }),
           },
           {

@@ -52,7 +52,7 @@ test('group cards keep a readable summary and bounded member drawer with long co
   expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(
     true,
   )
-  await expect(card.getByRole('link', { name: '新增智能体' })).toBeVisible()
+  await expect(card.getByRole('button', { name: '添加成员' })).toBeVisible()
   await expectPageToFit(page)
   await card.getByRole('link', { name: '发布工程组' }).click()
   await expect(page).toHaveURL('/groups/' + groupId)

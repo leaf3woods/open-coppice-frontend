@@ -14,10 +14,7 @@ import { BackLink } from '../../shared/ui/navigation'
 import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
 import { orFallback } from '../../shared/text'
-import {
-  agentPayloadToProfile,
-  type AgentFormPayload,
-} from './agent-form-payload'
+import { agentPayloadToProfile } from './agent-form-payload'
 import { AgentProfileDetails } from './agent-profile-details'
 import { AgentForm } from './group-forms'
 import {
@@ -27,109 +24,16 @@ import {
 } from './group-navigation'
 import {
   agentHref,
-  createGroupAgent,
   promptPreviewQuery,
   removeGroupAgent,
   groupAgentQuery,
   groupDetailsQuery,
-  groupHref,
   groupsKeys,
   updateGroupAgent,
   type AgentProfile,
   type GroupDetails,
 } from './groups-api'
 import './groups.css'
-
-export function NewGroupAgentPage() {
-  const { groupId = '' } = useParams()
-  const { session } = useSession()
-  const token = session?.token ?? ''
-  const navigate = useNavigate()
-  const entry = readAgentEntry(useLocation().state)
-  const backHref =
-    entry.listPage === undefined
-      ? groupHref(groupId)
-      : '/groups' + (entry.listPage > 1 ? '?page=' + String(entry.listPage) : '')
-  const client = useQueryClient()
-  const { notify } = useToast()
-  const group = useQuery(groupDetailsQuery(groupId, token))
-  useDocumentTitle('创建智能体')
-
-  const create = useMutation({
-    mutationFn: (payload: AgentFormPayload) =>
-      createGroupAgent(
-        groupId,
-        {
-          name: payload.name,
-          profile: payload.profile,
-          preferences: payload.preferences,
-        },
-        token,
-      ),
-    onSuccess: (agent) => {
-      client.setQueryData(groupsKeys.agent(groupId, agent.id), agent)
-      void client.invalidateQueries({ queryKey: groupsKeys.detail(groupId) })
-      void client.invalidateQueries({ queryKey: groupsKeys.lists() })
-      notify({ text: '智能体已创建。' })
-      void navigate(agentHref(groupId, agent.id), {
-        replace: true,
-        state: entry,
-      })
-    },
-  })
-
-  if (group.isError) {
-    return (
-      <section className="oc-page-frame oc-group-page">
-        <BackLink to={backHref} replace>
-          返回小组
-        </BackLink>
-        <RequestProblem
-          error={group.error}
-          retry={() => void group.refetch()}
-          title="小组没有读到"
-        />
-      </section>
-    )
-  }
-
-  return (
-    <section className="oc-page-frame oc-group-page">
-      <BackLink to={backHref} replace>
-        返回小组
-      </BackLink>
-      <header className="oc-group-page__head">
-        <div>
-          <h1>创建智能体</h1>
-          <p>
-            {group.data
-              ? `为「${group.data.name}」添加一位成员。填写它的职责和运行偏好，稍后还可以修改。`
-              : '为小组添加一位成员。填写它的职责和运行偏好，稍后还可以修改。'}
-          </p>
-        </div>
-      </header>
-      {group.isPending ? (
-        <div className="oc-group-card oc-group-card--loading">
-          <SkeletonRows label="正在加载小组…" rows={3} />
-        </div>
-      ) : (
-        <section className="oc-panel oc-group-form-card">
-          <AgentForm
-            idPrefix="new-agent"
-            pending={create.isPending}
-            error={create.error}
-            cancel={() => {
-              void navigate(backHref, { replace: true })
-            }}
-            submit={(payload) => {
-              create.mutate(payload)
-            }}
-          />
-        </section>
-      )}
-    </section>
-  )
-}
 
 type AgentMode = 'view' | 'edit'
 

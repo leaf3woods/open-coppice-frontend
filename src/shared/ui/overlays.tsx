@@ -225,6 +225,7 @@ export function Menu({
 }
 
 interface DialogProps {
+  size?: 'compact' | 'form'
   open: boolean
   onClose: () => void
   title: ReactNode
@@ -241,6 +242,7 @@ export function Dialog({
   description,
   children,
   actions,
+  size = 'compact',
   closeLabel = '关闭',
 }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -258,6 +260,7 @@ export function Dialog({
     <dialog
       ref={dialog}
       className="oc-dialog"
+      data-size={size}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
@@ -278,7 +281,7 @@ export function Dialog({
           className="oc-icon-btn oc-dialog__close"
           type="button"
           aria-label={closeLabel}
-          data-tooltip={closeLabel}
+          title={closeLabel}
           onClick={onClose}
         >
           <Icon name="close" size={18} />
