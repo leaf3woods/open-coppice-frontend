@@ -170,6 +170,11 @@ function KnowledgePage({ section }: { section: KnowledgeSection }) {
         </div>
         <div className="oc-reading__title-meta">
           {data && <Tag tone="leader">版本 v{data.versionNo}</Tag>}
+          {section === 'articles' &&
+            version &&
+            article.data?.pendingVersionId === version && (
+              <Tag>草稿 · 未发布</Tag>
+            )}
         </div>
       </header>
 

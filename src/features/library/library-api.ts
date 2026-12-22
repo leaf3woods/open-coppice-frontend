@@ -1,4 +1,4 @@
-import { readApi } from '../../shared/api'
+import { putApi, readApi } from '../../shared/api'
 
 export const sections = {
   topics: {
@@ -61,7 +61,8 @@ export type ArticleBody = ArticleHeader & {
 export type SkillBody = SkillHeader & { body: string; skillTitle?: string }
 export interface Article {
   id: string
-  sourcePostId: string
+  pendingVersionId?: string | null
+  sourcePostId: string | null
   topics: Topic[]
   publishedVersion?: ArticleHeader | null
 }
@@ -218,5 +219,19 @@ export function readVersion(
   return readApi<ArticleBody | SkillBody>(
     sections[section].path + '/' + encodeURIComponent(id) + suffix,
     { token, signal },
+  )
+}
+export function publishArticleVersion(
+  article: string,
+  version: string,
+  token: string,
+) {
+  return putApi(
+    'forum/article/' +
+      encodeURIComponent(article) +
+      '/versions/' +
+      encodeURIComponent(version) +
+      '/publish',
+    token,
   )
 }

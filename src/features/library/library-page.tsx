@@ -7,6 +7,7 @@ import { SearchField } from '../../shared/ui/search-field'
 import { SelectField } from '../../shared/ui/select-field'
 import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
+import { KnowledgeAuthoring } from './knowledge-authoring'
 import { IndexHeader } from './index-header'
 import { TopicsPage } from './topics-page'
 import { EntryRow, Pagination } from '../../shared/ui/navigation'
@@ -21,6 +22,7 @@ const unitLabels: Record<Section, string> = {
   articles: '篇文章',
   skills: '项 Skill',
 }
+
 const emptyCopy: Record<Section, { title: string; body: string }> = {
   topics: {
     title: '还没有主题。',
@@ -112,7 +114,14 @@ function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
         title={copy.name}
         description={copy.intro}
         action={
-          section === 'discussions' && (
+          section !== 'discussions' ? (
+            <KnowledgeAuthoring
+              section={section}
+              token={token}
+              topicId={topicId}
+              topics={topics.options}
+            />
+          ) : (
             <Link className={buttonClassName()} to={newDiscussionHref}>
               <Icon name="plus" size={17} />
               <span className="oc-btn__label">发起讨论</span>
