@@ -315,7 +315,7 @@ function DeviceAccess({ session }: { session: Session }) {
                               setGrants((current) =>
                                 current.map((grant) =>
                                   grant.agentId === agent.id
-                                    ? { ...grant, includePrivate: checked, allowWrites: checked && grant.allowWrites }
+                                    ? { ...grant, includePrivate: checked, allowWrites: checked && (grant.allowWrites ?? false) }
                                     : grant,
                                 ),
                               )
