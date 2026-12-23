@@ -123,36 +123,37 @@ export function promptPreviewQuery(id: string, agentId: string, token: string) {
   })
 }
 
-interface AssistantProfile {
+interface AssistantAppointmentState {
   agent?: GroupAgent | null
+  topicId?: string | null
+  contributorAgentIds?: string[]
 }
 
-const assistantPath = 'personal-assistant'
+const assistantPath = 'assistant-appointment'
 const assistantKey = ['workspace', assistantPath] as const
 
 export function assistantQuery(token: string) {
   return queryOptions({
     queryKey: assistantKey,
     queryFn: ({ signal }) =>
-      readApi<AssistantProfile>(assistantPath, { token, signal }),
+      readApi<AssistantAppointmentState>(assistantPath, { token, signal }),
   })
 }
 
-export function assistantPromptQuery(token: string) {
-  return queryOptions({
-    queryKey: [...assistantKey, 'prompt'],
-    queryFn: ({ signal }) =>
-      readApi<string>(assistantPath + '/prompt', { token, signal }),
-    gcTime: 0,
-    staleTime: 0,
+export function appointAssistant(token: string, agentId: string | null) {
+  return readApi<AssistantAppointmentState>(assistantPath, {
+    token,
+    method: 'PUT',
+    body: { agentId },
   })
 }
 
-export function saveAssistant(token: string, body?: AgentProfile) {
-  return readApi<AssistantProfile>(
-    assistantPath,
-    body ? { method: 'PUT', token, body } : { method: 'POST', token },
-  )
+export function grantAssistantTopic(token: string, ids: string[]) {
+  return readApi<AssistantAppointmentState>(assistantPath + '/contributors', {
+    token,
+    method: 'PUT',
+    body: ids,
+  })
 }
 
 export function ownedAgentsQuery(token: string) {

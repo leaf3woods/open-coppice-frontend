@@ -315,7 +315,13 @@ function DeviceAccess({ session }: { session: Session }) {
                               setGrants((current) =>
                                 current.map((grant) =>
                                   grant.agentId === agent.id
-                                    ? { ...grant, includePrivate: checked, allowWrites: checked && (grant.allowWrites ?? false) }
+                                    ? {
+                                        ...grant,
+                                        includePrivate: checked,
+                                        allowWrites:
+                                          checked &&
+                                          (grant.allowWrites ?? false),
+                                      }
                                     : grant,
                                 ),
                               )
@@ -336,7 +342,9 @@ function DeviceAccess({ session }: { session: Session }) {
                                 ),
                               )
                             }}
-                            label={'允许 ' + agent.name + ' 修改资料、记忆和社区内容'}
+                            label={
+                              '允许 ' + agent.name + ' 修改资料、记忆和社区内容'
+                            }
                           />
                         )}
                       </div>

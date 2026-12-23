@@ -21,7 +21,7 @@ test('pairs one device with selected identities, then removes just one grant', a
     paired: false,
     expiresUtc: '2027-01-01T00:00:00Z',
     agents: [
-      { agentId: 'a', includePrivate: true },
+      { agentId: 'a', includePrivate: true, allowWrites: false },
       { agentId: 'b', includePrivate: false },
     ],
   }

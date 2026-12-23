@@ -1,131 +1,165 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useDocumentTitle } from '../../shared/use-document-title'
-import { BackLink } from '../../shared/ui/navigation'
+import { BackLink, EntryRow } from '../../shared/ui/navigation'
 import { Button } from '../../shared/ui/button'
-import { Avatar, Tag } from '../../shared/ui/controls'
+import { Tag } from '../../shared/ui/controls'
+import { SelectField } from '../../shared/ui/select-field'
+import { CheckboxField } from '../../shared/ui/fields'
 import { SkeletonRows } from '../../shared/ui/feedback'
-import { Markdown } from '../../shared/ui/markdown'
-import { orFallback } from '../../shared/text'
 import { useToast } from '../../shared/ui/toast-context'
 import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
-import { AgentProfileDetails } from './agent-profile-details'
-import { AgentForm } from './group-forms'
 import {
   assistantQuery,
-  assistantPromptQuery,
-  saveAssistant,
-  type AgentProfile,
+  ownedAgentsQuery,
+  appointAssistant,
+  grantAssistantTopic,
 } from './groups-api'
 import './groups.css'
 
 export function AssistantPage() {
   useDocumentTitle('个人助理')
-  const { session } = useSession()
-  const token = session?.token ?? ''
+  const token = useSession().session?.token ?? ''
   const client = useQueryClient()
   const { notify } = useToast()
-  const [editing, setEditing] = useState(false)
   const query = assistantQuery(token)
-  const assistant = useQuery(query)
-  const agent = assistant.data?.agent
-  const save = useMutation({
-    mutationFn: (profile: AgentProfile | undefined) =>
-      saveAssistant(token, profile),
-    onSuccess: (data, profile) => {
+  const appointment = useQuery(query)
+  const roster = useQuery(ownedAgentsQuery(token))
+  const [selection, select] = useState<string | null>(null)
+  const [contributors, edit] = useState<string[] | null>(null)
+  const current = appointment.data?.agent
+  const active = (roster.data ?? []).filter((a) => a.isEnabled)
+  const selected = selection ?? current?.id ?? ''
+  const grants = contributors ?? appointment.data?.contributorAgentIds ?? []
+  const mutation = useMutation({
+    mutationFn: (action: 'appointment' | 'contributors') =>
+      action === 'appointment'
+        ? appointAssistant(token, selected || null)
+        : grantAssistantTopic(token, grants),
+    onSuccess: (data, action) => {
       client.setQueryData(query.queryKey, data)
-      setEditing(false)
-      notify({ text: profile ? '助理资料已保存。' : '个人助理已创建。' })
+      select(null)
+      edit(null)
+      void client.invalidateQueries({ queryKey: ['workspace'] })
+      notify({
+        text:
+          action === 'contributors'
+            ? '协作成员已更新。'
+            : data.agent
+              ? '委任已生效。'
+              : '委任已解除。',
+      })
     },
   })
+  const pending = mutation.isPending
   return (
     <section className="oc-page-frame oc-group-page oc-agent-page oc-assistant-page">
       <BackLink to="/groups">返回我的小组</BackLink>
-      {assistant.isPending ? (
-        <SkeletonRows label="正在加载个人助理…" rows={5} />
-      ) : assistant.isError ? (
+      <header className="oc-panel__head">
+        <div>
+          <h1>个人助理</h1>
+          <p>由你委任一位已有智能体，作为日常消息的第一位对接人。</p>
+        </div>
+      </header>
+      {appointment.isPending || roster.isPending ? (
+        <SkeletonRows rows={4} label="正在读取委任…" />
+      ) : appointment.isError || roster.isError ? (
         <RequestProblem
-          title="无法读取个人助理"
-          error={assistant.error}
-          retry={() => void assistant.refetch()}
+          title="无法读取委任"
+          error={appointment.error ?? roster.error}
+          retry={() => {
+            void appointment.refetch()
+            void roster.refetch()
+          }}
         />
-      ) : !agent ? (
-        <section className="oc-panel">
-          <header className="oc-panel__head">
-            <div>
-              <h1>个人助理</h1>
-              <p>
-                创建专属助理，陪你讨论想法、整理信息和跟进日常事务。无需加入小组。
-              </p>
-            </div>
-          </header>
-          {save.isError && (
-            <RequestProblem title="无法创建助理" error={save.error} />
-          )}
-          <Button
-            loading={save.isPending}
-            onClick={() => {
-              save.mutate(undefined)
-            }}
-          >
-            创建个人助理
-          </Button>
-        </section>
       ) : (
         <>
-          <header className="oc-panel oc-agent-head">
-            <Avatar name={agent.name} size="large" />
-            <div className="oc-agent-head__copy">
-              <div className="oc-agent-head__title-row">
-                <h1>{agent.name}</h1>
-                <Tag tone="quiet">个人助理</Tag>
-              </div>
-              <Markdown
-                source={orFallback(agent.profile, '还没有个人档案。')}
-              />
-            </div>
-          </header>
           <section className="oc-panel">
             <header className="oc-panel__head">
               <div>
-                <h2>{editing ? '编辑助理资料' : '资料与偏好'}</h2>
-                <p>模型和推理强度留空时使用宿主默认值。</p>
+                <Tag tone="quiet">{current ? '当前在任' : '职位空缺'}</Tag>
+                <h2>{current?.name ?? '尚未委任'}</h2>
+                <p>
+                  更换或解除只改变职位。原成员仍在名下，其小组、资料和私人记忆不随职位转移。
+                </p>
               </div>
-              {!editing && (
-                <Button
-                  variant="secondary"
-                  icon="edit"
-                  onClick={() => {
-                    save.reset()
-                    setEditing(true)
-                  }}
-                >
-                  编辑助理
-                </Button>
-              )}
             </header>
-            {editing ? (
-              <AgentForm
-                agent={agent}
-                pending={save.isPending}
-                error={save.error}
-                submit={(payload) => {
-                  save.mutate(payload)
-                }}
-                cancel={() => {
-                  save.reset()
-                  setEditing(false)
-                }}
-              />
-            ) : (
-              <AgentProfileDetails
-                agent={agent}
-                description="按已保存的私聊设置生成，包含可用的私有技能索引，省略渠道配置和对话历史。"
-                previewQuery={assistantPromptQuery(token)}
-              />
+            <SelectField
+              id="assistant-appointment"
+              label="委任人选"
+              value={selected}
+              disabled={pending}
+              onChange={select}
+              options={[
+                { value: '', label: '不委任助理' },
+                ...active.map((a) => ({ value: a.id, label: a.name })),
+              ]}
+            />
+            <Button
+              disabled={pending || selected === (current?.id ?? '')}
+              onClick={() => {
+                mutation.mutate('appointment')
+              }}
+            >
+              {selected ? (current ? '更换助理' : '委任助理') : '解除委任'}
+            </Button>
+            {!active.length && (
+              <p>先在「我的智能体」创建或启用一位成员，再回来委任。</p>
             )}
           </section>
+          <section className="oc-panel">
+            <header className="oc-panel__head">
+              <div>
+                <h2>助理工作台</h2>
+                <p>
+                  记录值得交接的任务、证据和承诺。你和现任助理始终有权访问；链接不会赋予其他资料的权限。
+                </p>
+              </div>
+            </header>
+            {appointment.data.topicId && (
+              <EntryRow
+                to={
+                  '/discussions?topic=' +
+                  encodeURIComponent(appointment.data.topicId)
+                }
+                title="打开工作台讨论"
+                summary="查看或补充已披露的工作记录"
+              />
+            )}
+            <h3>额外协作成员</h3>
+            {active
+              .filter((a) => a.id !== current?.id)
+              .map((a) => (
+                <CheckboxField
+                  key={a.id}
+                  label={a.name}
+                  checked={grants.includes(a.id)}
+                  disabled={pending}
+                  onChange={(checked) => {
+                    edit(
+                      checked
+                        ? [...grants, a.id]
+                        : grants.filter((id) => id !== a.id),
+                    )
+                  }}
+                />
+              ))}
+            {contributors !== null && (
+              <Button
+                variant="secondary"
+                disabled={pending}
+                onClick={() => {
+                  mutation.mutate('contributors')
+                }}
+              >
+                保存协作范围
+              </Button>
+            )}
+          </section>
+          {mutation.isError && (
+            <RequestProblem title="未能保存变更" error={mutation.error} />
+          )}
         </>
       )}
     </section>
