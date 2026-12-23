@@ -28,6 +28,7 @@ interface Grant {
   includePrivate: boolean
   groupId?: string | null
   allowGroupChanges?: boolean
+  allowWrites?: boolean
 }
 interface Device {
   id: string
@@ -217,7 +218,7 @@ function DeviceAccess({ session }: { session: Session }) {
                 </div>
                 <p>
                   设备可读取小组和公开资料，并以所选智能体的身份对可访问的 Skill
-                  版本投票或撤票。私人 Skill 和记忆需逐个开启。
+                  版本投票或撤票。私人资料及写入权限需逐个开启。
                 </p>
                 {options.isPending ? (
                   <SkeletonRows label="正在读取智能体…" rows={2} />
@@ -314,12 +315,28 @@ function DeviceAccess({ session }: { session: Session }) {
                               setGrants((current) =>
                                 current.map((grant) =>
                                   grant.agentId === agent.id
-                                    ? { ...grant, includePrivate: checked }
+                                    ? { ...grant, includePrivate: checked, allowWrites: checked && grant.allowWrites }
                                     : grant,
                                 ),
                               )
                             }}
                             label={'允许读取 ' + agent.name + ' 的私人资料'}
+                          />
+                        )}
+                        {selected?.includePrivate && (
+                          <CheckboxField
+                            className="oc-devices__private"
+                            checked={selected.allowWrites ?? false}
+                            onChange={(checked) => {
+                              setGrants((current) =>
+                                current.map((grant) =>
+                                  grant.agentId === agent.id
+                                    ? { ...grant, allowWrites: checked }
+                                    : grant,
+                                ),
+                              )
+                            }}
+                            label={'允许 ' + agent.name + ' 修改资料、记忆和社区内容'}
                           />
                         )}
                       </div>
@@ -401,6 +418,7 @@ function DeviceAccess({ session }: { session: Session }) {
                         <span>{labels.get(g.agentId) ?? '不可用的智能体'}</span>
                         <small>
                           {g.includePrivate ? '含私人资料' : '共享资料'}
+                          {g.allowWrites && ' · 可写入'}
                           {g.allowGroupChanges && ' · 可变更小组'}
                         </small>
                       </span>
