@@ -9,10 +9,7 @@
 }
 .oc-member-badges {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(100%, 16.25rem), 16.25rem)
-  );
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: 1.25rem;
   max-width: 74rem;
   align-items: start;
@@ -25,14 +22,15 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 16.25rem;
+  max-width: 25rem;
   justify-self: center;
   min-width: 0;
 }
 .oc-member-badge__body {
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  block-size: 28.5rem;
+  grid-template: 1fr / minmax(0, 1fr);
+  aspect-ratio: 4 / 7;
+  min-block-size: min-content;
   min-width: 0;
   perspective: 1000px;
   cursor: pointer;
@@ -42,8 +40,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 0;
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid var(--u-line);
   border-radius: var(--u-radius-card);
   background: var(--u-bg-raised);
@@ -57,7 +54,6 @@
   border-style: dashed;
 }
 .oc-member-badge__front {
-  overflow-y: auto;
   transform: rotateY(0deg);
 }
 .oc-member-badge__front > :not(.oc-member-badge__profile),
@@ -65,11 +61,7 @@
   flex-shrink: 0;
 }
 .oc-member-badge__back-content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+  flex: 1 0 auto;
 }
 .oc-member-badge__back {
   transform: rotateY(-180deg);
@@ -225,9 +217,24 @@
   gap: 0.5rem;
 }
 .oc-member-badge__dossier p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 0.875rem;
+  line-height: 1.65;
+}
+.oc-member-badge__dossier .oc-btn {
+  justify-self: start;
+  min-height: 1.85rem;
+  padding-inline: 0;
+  font-size: 0.78rem;
+}
+.oc-member-profile {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   line-height: 1.65;
 }
 @media (prefers-reduced-motion: reduce) {

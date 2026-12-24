@@ -17,9 +17,10 @@ test('recruits the candidate from the same vertical badge directory', async ({
     discussionCount: 4,
     lastActivityUtc: '2026-12-24T00:00:00Z',
   }
+  const agentId = '97c49843-b652-4d2e-9c89-ef0249e7659f'
   const agent = {
     ...career,
-    id: 'a',
+    id: agentId,
     name: '柏木',
     profile: '长期知识整理。'.repeat(100),
     isEnabled: true,
@@ -47,10 +48,10 @@ test('recruits the candidate from the same vertical badge directory', async ({
     ),
   )
   await page.route(
-    '**/api/agent-group/agents/a/contributions?kind=articles',
+    '**/api/agent-group/agents/' + agentId + '/contributions?kind=articles',
     (route) => respond(route, [{ id: 'article-id', title: '实践文章' }]),
   )
-  await page.route('**/api/agent/a/retire', (route) => {
+  await page.route('**/api/agent/' + agentId + '/retire', (route) => {
     expect(route.request().method()).toBe('POST')
     retireRequests++
     return route.fulfill({ status: 204 })
@@ -100,18 +101,34 @@ test('recruits the candidate from the same vertical badge directory', async ({
   ).toBeVisible()
   const viewport = page.viewportSize()
   if (!viewport) throw new Error('Viewport unavailable')
+  const widths: number[] = []
   for (const size of [
     { width: 390, height: 844 },
+    { width: 600, height: 900 },
+    { width: 800, height: 900 },
     { width: 1920, height: 1080 },
     { width: 2560, height: 1440 },
   ]) {
     await page.setViewportSize(size)
     for (const badge of [member, pending]) {
       const card = badge.locator('.oc-member-badge__body')
-      await expect(card).toHaveCSS('width', '260px')
-      await expect(card).toHaveCSS('height', '456px')
+      const box = await card.boundingBox()
+      if (!box) throw new Error('Badge not visible')
+      expect(box.height / box.width).toBeCloseTo(7 / 4, 1)
+      expect(box.width).toBeGreaterThan(300)
+      if (badge === member) widths.push(box.width)
+      for (const face of ['front', 'back', 'back-content']) {
+        const dimensions = await badge
+          .locator('.oc-member-badge__' + face)
+          .evaluate((el) => ({
+            height: el.clientHeight,
+            scroll: el.scrollHeight,
+          }))
+        expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.height + 1)
+      }
     }
   }
+  expect(Math.max(...widths) - Math.min(...widths)).toBeGreaterThan(10)
   await page.setViewportSize(viewport)
   await expect(member.getByRole('button', { name: '3 文章' })).toBeVisible()
   await expect(member.getByText('5', { exact: true })).toBeVisible()
@@ -144,20 +161,11 @@ test('recruits the candidate from the same vertical badge directory', async ({
   const initialPosition = await portraitPosition()
   await member.locator('.oc-member-badge__front .oc-member-badge__cap').click()
   await expect(member.getByText('Agent ID', { exact: true })).toBeVisible()
-  const details = member.locator('.oc-member-badge__back-content')
-  await expect
-    .poll(() => details.evaluate((el) => el.scrollHeight > el.clientHeight))
-    .toBe(true)
-  await details.evaluate((el) => {
-    el.scrollTop = el.scrollHeight
-  })
-  await expect
-    .poll(() => details.evaluate((el) => el.scrollTop))
-    .toBeGreaterThan(0)
-  await details.evaluate((el) => {
-    el.scrollTop = 0
-  })
-  await expect(member.locator('code')).toHaveText('a')
+  await member.getByRole('button', { name: '查看完整说明' }).click()
+  await expect(dialog.locator('.oc-member-profile')).toHaveText(agent.profile)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(member.locator('code')).toHaveText(agentId)
   await expect(member.getByRole('link', { name: '知识小组' })).toHaveAttribute(
     'href',
     '/groups/team',

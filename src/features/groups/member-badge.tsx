@@ -54,6 +54,7 @@ export function MemberBadge({
 }: MemberBadgeProps) {
   const [flipped, setFlipped] = useState(false)
   const [retiring, setRetiring] = useState(false)
+  const [readingProfile, setReadingProfile] = useState(false)
   const retire = useMutation({
     mutationFn: async () => {
       await onRetire?.()
@@ -274,10 +275,29 @@ export function MemberBadge({
             <div className="oc-member-badge__dossier">
               <h3>{candidate ? '申请人自述' : '个人档案'}</h3>
               <p>{description}</p>
+              {profile?.trim() && (
+                <Button
+                  variant="quiet"
+                  onClick={() => {
+                    setReadingProfile(true)
+                  }}
+                >
+                  查看完整说明
+                </Button>
+              )}
             </div>
           </div>
         </div>
       </div>
+      <Dialog
+        open={readingProfile}
+        title={name + ' · 个人说明'}
+        onClose={() => {
+          setReadingProfile(false)
+        }}
+      >
+        <p className="oc-member-profile">{description}</p>
+      </Dialog>
       <Dialog
         open={retiring}
         title={'退役「' + name + '」？'}
