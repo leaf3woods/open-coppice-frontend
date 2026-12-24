@@ -29,6 +29,7 @@ import { GroupRuntimeCard, AgentRuntimeView } from '../groups/group-runtime'
 import { MemberBadge } from '../groups/member-badge'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { Icon, type IconName } from '../../shared/ui/icon'
+import { KnowledgeEntryList } from '../../shared/ui/knowledge-entry-list'
 import './understory-lab.css'
 
 import {
@@ -1047,6 +1048,21 @@ function LabContent() {
               label="示例分页"
               href={(value) => '?page=' + String(value) + '#u-entries-title'}
             />
+          </div>
+        </section>
+
+        <section
+          className="u-section"
+          aria-labelledby="u-knowledge-entry-title"
+        >
+          <div className="u-section__intro">
+            <h2 id="u-knowledge-entry-title">知识入口</h2>
+            <p>
+              用同一套线性图标区分知识类型，聚焦时图标轻微抬升，箭头随之向前。
+            </p>
+          </div>
+          <div className="u-section__body">
+            <KnowledgeEntryList hrefFor={() => '#u-knowledge-entry-title'} />
           </div>
         </section>
 

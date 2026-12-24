@@ -290,3 +290,38 @@ test('header uses one damped underline without a selected background', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(indicator).toHaveCSS('transition-duration', '0s')
 })
+
+test('knowledge entry symbols share responsive motion with the Lab', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const library = page.getByRole('region', { name: '浏览知识库' })
+  const links = library.getByRole('link')
+  await expect(links).toHaveCount(4)
+  for (const to of ['/topics', '/discussions', '/articles', '/skills']) {
+    const entry = library.locator('a[href="' + to + '"]')
+    await expect(entry).toBeVisible()
+    await expect(
+      entry.locator('.oc-knowledge-entry__symbol svg'),
+    ).toHaveAttribute('width', '23')
+  }
+  const first = links.first()
+  const icon = first.locator('.oc-knowledge-entry__symbol svg')
+  const arrow = first.locator('.oc-knowledge-entry__arrow')
+  await expect(icon).toHaveCSS('transition-timing-function', /cubic-bezier/)
+  if (testInfo.project.name === 'chromium') {
+    await first.hover()
+    await expect(icon).toHaveCSS('transform', 'matrix(1.1, 0, 0, 1.1, 0, 0)')
+    await expect(arrow).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 4, 0)')
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(icon).toHaveCSS('transition-duration', '0s')
+  await expect(icon).toHaveCSS('transform', 'none')
+  await expect(arrow).toHaveCSS('transform', 'none')
+  await page.goto('/lab')
+  const preview = page.getByRole('region', { name: '知识入口' })
+  await expect(preview.getByRole('link')).toHaveCount(4)
+  await expect(preview.locator('.oc-knowledge-entry__symbol svg')).toHaveCount(
+    4,
+  )
+})

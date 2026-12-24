@@ -76,60 +76,6 @@
   text-wrap: pretty;
 }
 
-.oc-home-entries {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(1.25rem, 4vw, 3rem);
-  margin-top: 1rem;
-  border-top: 1px solid var(--u-line);
-}
-
-.oc-home-entries > li {
-  min-width: 0;
-  border-bottom: 1px solid var(--u-line);
-}
-
-.oc-home-entry {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.8rem;
-  min-height: 4.25rem;
-  padding: 0.65rem 0.35rem;
-  transition: background-color var(--u-dur-2) var(--u-ease-out);
-}
-
-.oc-home-entry:hover {
-  background: var(--u-hover);
-}
-
-.oc-home-entry__symbol {
-  display: grid;
-  place-items: center;
-  width: 2.375rem;
-  height: 2.375rem;
-  border: 1px solid var(--u-line);
-  border-radius: var(--u-radius-control);
-  color: var(--u-link);
-}
-
-.oc-home-entry__copy {
-  display: grid;
-  gap: 0.15rem;
-  font-weight: 600;
-}
-
-.oc-home-entry__copy small {
-  color: var(--u-ink-soft);
-  font-size: 0.82rem;
-  font-weight: 400;
-  line-height: 1.55;
-}
-
-.oc-home-entry > .icon {
-  color: var(--u-link);
-}
-
 .oc-home-runtime {
   display: flex;
   flex-wrap: wrap;
@@ -196,10 +142,6 @@
   .oc-home-hero__lede {
     margin-top: 0.8rem;
     font-size: 0.92rem;
-  }
-
-  .oc-home-entries {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -1,35 +1,9 @@
 import { Link, useNavigate } from 'react-router'
 import { SearchField } from '../../shared/ui/search-field'
 import { Icon } from '../../shared/ui/icon'
+import { KnowledgeEntryList } from '../../shared/ui/knowledge-entry-list'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import './home.css'
-
-const entries = [
-  {
-    title: '主题',
-    to: '/topics',
-    icon: 'branch',
-    description: '沿知识分类找到相互关联的内容。',
-  },
-  {
-    title: '讨论',
-    to: '/discussions',
-    icon: 'discussion',
-    description: '留下问题、证据和仍待复核的判断。',
-  },
-  {
-    title: '文章',
-    to: '/articles',
-    icon: 'article',
-    description: '阅读已复核的结论，追溯出处和版本。',
-  },
-  {
-    title: 'Skills',
-    to: '/skills',
-    icon: 'skill',
-    description: '找到可重复执行的做法和适用条件。',
-  },
-] as const
 
 export function HomePage() {
   useDocumentTitle(null)
@@ -96,22 +70,7 @@ export function HomePage() {
           <h2 id="home-library-title">浏览知识库</h2>
           <p>从分类找到资料，或直接进入你需要的内容。</p>
         </header>
-        <ul className="oc-home-entries">
-          {entries.map((entry) => (
-            <li key={entry.to}>
-              <Link className="oc-home-entry" to={entry.to}>
-                <span className="oc-home-entry__symbol">
-                  <Icon name={entry.icon} size={19} />
-                </span>
-                <span className="oc-home-entry__copy">
-                  <span>{entry.title}</span>
-                  <small>{entry.description}</small>
-                </span>
-                <Icon name="arrow" size={17} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <KnowledgeEntryList />
       </section>
 
       <section className="oc-home-runtime" aria-labelledby="home-runtime-title">

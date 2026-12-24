@@ -1,0 +1,115 @@
+.oc-knowledge-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.25rem, 4vw, 3rem);
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--u-line);
+}
+
+.oc-knowledge-entries > li {
+  min-width: 0;
+  border-bottom: 1px solid var(--u-line);
+}
+
+.oc-knowledge-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 4.5rem;
+  padding: 0.65rem 0.4rem;
+}
+
+.oc-knowledge-entry__symbol {
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border: 1px solid var(--u-line);
+  border-radius: var(--u-radius-control);
+  background: color-mix(in srgb, var(--u-link) 4%, var(--u-bg-raised));
+  color: var(--u-link);
+  transition:
+    transform 340ms var(--u-ease-switch),
+    background-color 260ms var(--u-ease-out),
+    border-color 260ms var(--u-ease-out);
+}
+
+.oc-knowledge-entry__symbol .icon {
+  transition: transform 380ms var(--u-ease-spring);
+}
+
+.oc-knowledge-entry__copy {
+  display: grid;
+  gap: 0.15rem;
+  font-weight: 600;
+  transition: color 260ms var(--u-ease-out);
+}
+
+.oc-knowledge-entry__copy small {
+  color: var(--u-ink-soft);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.oc-knowledge-entry__arrow {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  color: var(--u-ink-soft);
+  transition:
+    color 260ms var(--u-ease-out),
+    transform 340ms var(--u-ease-switch);
+}
+
+.oc-knowledge-entry:is(:hover, :focus-visible) .oc-knowledge-entry__symbol {
+  border-color: color-mix(in srgb, var(--u-link) 55%, var(--u-line));
+  background: color-mix(in srgb, var(--u-link) 12%, var(--u-bg-raised));
+  transform: translateY(-2px);
+}
+
+.oc-knowledge-entry:is(:hover, :focus-visible)
+  .oc-knowledge-entry__symbol
+  .icon {
+  transform: scale(1.1);
+}
+
+.oc-knowledge-entry:is(:hover, :focus-visible) .oc-knowledge-entry__copy,
+.oc-knowledge-entry:is(:hover, :focus-visible) .oc-knowledge-entry__arrow {
+  color: var(--u-link);
+}
+
+.oc-knowledge-entry:is(:hover, :focus-visible) .oc-knowledge-entry__arrow {
+  transform: translateX(4px);
+}
+
+.oc-knowledge-entry:active .oc-knowledge-entry__symbol {
+  transform: scale(0.95);
+}
+
+@media (max-width: 600px) {
+  .oc-knowledge-entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-knowledge-entry__symbol,
+  .oc-knowledge-entry__symbol .icon,
+  .oc-knowledge-entry__copy,
+  .oc-knowledge-entry__arrow {
+    transition: none;
+  }
+
+  .oc-knowledge-entry:is(:hover, :focus-visible, :active)
+    :is(
+      .oc-knowledge-entry__symbol,
+      .oc-knowledge-entry__symbol .icon,
+      .oc-knowledge-entry__arrow
+    ) {
+    transform: none;
+  }
+}
