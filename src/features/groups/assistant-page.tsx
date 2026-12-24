@@ -55,7 +55,7 @@ export function AssistantPage() {
   const pending = mutation.isPending
   return (
     <section className="oc-page-frame oc-group-page oc-agent-page oc-assistant-page">
-      <BackLink to="/groups">返回我的小组</BackLink>
+      <BackLink to="/members">返回成员</BackLink>
       <header className="oc-panel__head">
         <div>
           <h1>个人助理</h1>
@@ -105,7 +105,7 @@ export function AssistantPage() {
               {selected ? (current ? '更换助理' : '委任助理') : '解除委任'}
             </Button>
             {!active.length && (
-              <p>先在「我的智能体」创建或启用一位成员，再回来委任。</p>
+              <p>先在「成员」创建或启用一位成员，再回来委任。</p>
             )}
           </section>
           <section className="oc-panel">

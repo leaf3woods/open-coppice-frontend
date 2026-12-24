@@ -22,6 +22,7 @@ const navigation: { to: string; label: string; icon: IconName }[] = [
   { to: '/articles', label: '文章', icon: 'article' },
   { to: '/skills', label: 'Skills', icon: 'skill' },
   { to: '/groups', label: '小组', icon: 'group' },
+  { to: '/members', label: '成员', icon: 'user' },
 ] as const
 
 function ThemeControls() {

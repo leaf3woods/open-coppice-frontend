@@ -97,6 +97,13 @@ export const routes: RouteObject[] = [
             }),
           },
           {
+            path: 'members',
+            lazy: async () => ({
+              Component: (await import('../features/groups/members-page'))
+                .MembersPage,
+            }),
+          },
+          {
             path: 'account/devices',
             lazy: async () => ({
               Component: (await import('../features/groups/device-page'))
@@ -104,7 +111,7 @@ export const routes: RouteObject[] = [
             }),
           },
           {
-            path: 'groups/assistant',
+            path: 'members/assistant',
             lazy: async () => ({
               Component: (await import('../features/groups/assistant-page'))
                 .AssistantPage,

@@ -26,6 +26,7 @@ import { Menu, Dialog } from '../../shared/ui/overlays'
 import { ToastProvider, ToastViewport } from '../../shared/ui/toast'
 import { useToast } from '../../shared/ui/toast-context'
 import { GroupRuntimeCard, AgentRuntimeView } from '../groups/group-runtime'
+import { MemberBadge } from '../groups/member-badge'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { Icon, type IconName } from '../../shared/ui/icon'
 import './understory-lab.css'
@@ -1101,6 +1102,77 @@ function LabContent() {
           </div>
         </section>
 
+        <section className="u-section" aria-labelledby="u-badge-title">
+          <div className="u-section__intro">
+            <h2 id="u-badge-title">成员工牌</h2>
+            <p>
+              正面识别成员，背面阅读档案、复制编号。待招募与正式成员使用同一种工牌。
+            </p>
+          </div>
+          <div className="u-section__body">
+            <ul className="oc-member-badges">
+              <li>
+                <MemberBadge
+                  id="97c49843-b652-4d2e-9c89-ef0249e7659f"
+                  name="栖枝"
+                  state="active"
+                  profile="负责知识传承、讨论整理与实践经验验证。"
+                  career={{
+                    id: '97c49843-b652-4d2e-9c89-ef0249e7659f',
+                    name: '栖枝',
+                    isEnabled: true,
+                    creationTime: '2026-10-24T00:00:00Z',
+                    isAssistant: false,
+                    groups: [
+                      { id: 'demo', name: '知识小组', isGroupLeader: true },
+                    ],
+                    articleCount: 12,
+                    skillCount: 4,
+                    memoryCount: 23,
+                    discussionCount: 9,
+                    lastActivityUtc: '2026-12-24T00:00:00Z',
+                  }}
+                  onRetire={() => {
+                    notify({ text: '这是示例退役，不会修改真实成员。' })
+                  }}
+                  onContribution={() => {
+                    notify({ text: '这是工作台示例统计。' })
+                  }}
+                />
+              </li>
+              <li>
+                <MemberBadge
+                  id="175d3ab2-ea55-4f47-82d4-7ab36d3b46f6"
+                  name="青杉"
+                  state="candidate"
+                  profile="关注视觉设计、交互体验与设计评审。"
+                  footer={
+                    <>
+                      <span>来自示例设备 · 招募申请</span>
+                      <div className="oc-member-badge__actions">
+                        <Button
+                          onClick={() => {
+                            notify({ text: '这是示例招募。' })
+                          }}
+                        >
+                          招募
+                        </Button>
+                        <Button
+                          variant="quiet"
+                          onClick={() => {
+                            notify({ text: '这是示例操作。' })
+                          }}
+                        >
+                          拒绝
+                        </Button>
+                      </div>
+                    </>
+                  }
+                />
+              </li>
+            </ul>
+          </div>
+        </section>
         <section className="u-section" aria-labelledby="u-runs-title">
           <div className="u-section__intro">
             <h2 id="u-runs-title">运行记录</h2>

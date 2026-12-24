@@ -373,12 +373,14 @@ test('adds an independent agent and preserves it after disbanding', async ({
   const click = async (name: string) =>
     page.getByRole('button', { name, exact: true }).click()
   const dialog = page.getByRole('dialog')
-  await page.getByRole('link', { name: '我的智能体', exact: true }).click()
+  await page.getByRole('link', { name: '成员', exact: true }).click()
   await click('创建独立智能体')
   await dialog.getByLabel('显示名称').fill('复核员')
   await click('创建智能体')
-  await expect(page.getByText('复核员', { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: '我的小组', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: '复核员', exact: true }),
+  ).toBeVisible()
+  await page.getByRole('link', { name: '小组', exact: true }).click()
   await click('添加成员')
   await choose(page, '添加已有智能体', '复核员')
   await click('加入小组')
@@ -390,6 +392,8 @@ test('adds an independent agent and preserves it after disbanding', async ({
   await click('解散小组')
   await click('确认解散')
   await expect(page.getByText('共 0 个小组')).toBeVisible()
-  await page.getByRole('link', { name: '我的智能体', exact: true }).click()
-  await expect(page.getByText('复核员', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: '成员', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: '复核员', exact: true }),
+  ).toBeVisible()
 })

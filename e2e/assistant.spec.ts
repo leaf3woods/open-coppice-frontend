@@ -32,7 +32,7 @@ test('the owner appoints, replaces and releases an existing agent without replac
   })
   await page.goto('/groups')
   await signIn(page)
-  await page.getByRole('link', { name: '我的智能体', exact: true }).click()
+  await page.getByRole('link', { name: '成员', exact: true }).click()
   await page.getByRole('link', { name: '个人助理' }).click()
   const choose = async (name: string, submit: string) => {
     await page.getByRole('combobox', { name: '委任人选' }).click()

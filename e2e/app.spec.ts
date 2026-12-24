@@ -157,7 +157,7 @@ test('switches surfaces and can follow or freeze the system theme', async ({
   await expect(follow).toHaveAttribute('aria-pressed', 'false')
   await expect(root).toHaveAttribute('data-surface', 'canopy')
 })
-test('keeps five sections reachable from a single responsive nav with a current destination', async ({
+test('keeps six sections reachable from a single responsive nav with a current destination', async ({
   page,
 }) => {
   await mockAuth(page)
@@ -168,7 +168,7 @@ test('keeps five sections reachable from a single responsive nav with a current 
   await page.setViewportSize({ width: 320, height: 830 })
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: '主导航' })
-  await expect(nav.getByRole('link')).toHaveCount(5)
+  await expect(nav.getByRole('link')).toHaveCount(6)
   const skills = nav.getByRole('link', { name: 'Skills', exact: true })
   await expect(skills).toBeVisible()
   expect((await skills.boundingBox())?.height).toBeGreaterThanOrEqual(44)
@@ -183,7 +183,7 @@ test('keeps five sections reachable from a single responsive nav with a current 
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320)
   await page.setViewportSize({ width: 1440, height: 900 })
-  await expect(nav.getByRole('link')).toHaveCount(5)
+  await expect(nav.getByRole('link')).toHaveCount(6)
   await expect(skills).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
   await page.getByRole('link', { name: '设计工作台' }).click()

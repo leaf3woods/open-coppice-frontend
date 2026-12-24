@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { readApi, deleteApi, postApi } from '../../shared/api'
+import { readApi, deleteApi } from '../../shared/api'
+import { buttonClassName } from '../../shared/ui/button-class'
+import { trustedDevicesQuery } from './trusted-devices-api'
 import { Button } from '../../shared/ui/button'
 import { Tag } from '../../shared/ui/controls'
 import { CredentialField } from '../../shared/ui/credential'
@@ -26,14 +28,6 @@ interface AgentOption {
 interface Grant {
   agentId: string
   groupId?: string | null
-}
-interface Device {
-  id: string
-  name: string
-  paired: boolean
-  expiresUtc: string
-  agents: Grant[]
-  pending?: { id: string; name: string; profile: string | null } | null
 }
 interface PairCode {
   secret: string
@@ -85,11 +79,7 @@ function DeviceAccess({ session }: { session: Session }) {
     queryFn: ({ signal }) =>
       readApi<AgentOption[]>(endpoint + '/options', { token, signal }),
   })
-  const devices = useQuery({
-    queryKey,
-    refetchInterval: 15000,
-    queryFn: ({ signal }) => readApi<Device[]>(endpoint, { token, signal }),
-  })
+  const devices = useQuery(trustedDevicesQuery(username, token))
   const [name, setName] = useState('')
   const [lifetime, setLifetime] = useState('24')
   const [grants, setGrants] = useState<Grant[]>([])
@@ -129,12 +119,6 @@ function DeviceAccess({ session }: { session: Session }) {
       issue.reset()
       void client.invalidateQueries({ queryKey, exact: true })
     },
-  })
-  const decide = useMutation({
-    retry: false,
-    networkMode: 'always',
-    mutationFn: (path: string) => postApi(endpoint + '/' + path, token),
-    onSuccess: () => client.invalidateQueries({ queryKey }),
   })
   const labels = new Map(options.data?.map((agent) => [agent.id, agent.name]))
   return (
@@ -318,7 +302,6 @@ function DeviceAccess({ session }: { session: Session }) {
               <Tag tone="quiet">{devices.data.length} 台</Tag>
             )}
           </header>
-          {decide.isError && <RequestProblem error={decide.error} />}
           {devices.isPending ? (
             <SkeletonRows label="正在读取授权…" rows={2} />
           ) : devices.isError ? (
@@ -359,33 +342,9 @@ function DeviceAccess({ session }: { session: Session }) {
                 {d.pending && (
                   <div>
                     <h4>申请加入 · {d.pending.name}</h4>
-                    <p>{d.pending.profile}</p>
-                    <p>批准后会创建独立智能体，并允许这台设备使用它。</p>
-                    <Button
-                      disabled={decide.isPending}
-                      onClick={() => {
-                        if (d.pending) {
-                          decide.mutate(
-                            d.id + '/requests/' + d.pending.id + '/approve',
-                          )
-                        }
-                      }}
-                    >
-                      批准创建
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      disabled={decide.isPending}
-                      onClick={() => {
-                        if (d.pending) {
-                          decide.mutate(
-                            d.id + '/requests/' + d.pending.id + '/reject',
-                          )
-                        }
-                      }}
-                    >
-                      拒绝
-                    </Button>
+                    <Link className={buttonClassName('quiet')} to="/members">
+                      前往成员页查看招募申请
+                    </Link>
                   </div>
                 )}
                 <ul>

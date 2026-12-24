@@ -53,6 +53,7 @@ export async function mockGroupApi(
     deletes: 0,
   }
 
+  await page.route('**/api/trusted-devices', (route) => respond(route, []))
   await page.route('**/api/agent-group**', async (route) => {
     const request = route.request()
     expect(request.headers().authorization).toBe('Bearer test-token')
@@ -94,6 +95,30 @@ export async function mockGroupApi(
     }
 
     if (parts[0] === 'agents') {
+      if (parts[1] === 'directory' && method === 'GET')
+        return respond(
+          route,
+          owned.map((agent) => ({
+            ...agent,
+            creationTime: '2026-01-01T00:00:00Z',
+            isAssistant: false,
+            groups:
+              group && agents.some((item) => item.id === agent.id)
+                ? [
+                    {
+                      id: group.id,
+                      name: group.name,
+                      isGroupLeader: group.leaderAgentId === agent.id,
+                    },
+                  ]
+                : [],
+            articleCount: 0,
+            skillCount: 0,
+            memoryCount: 0,
+            discussionCount: 0,
+            lastActivityUtc: null,
+          })),
+        )
       if (method === 'GET') return respond(route, owned)
       const agent = {
         id: agentId,
