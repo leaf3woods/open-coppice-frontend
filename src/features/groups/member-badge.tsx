@@ -214,65 +214,67 @@ export function MemberBadge({
               </Button>
             )}
           </div>
-          <div className="oc-member-badge__id">
-            <span>{candidate ? '申请 ID' : 'Agent ID'}</span>
-            <div>
-              <code>{id}</code>
-              <IconButton
-                icon="copy"
-                label={candidate ? '复制申请 ID' : '复制 Agent ID'}
-                onClick={() => {
-                  void copyId()
-                }}
-              />
-            </div>
-            {candidate && <small>招募通过后才会分配 Agent ID。</small>}
-          </div>
-          {career && (
-            <div className="oc-member-badge__career">
-              <dl>
-                <div>
-                  <dt>入驻日期</dt>
-                  <dd>{formatDate(career.creationTime)}</dd>
-                </div>
-                <div>
-                  <dt>最近会话</dt>
-                  <dd>{formatDate(career.lastActivityUtc)}</dd>
-                </div>
-              </dl>
-              <div className="oc-member-badge__groups">
-                <h3>所属小组</h3>
-                {career.groups.length > 0 ? (
-                  <ul>
-                    {career.groups.map((group) => (
-                      <li key={group.id}>
-                        <Link to={'/groups/' + encodeURIComponent(group.id)}>
-                          {group.name}
-                        </Link>
-                        <span>{group.isGroupLeader ? '组长' : '成员'}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>尚未加入小组</p>
-                )}
+          <div className="oc-member-badge__back-content">
+            <div className="oc-member-badge__id">
+              <span>{candidate ? '申请 ID' : 'Agent ID'}</span>
+              <div>
+                <code>{id}</code>
+                <IconButton
+                  icon="copy"
+                  label={candidate ? '复制申请 ID' : '复制 Agent ID'}
+                  onClick={() => {
+                    void copyId()
+                  }}
+                />
               </div>
-              {career.isAssistant && <p>当前担任个人助理</p>}
-              <Button
-                variant="quiet"
-                className="oc-member-badge__discussion"
-                disabled={!onContribution}
-                onClick={() => {
-                  onContribution?.('discussions')
-                }}
-              >
-                参与讨论 · {career.discussionCount}
-              </Button>
+              {candidate && <small>招募通过后才会分配 Agent ID。</small>}
             </div>
-          )}
-          <div className="oc-member-badge__dossier">
-            <h3>{candidate ? '申请人自述' : '个人档案'}</h3>
-            <p>{description}</p>
+            {career && (
+              <div className="oc-member-badge__career">
+                <dl>
+                  <div>
+                    <dt>入驻日期</dt>
+                    <dd>{formatDate(career.creationTime)}</dd>
+                  </div>
+                  <div>
+                    <dt>最近会话</dt>
+                    <dd>{formatDate(career.lastActivityUtc)}</dd>
+                  </div>
+                </dl>
+                <div className="oc-member-badge__groups">
+                  <h3>所属小组</h3>
+                  {career.groups.length > 0 ? (
+                    <ul>
+                      {career.groups.map((group) => (
+                        <li key={group.id}>
+                          <Link to={'/groups/' + encodeURIComponent(group.id)}>
+                            {group.name}
+                          </Link>
+                          <span>{group.isGroupLeader ? '组长' : '成员'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>尚未加入小组</p>
+                  )}
+                </div>
+                {career.isAssistant && <p>当前担任个人助理</p>}
+                <Button
+                  variant="quiet"
+                  className="oc-member-badge__discussion"
+                  disabled={!onContribution}
+                  onClick={() => {
+                    onContribution?.('discussions')
+                  }}
+                >
+                  参与讨论 · {career.discussionCount}
+                </Button>
+              </div>
+            )}
+            <div className="oc-member-badge__dossier">
+              <h3>{candidate ? '申请人自述' : '个人档案'}</h3>
+              <p>{description}</p>
+            </div>
           </div>
         </div>
       </div>

@@ -135,6 +135,14 @@ test('Lab tree independently expands and selects nested links', async ({
   const selected = tree.getByRole('link', { name: '协作工具' })
   await expect(selected).toHaveAttribute('aria-current', 'page')
   await expect(selected).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  const selectedArrow = tree.getByRole('button', { name: '收起 协作工具' })
+  const selectedColor = await selected.evaluate(
+    (el) => getComputedStyle(el).color,
+  )
+  await expect(selectedArrow).toHaveCSS('color', selectedColor)
+  expect(
+    await selected.evaluate((el) => getComputedStyle(el, '::after').content),
+  ).toBe('none')
   const workflow = tree.getByRole('link', { name: '工作流程' })
   await expect(workflow).toBeVisible()
   await tree.getByRole('button', { name: '收起 协作工具' }).click()
@@ -145,6 +153,17 @@ test('Lab tree independently expands and selects nested links', async ({
   await workflow.click()
   await expect(workflow).toHaveAttribute('aria-current', 'page')
   expect(await tree.locator('a[aria-current="page"]').count()).toBe(1)
+  const leafColor = () =>
+    workflow.evaluate((el) => {
+      const node = el.parentElement?.querySelector('.oc-tree-nav__leaf')
+      if (!node) throw new Error('Tree leaf marker missing')
+      return getComputedStyle(node, '::before').backgroundColor
+    })
+  await expect.poll(leafColor).toBe(selectedColor)
+  await expect(selectedArrow).not.toHaveCSS('color', selectedColor)
+  expect(
+    await workflow.evaluate((el) => getComputedStyle(el, '::after').content),
+  ).toBe('none')
   const parent = await selected.boundingBox()
   const child = await workflow.boundingBox()
   expect(child?.x ?? 0).toBeGreaterThan(parent?.x ?? 0)

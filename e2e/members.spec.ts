@@ -21,7 +21,7 @@ test('recruits the candidate from the same vertical badge directory', async ({
     ...career,
     id: 'a',
     name: '柏木',
-    profile: '长期知识整理',
+    profile: '长期知识整理。'.repeat(100),
     isEnabled: true,
   }
   const candidate = { id: 'r', name: '三木', profile: '跨领域协作' }
@@ -98,6 +98,21 @@ test('recruits the candidate from the same vertical badge directory', async ({
   await expect(
     pending.locator('.oc-member-badge__front').getByText('跨领域协作'),
   ).toBeVisible()
+  const viewport = page.viewportSize()
+  if (!viewport) throw new Error('Viewport unavailable')
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 1920, height: 1080 },
+    { width: 2560, height: 1440 },
+  ]) {
+    await page.setViewportSize(size)
+    for (const badge of [member, pending]) {
+      const card = badge.locator('.oc-member-badge__body')
+      await expect(card).toHaveCSS('width', '260px')
+      await expect(card).toHaveCSS('height', '456px')
+    }
+  }
+  await page.setViewportSize(viewport)
   await expect(member.getByRole('button', { name: '3 文章' })).toBeVisible()
   await expect(member.getByText('5', { exact: true })).toBeVisible()
   await expect(
@@ -129,6 +144,19 @@ test('recruits the candidate from the same vertical badge directory', async ({
   const initialPosition = await portraitPosition()
   await member.locator('.oc-member-badge__front .oc-member-badge__cap').click()
   await expect(member.getByText('Agent ID', { exact: true })).toBeVisible()
+  const details = member.locator('.oc-member-badge__back-content')
+  await expect
+    .poll(() => details.evaluate((el) => el.scrollHeight > el.clientHeight))
+    .toBe(true)
+  await details.evaluate((el) => {
+    el.scrollTop = el.scrollHeight
+  })
+  await expect
+    .poll(() => details.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(0)
+  await details.evaluate((el) => {
+    el.scrollTop = 0
+  })
   await expect(member.locator('code')).toHaveText('a')
   await expect(member.getByRole('link', { name: '知识小组' })).toHaveAttribute(
     'href',

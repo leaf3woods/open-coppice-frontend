@@ -31,8 +31,13 @@
   background: transparent;
 }
 
+.oc-tree-nav__toggle {
+  transition: color var(--u-dur-3) var(--u-ease-switch);
+}
+
 .oc-tree-nav__toggle:hover,
-.oc-tree-nav__toggle[aria-expanded='true'] {
+.oc-tree-nav__row:has(> .oc-tree-nav__link[aria-current='page'])
+  > .oc-tree-nav__toggle {
   color: var(--u-link);
 }
 
@@ -41,12 +46,12 @@
   height: 0.42rem;
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg);
+  transform: rotate(-45deg) scale(var(--tree-node-scale, 1));
   transition: transform var(--u-dur-3) var(--u-ease-switch);
 }
 
 .oc-tree-nav__toggle[aria-expanded='true'] .oc-tree-nav__chevron {
-  transform: translateY(-2px) rotate(45deg);
+  transform: translateY(-2px) rotate(45deg) scale(var(--tree-node-scale, 1));
 }
 
 .oc-tree-nav__leaf::before {
@@ -55,6 +60,20 @@
   border-radius: 50%;
   background: var(--u-line-strong);
   content: '';
+  transition:
+    background-color var(--u-dur-3) var(--u-ease-switch),
+    transform var(--u-dur-3) var(--u-ease-switch);
+}
+
+.oc-tree-nav__row:has(> .oc-tree-nav__link[aria-current='page'])
+  > .oc-tree-nav__toggle {
+  --tree-node-scale: 1.12;
+}
+
+.oc-tree-nav__row:has(> .oc-tree-nav__link[aria-current='page'])
+  > .oc-tree-nav__leaf::before {
+  background: var(--u-link);
+  transform: scale(1.45);
 }
 
 .oc-tree-nav__link {
@@ -81,14 +100,13 @@
   font-weight: 600;
 }
 
-.oc-tree-nav__link[aria-current='page']::after {
-  flex: none;
-  width: 5px;
-  height: 5px;
-  margin-inline-start: auto;
-  border-radius: 50%;
-  background: var(--u-link);
-  content: '';
+@media (prefers-reduced-motion: reduce) {
+  .oc-tree-nav__toggle,
+  .oc-tree-nav__chevron,
+  .oc-tree-nav__leaf::before,
+  .oc-tree-nav__link {
+    transition: none;
+  }
 }
 
 .oc-tree-nav__children {
