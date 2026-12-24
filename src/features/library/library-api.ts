@@ -84,6 +84,7 @@ export interface Item {
   summary: string
   meta?: string
   context?: string
+  tags?: { id: string; label: string }[]
 }
 export interface List {
   items: Item[]
@@ -92,9 +93,11 @@ export interface List {
 }
 
 const dateFormat = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' })
-function topicNames(topics: Topic[] = []) {
-  const names = topics.slice(0, 2).map((topic) => topic.name)
-  return topics.length > 2 ? [...names, '+' + String(topics.length - 2)] : names
+function topicTags(topics: Topic[] = []) {
+  const tags = topics.slice(0, 2).map(({ id, name }) => ({ id, label: name }))
+  return topics.length > 2
+    ? [...tags, { id: 'more-topics', label: '+' + String(topics.length - 2) }]
+    : tags
 }
 export function formatDate(value: string) {
   const date = new Date(value)
@@ -145,9 +148,8 @@ export async function listContent(
         summary:
           post.body.split('\n').slice(1).join('\n').trim() ||
           (post.body.length > 72 ? post.body : ''),
-        context: [formatDate(post.creationTime), ...topicNames(post.topics)]
-          .filter(Boolean)
-          .join(' · '),
+        context: formatDate(post.creationTime),
+        tags: topicTags(post.topics),
       }))
     case 'articles':
       return mapPage(
@@ -156,7 +158,7 @@ export async function listContent(
           id: article.id,
           title: article.publishedVersion?.title ?? '文章',
           summary: article.publishedVersion?.abstract ?? '',
-          context: topicNames(article.topics).join(' · '),
+          tags: topicTags(article.topics),
           meta: article.publishedVersion
             ? 'v' + String(article.publishedVersion.versionNo)
             : '',

@@ -4,19 +4,19 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 
 - **林冠（canopy）**：共享知识所在。帖子、文章、Skill、搜索结果和正文阅读使用骨白纸面、墨棕文字、衬线标题与清晰分隔。
 - **林下（understory）**：协作运行所在。小组、智能体、角色、记忆、凭证、工作区和运行偏好使用深树皮底色、荧光苔绿信号和等宽元数据。
-- **林冠同时是白天 / 纸面主题，林下同时是黑夜 / 运行主题。** 两者应当成为一套可切换的日 / 夜主题，而不只是局部卡片配色：页面按任务选择默认表面，但两种模式都要完整可用、可验收。
+- **林冠同时是白天 / 纸面主题，林下同时是黑夜 / 运行主题。** 两者应当成为一套可切换的日 / 夜主题，而不只是局部卡片配色：默认跟随系统，但两种模式都要完整可用、可验收。
 - 两个表面不是主次关系，也不是装饰主题；按内容和任务选择。阅读、写作、浏览内容用林冠；管理小组、设备授权、查看运行状态用林下。混合页面以林冠为底，将林下组件作为面板嵌入。
 - 视觉的记忆点是**一条会生长的 1px 信号线**：它连接节点、标记在线状态、在悬停时从内容行左侧长出。荧光苔绿只负责信号与主操作，不大面积铺底。
 
 正式页面使用同一套 Understory token。以用户任务决定产品的信息结构，`/lab` 用于检查控件和状态，不把样张的版式套到所有页面。
 
-首页与小组默认林下，知识索引、阅读、讨论和账号默认林冠。正式页头共用一个主题菜单：跟随页面、跟随系统、林冠、林下；始终显示当前实际表面。`src/styles.css` 定义主题 token，`src/shared/ui/` 承载提炼后的正式组件。
+正式页头使用林冠 / 林下 / 林间三段滑块（林间为跟随系统），绿色滑块随选项轻微回弹；选择任一手动主题即停止跟随系统。`src/styles.css` 定义主题 token，`src/shared/ui/` 承载提炼后的正式组件。
 
 ## 产品版式
 
-- **站点导航**：字标回首页，主题、讨论、文章、Skills 与小组始终可达；移动端在页头第二行直接显示这五项，不用全屏菜单。当前分区通过底线、底色和 `aria-current` 表达，阅读或编辑子页仍指示所属分区。
+- **站点导航**：字标回首页，主题、讨论、文章、Skills 与小组始终可达；移动端在页头第二行直接显示这五项，不用全屏菜单。当前分区通过文字颜色、共用的阻尼滑动指示线和 `aria-current` 表达，不铺选中底色。主题多级导航使用共享 TreeNavigation：缩进与细线呈现父子关系，箭头独立展开，选中仅改变文字与信号点，阅读或编辑子页仍指示所属分区。
 - **首页**：一句定位与已发布文章搜索在首屏；知识入口各出现一次，下方提供独立的小组入口。信号线只服务首页，不为营销气氛占满视口。
-- **索引**：文章、Skills 和讨论共用标题、筛选条、结果状态、内容行。优先扫读标题和摘要，版本放右侧，来源语境或适用场景在摘要下；不在每行再贴一次当前栏目。筛选和分页留在 URL。只有主题的层级树、知识阅读的版本控件需要侧栏。
+- **索引**：文章、Skills 和讨论共用标题、筛选条、结果状态、内容行。优先扫读标题和摘要，主题以 Tag 放在标题上方并与版本并列，来源语境或适用场景在摘要下；不在每行再贴一次当前栏目。筛选和分页留在 URL。只有主题的层级树、知识阅读的版本控件需要侧栏。
 - **主题**：桌面是一棵独立的层级树和可浏览的结果区，手机将树收进可展开控件，搜索与结果不等大树加载或展开。
 
 - **模块节奏**：标题、工具和结果各占一层；没有独立任务的导语不占固定侧栏。小组页保留卡片网格，知识阅读正文维持可读行长。窄屏按使用顺序叠放。
@@ -85,7 +85,7 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 - **小组下拉抽屉**：成员详情作为 Group 控件内部的下拉抽屉，在控件下方缓动展开和收起，不另开右侧全屏抽屉；触发按钮使用 `aria-expanded` / `aria-controls`，收起时面板为 `inert`。
 - **成员切换**：在成员列表中选择成员后，AgentView 内容以 320ms 缓动从下方 8px 淡入，成员列表保持展开，让详情切换清晰可辨。
 - **运行阶段**：推进阶段时，阶段连接线以 320ms 缓动延伸，完成节点切为苔绿，当前节点保留低频脉冲；当前阶段说明同步更新并保持 `aria-live`。
-- **标签与菜单**：Tabs 指示条以 320ms 缓动平移；菜单以 180ms 弹出，菜单项以 35ms 间隔轻微上移依次出现，键盘在菜单项之间移动，Escape 关闭并返回触发按钮。
+- **标签与菜单**：Tabs 与主导航通过共享 SlidingIndicator 以 340ms 阻尼曲线平移及调整长度；菜单以 180ms 弹出，菜单项以 35ms 间隔轻微上移依次出现，键盘在菜单项之间移动，Escape 关闭并返回触发按钮。
 - **对话框与 Sheet**：桌面对话框以 260ms 缩放淡入，窄屏下同一组件转为底部 Sheet 滑入；使用原生 `dialog` 处理焦点和背景 `inert`。
 - **反馈**：提示从下方 8px 浮起并轻微缩放；3.2s 后自动退场；骨架屏按结构显示多条线，而不是一整块占位。
 - **页面**：路由切换用 React 19 的 `<ViewTransition>` 做渐进增强，不支持时保持普通切换；不要给每个 section 都加同一种入场。
@@ -140,6 +140,8 @@ Open Coppice 是用户与智能体共同维护的知识库。界面不只是一�
 > Photorealistic natural editorial landscape photograph for the Open Coppice knowledge library homepage. Wide landscape image about 3:2. A quiet deciduous coppice woodland, clusters of slender multi-stem trees with emerging spring leaves, fern and moss floor and a narrow natural path softly disappearing into the middle distance. Diffuse warm morning daylight through the foliage, natural rich muted olive greens and warm brown trunks, slight film grain, authentic landscape photography with balanced deep shadows and some pale luminous areas, sophisticated understated composition. Beautiful living canopy and tall trees remain apparent when centered in a wide crop. Ground-level human perspective. No people, animals, signage, typography, graphic overlay, border, or watermark.
 
 ## 控件复用
+
+分段切换（SegmentedSwitch）支持自定义文字和图标选项；主题选择仅是它的应用。Lab 同时展示双段、三段和纯图标形态。
 
 先在 /lab 找控件。业务页使用与 Lab 相同的共享实现；新增控件或变体时，把可操作的样例一同加入 Lab。原生表单与展开语义只封装在共享控件内部。复选框默认只用勾选框表达选中，不铺整行底色。
 

@@ -14,6 +14,7 @@ import { SelectField } from '../../shared/ui/select-field'
 import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
 import { IndexHeader } from './index-header'
+import { TreeNavigation } from '../../shared/ui/tree-navigation'
 import { sections, type Topic } from './library-api'
 
 const href = (id: string) => '/topics?topic=' + encodeURIComponent(id)
@@ -46,29 +47,6 @@ export function TopicsPage() {
         ),
       )
     : tree.children(current?.id ?? '')
-  function branch(parent: string, level: number) {
-    return (
-      <ul>
-        {tree.children(parent).map((item) => (
-          <li key={item.id}>
-            <Link
-              aria-current={current?.id === item.id ? 'page' : undefined}
-              to={href(item.id)}
-              onClick={() => {
-                setTreeOpen(false)
-              }}
-            >
-              <span>{item.name}</span>
-              {tree.children(item.id).length > 0 && (
-                <Icon name="branch" size={14} />
-              )}
-            </Link>
-            {path[level]?.id === item.id && branch(item.id, level + 1)}
-          </li>
-        ))}
-      </ul>
-    )
-  }
   function links(item: Topic) {
     return (
       <div className="oc-topic__links">
@@ -152,7 +130,14 @@ export function TopicsPage() {
                   id="topics-tree"
                   aria-label="主题树"
                 >
-                  {branch('', 0)}
+                  <TreeNavigation
+                    items={items}
+                    selectedId={current?.id ?? ''}
+                    href={href}
+                    onNavigate={() => {
+                      setTreeOpen(false)
+                    }}
+                  />
                 </nav>
               </aside>
             )}

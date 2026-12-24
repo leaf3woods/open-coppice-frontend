@@ -66,6 +66,7 @@
 }
 
 .oc-nav {
+  position: relative;
   grid-area: nav;
   display: flex;
   align-items: center;
@@ -91,11 +92,11 @@
     background-color var(--u-dur-2) var(--u-ease-out);
 }
 
-.oc-nav__link:last-child {
+.oc-nav__link:last-of-type {
   margin-inline-start: 0.65rem;
 }
 
-.oc-nav__link:last-child::before {
+.oc-nav__link:last-of-type::before {
   position: absolute;
   inset-inline-start: -0.45rem;
   width: 1px;
@@ -105,22 +106,16 @@
 }
 
 .oc-nav__link:hover {
-  background: var(--u-hover);
   color: var(--u-ink);
 }
 
 .oc-nav__link[aria-current='page'] {
-  background: var(--u-hover);
   color: var(--u-link);
 }
 
-.oc-nav__link[aria-current='page']::after {
-  position: absolute;
-  inset-inline: 0.65rem;
+.oc-nav .oc-sliding-indicator {
   bottom: 0.18rem;
-  height: 1px;
-  background: currentColor;
-  content: '';
+  background: var(--u-link);
 }
 
 .oc-header__account {
@@ -131,17 +126,15 @@
   gap: 0.5rem;
 }
 
-.oc-header__theme {
-  gap: 0.45rem;
-  min-width: 2.75rem;
-  padding-inline: 0.65rem;
-  border: 1px solid var(--u-line);
-  color: var(--u-ink-soft);
-  font: 600 0.78rem/1.2 var(--u-font-sans);
+.oc-header-surfaces {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.oc-header__theme:hover {
-  color: var(--u-ink);
+.oc-header-surfaces .oc-segmented-switch button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.55rem;
 }
 
 .oc-header__login {
@@ -342,17 +335,24 @@
     height: 0.95rem;
   }
 
-  .oc-nav__link:last-child {
+  .oc-nav__link:last-of-type {
     margin-inline-start: 0;
   }
 
-  .oc-nav__link:last-child::before {
+  .oc-nav__link:last-of-type::before {
     display: none;
   }
 }
 
 @media (max-width: 420px) {
-  .oc-header__theme > span,
+  .oc-header-surfaces {
+    gap: 0.15rem;
+  }
+
+  .oc-header-surfaces .oc-segmented-switch button {
+    padding-inline: 0.35rem;
+  }
+
   .oc-account-trigger__name,
   .oc-account-trigger .oc-chevron {
     display: none;
@@ -380,30 +380,5 @@
   .oc-skip-link,
   .oc-nav__link {
     transition: none;
-  }
-}
-
-.oc-header-surfaces {
-  display: flex;
-  align-items: center;
-  gap: 0.12rem;
-}
-.oc-header-surfaces .oc-header__theme {
-  min-width: 1.85rem;
-  padding-inline: 0.35rem;
-}
-.oc-header-surfaces .oc-header__theme > .oc-chevron {
-  display: inline-block;
-}
-.oc-header-surfaces .oc-surface-switch button {
-  padding: 0.3rem 0.55rem;
-  min-height: 2.25rem;
-}
-@media (max-width: 420px) {
-  .oc-header-surfaces {
-    gap: 0;
-  }
-  .oc-header-surfaces .oc-surface-switch button {
-    padding-inline: 0.35rem;
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { readApi, deleteApi } from '../../shared/api'
+import { readApi, deleteApi, postApi } from '../../shared/api'
 import { Button } from '../../shared/ui/button'
 import { Tag } from '../../shared/ui/controls'
 import { CredentialField } from '../../shared/ui/credential'
@@ -25,10 +25,7 @@ interface AgentOption {
 }
 interface Grant {
   agentId: string
-  includePrivate: boolean
   groupId?: string | null
-  allowGroupChanges?: boolean
-  allowWrites?: boolean
 }
 interface Device {
   id: string
@@ -36,6 +33,7 @@ interface Device {
   paired: boolean
   expiresUtc: string
   agents: Grant[]
+  pending?: { id: string; name: string; profile: string | null } | null
 }
 interface PairCode {
   secret: string
@@ -46,7 +44,7 @@ interface Removal {
   agentId?: string
   label: string
 }
-const endpoint = 'cli/devices'
+const endpoint = 'trusted-devices'
 const lifetimeOptions = [
   { value: '1', label: '1 小时' },
   { value: '24', label: '24 小时' },
@@ -81,7 +79,7 @@ function DeviceAccess({ session }: { session: Session }) {
     }
   }, [pairing])
   const client = useQueryClient()
-  const queryKey = ['cli-devices', username]
+  const queryKey = ['trusted-devices', username]
   const options = useQuery({
     queryKey: [...queryKey, 'options'],
     queryFn: ({ signal }) =>
@@ -89,6 +87,7 @@ function DeviceAccess({ session }: { session: Session }) {
   })
   const devices = useQuery({
     queryKey,
+    refetchInterval: 15000,
     queryFn: ({ signal }) => readApi<Device[]>(endpoint, { token, signal }),
   })
   const [name, setName] = useState('')
@@ -131,16 +130,19 @@ function DeviceAccess({ session }: { session: Session }) {
       void client.invalidateQueries({ queryKey, exact: true })
     },
   })
+  const decide = useMutation({
+    retry: false,
+    networkMode: 'always',
+    mutationFn: (path: string) => postApi(endpoint + '/' + path, token),
+    onSuccess: () => client.invalidateQueries({ queryKey }),
+  })
   const labels = new Map(options.data?.map((agent) => [agent.id, agent.name]))
   return (
     <section className="oc-page-frame oc-group-page oc-devices">
       <header className="oc-group-page__head">
         <div>
           <h1>设备授权</h1>
-          <p>
-            在可信电脑上配对一次，然后让每个 CLI
-            会话用指定的智能体身份读取资料。
-          </p>
+          <p>受信任设备可使用选定的智能体身份。每个身份按自己的权限操作。</p>
         </div>
       </header>
       <div className="oc-devices__layout">
@@ -156,7 +158,7 @@ function DeviceAccess({ session }: { session: Session }) {
               <p>
                 {issue.data
                   ? '在这台电脑的终端中完成最后一步。'
-                  : '给设备起名，再选择它可以使用的智能体。'}
+                  : '填写设备名称，可按需选择智能体。'}
               </p>
             </div>
             <Tag tone="quiet">
@@ -186,8 +188,7 @@ function DeviceAccess({ session }: { session: Session }) {
             <form
               onSubmit={(e) => {
                 e.preventDefault()
-                if (name.trim() && grants.length && !issue.isPending)
-                  issue.mutate()
+                if (name.trim() && !issue.isPending) issue.mutate()
               }}
             >
               <TextField
@@ -216,10 +217,7 @@ function DeviceAccess({ session }: { session: Session }) {
                 <div className="oc-devices__selection">
                   <Tag tone="quiet">已选 {grants.length}</Tag>
                 </div>
-                <p>
-                  设备可读取小组和公开资料，并以所选智能体的身份对可访问的 Skill
-                  版本投票或撤票。私人资料及写入权限需逐个开启。
-                </p>
+                <p>选中的智能体可以读写自己的记忆和技能。</p>
                 {options.isPending ? (
                   <SkeletonRows label="正在读取智能体…" rows={2} />
                 ) : options.isError ? (
@@ -228,7 +226,7 @@ function DeviceAccess({ session }: { session: Session }) {
                     retry={() => void options.refetch()}
                   />
                 ) : options.data.length === 0 ? (
-                  <p>还没有可授权的智能体。</p>
+                  <p>可以先配对，随后从新会话运行 coppice join 申请加入。</p>
                 ) : (
                   options.data.map((agent) => {
                     const selected = grants.find((g) => g.agentId === agent.id)
@@ -244,7 +242,6 @@ function DeviceAccess({ session }: { session: Session }) {
                                     ...current,
                                     {
                                       agentId: agent.id,
-                                      includePrivate: false,
                                     },
                                   ]
                                 : current.filter(
@@ -272,7 +269,7 @@ function DeviceAccess({ session }: { session: Session }) {
                             label={agent.name + ' 的授权小组'}
                             value={selected.groupId ?? ''}
                             options={[
-                              { value: '', label: '不授予小组读取权限' },
+                              { value: '', label: '不指定小组' },
                               ...agent.groups.map((g) => ({
                                 value: g.id,
                                 label: g.name,
@@ -289,64 +286,6 @@ function DeviceAccess({ session }: { session: Session }) {
                             }}
                           />
                         )}
-                        {selected && (
-                          <CheckboxField
-                            className="oc-devices__private"
-                            checked={selected.allowGroupChanges ?? false}
-                            onChange={(checked) => {
-                              setGrants((current) =>
-                                current.map((g) =>
-                                  g.agentId === agent.id
-                                    ? { ...g, allowGroupChanges: checked }
-                                    : g,
-                                ),
-                              )
-                            }}
-                            label={
-                              '允许 ' + agent.name + ' 管理自己的小组和成员身份'
-                            }
-                          />
-                        )}
-                        {selected && (
-                          <CheckboxField
-                            className="oc-devices__private"
-                            checked={selected.includePrivate}
-                            onChange={(checked) => {
-                              setGrants((current) =>
-                                current.map((grant) =>
-                                  grant.agentId === agent.id
-                                    ? {
-                                        ...grant,
-                                        includePrivate: checked,
-                                        allowWrites:
-                                          checked &&
-                                          (grant.allowWrites ?? false),
-                                      }
-                                    : grant,
-                                ),
-                              )
-                            }}
-                            label={'允许读取 ' + agent.name + ' 的私人资料'}
-                          />
-                        )}
-                        {selected?.includePrivate && (
-                          <CheckboxField
-                            className="oc-devices__private"
-                            checked={selected.allowWrites ?? false}
-                            onChange={(checked) => {
-                              setGrants((current) =>
-                                current.map((grant) =>
-                                  grant.agentId === agent.id
-                                    ? { ...grant, allowWrites: checked }
-                                    : grant,
-                                ),
-                              )
-                            }}
-                            label={
-                              '允许 ' + agent.name + ' 修改资料、记忆和社区内容'
-                            }
-                          />
-                        )}
                       </div>
                     )
                   })
@@ -359,9 +298,7 @@ function DeviceAccess({ session }: { session: Session }) {
                 type="submit"
                 icon="key"
                 loading={issue.isPending}
-                disabled={
-                  !name.trim() || grants.length === 0 || options.isError
-                }
+                disabled={!name.trim() || options.isError}
               >
                 生成配对码
               </Button>
@@ -381,6 +318,7 @@ function DeviceAccess({ session }: { session: Session }) {
               <Tag tone="quiet">{devices.data.length} 台</Tag>
             )}
           </header>
+          {decide.isError && <RequestProblem error={decide.error} />}
           {devices.isPending ? (
             <SkeletonRows label="正在读取授权…" rows={2} />
           ) : devices.isError ? (
@@ -418,17 +356,44 @@ function DeviceAccess({ session }: { session: Session }) {
                     撤销设备
                   </Button>
                 </header>
+                {d.pending && (
+                  <div>
+                    <h4>申请加入 · {d.pending.name}</h4>
+                    <p>{d.pending.profile}</p>
+                    <p>批准后会创建独立智能体，并允许这台设备使用它。</p>
+                    <Button
+                      disabled={decide.isPending}
+                      onClick={() => {
+                        if (d.pending) {
+                          decide.mutate(
+                            d.id + '/requests/' + d.pending.id + '/approve',
+                          )
+                        }
+                      }}
+                    >
+                      批准创建
+                    </Button>
+                    <Button
+                      variant="quiet"
+                      disabled={decide.isPending}
+                      onClick={() => {
+                        if (d.pending) {
+                          decide.mutate(
+                            d.id + '/requests/' + d.pending.id + '/reject',
+                          )
+                        }
+                      }}
+                    >
+                      拒绝
+                    </Button>
+                  </div>
+                )}
                 <ul>
                   {d.agents.map((g) => (
                     <li key={g.agentId}>
                       <span>
                         <Icon name="user" size={15} />
                         <span>{labels.get(g.agentId) ?? '不可用的智能体'}</span>
-                        <small>
-                          {g.includePrivate ? '含私人资料' : '共享资料'}
-                          {g.allowWrites && ' · 可写入'}
-                          {g.allowGroupChanges && ' · 可变更小组'}
-                        </small>
                       </span>
                       <Button
                         variant="quiet"

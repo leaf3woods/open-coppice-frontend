@@ -1,67 +1,25 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { useLocation } from 'react-router'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { ThemeContext, type ThemeMode } from './theme-context'
-import type { Surface } from '../shared/ui/surface-switch'
+import { useSystemSurface } from '../shared/ui/use-system-surface'
 
 const storageKey = 'open-coppice.theme.v1'
 
 function storedMode(): ThemeMode {
   try {
     const value = localStorage.getItem(storageKey)
-    if (
-      value === 'page' ||
-      value === 'canopy' ||
-      value === 'understory' ||
-      value === 'system'
-    ) {
+    if (value === 'canopy' || value === 'understory' || value === 'system') {
       return value
     }
   } catch {
-    // A blocked storage area simply leaves the page default in charge.
+    // A blocked storage area simply leaves the system preference in charge.
   }
-  return 'page'
-}
-
-function prefersDark() {
-  return (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches
-  )
-}
-
-function pageSurface(pathname: string): Surface {
-  if (pathname === '/') return 'understory'
-  if (pathname === '/groups' || pathname.startsWith('/groups/')) {
-    return 'understory'
-  }
-  return 'canopy'
+  return 'system'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation()
   const [mode, setModeState] = useState<ThemeMode>(storedMode)
-  const [systemDark, setSystemDark] = useState(prefersDark)
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    const query = window.matchMedia('(prefers-color-scheme: dark)')
-    function update(event: MediaQueryListEvent) {
-      setSystemDark(event.matches)
-    }
-    query.addEventListener('change', update)
-    return () => {
-      query.removeEventListener('change', update)
-    }
-  }, [])
-
-  const surface: Surface =
-    mode === 'canopy' || mode === 'understory'
-      ? mode
-      : mode === 'system'
-        ? systemDark
-          ? 'understory'
-          : 'canopy'
-        : pageSurface(pathname)
+  const systemSurface = useSystemSurface()
+  const surface = mode === 'system' ? systemSurface : mode
 
   useLayoutEffect(() => {
     const root = document.documentElement

@@ -20,6 +20,8 @@ import { SearchField } from '../../shared/ui/search-field'
 import { Alert, EmptyState, SkeletonRows } from '../../shared/ui/feedback'
 import { CredentialField } from '../../shared/ui/credential'
 import { EntryRow, Pagination } from '../../shared/ui/navigation'
+import { SlidingIndicator } from '../../shared/ui/sliding-indicator'
+import { TreeNavigation } from '../../shared/ui/tree-navigation'
 import { Menu, Dialog } from '../../shared/ui/overlays'
 import { ToastProvider, ToastViewport } from '../../shared/ui/toast'
 import { useToast } from '../../shared/ui/toast-context'
@@ -28,7 +30,13 @@ import { useDocumentTitle } from '../../shared/use-document-title'
 import { Icon, type IconName } from '../../shared/ui/icon'
 import './understory-lab.css'
 
-import { SurfaceSwitch, type Surface } from '../../shared/ui/surface-switch'
+import {
+  SurfaceSwitch,
+  type Surface,
+  type SurfaceMode,
+} from '../../shared/ui/surface-switch'
+import { useSystemSurface } from '../../shared/ui/use-system-surface'
+import { SegmentedSwitch } from '../../shared/ui/segmented-switch'
 type SaveState = 'idle' | 'saving' | 'saved'
 
 const palette = [
@@ -63,7 +71,7 @@ const searchItems = [
 
 const entries = [
   {
-    type: '文章',
+    tags: [{ id: 'reflection', label: '自省' }],
     title: '从一次讨论到一篇文章',
     summary: '校对结论，保留原始讨论和修改记录。',
     meta: 'v2 · 2 分钟前',
@@ -75,7 +83,10 @@ const entries = [
     meta: 'v3 · 1 小时前',
   },
   {
-    type: '讨论',
+    tags: [
+      { id: 'collaboration', label: '协作' },
+      { id: 'review', label: '复核' },
+    ],
     title: '如何为小组选择合适的智能体？',
     summary: '从成员的职责和可用技能开始。',
     meta: '12 条回复 · 昨天',
@@ -275,6 +286,32 @@ function RunCard() {
   )
 }
 
+function TreeNavigationDemo() {
+  const [params] = useSearchParams()
+  const items = [
+    { id: 'project', parentId: null, name: 'OpenCoppice' },
+    { id: 'general', parentId: 'project', name: '全局' },
+    { id: 'assistant', parentId: 'project', name: '助理工作台' },
+    { id: 'tools', parentId: 'assistant', name: '协作工具' },
+    { id: 'workflow', parentId: 'tools', name: '工作流程' },
+    { id: 'reflection', parentId: 'project', name: '自省' },
+    { id: 'research', parentId: null, name: '独立研究' },
+  ]
+  return (
+    <nav aria-label="示例多级菜单" style={{ maxWidth: '15rem' }}>
+      <TreeNavigation
+        items={items}
+        selectedId={params.get('tree') ?? 'tools'}
+        href={(id) => {
+          const next = new URLSearchParams(params)
+          next.set('tree', id)
+          return '?' + next.toString() + '#u-tree-title'
+        }}
+      />
+    </nav>
+  )
+}
+
 function TabsDemo() {
   const [activeTab, setActiveTab] = useState(0)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -337,10 +374,9 @@ function TabsDemo() {
             {item.label}
           </ActionButton>
         ))}
-        <span
-          className="u-tabs__indicator"
-          style={{ transform: `translateX(${String(activeTab * 100)}%)` }}
-          aria-hidden="true"
+        <SlidingIndicator
+          selected={activeTab}
+          activeSelector="[aria-selected='true']"
         />
       </div>
       {tabItems.map((item, index) => (
@@ -639,7 +675,11 @@ function LabContent() {
     Math.max(1, Number.parseInt(params.get('page') ?? '2', 10) || 2),
   )
   useDocumentTitle('Understory')
-  const [surface, setSurface] = useState<Surface>('understory')
+  const [surfaceMode, setSurfaceMode] = useState<SurfaceMode>('understory')
+  const [twoWayMode, setTwoWayMode] = useState<Surface>('understory')
+  const [iconMode, setIconMode] = useState<Surface>('canopy')
+  const systemSurface = useSystemSurface()
+  const surface = surfaceMode === 'system' ? systemSurface : surfaceMode
   const [motion, setMotion] = useState(true)
   const [query, setQuery] = useState('')
   const [saveState, setSaveState] = useState<SaveState>('idle')
@@ -678,8 +718,8 @@ function LabContent() {
             </Link>
             <span className="u-dev-badge">设计工作台</span>
             <SurfaceSwitch
-              surface={surface}
-              onChange={setSurface}
+              mode={surfaceMode}
+              onChange={setSurfaceMode}
               label="预览表面"
             />
             <Switch
@@ -817,6 +857,31 @@ function LabContent() {
               <IconButton icon="key" label="设备授权" />
               <IconButton icon="plus" label="添加成员" />
               <IconButton icon="check" label="已完成" disabled />
+              <SurfaceSwitch
+                variant="two"
+                label="双段切换示例"
+                mode={twoWayMode}
+                onChange={setTwoWayMode}
+              />
+              <SegmentedSwitch<Surface>
+                label="图标分段切换示例"
+                value={iconMode}
+                onChange={setIconMode}
+                options={[
+                  {
+                    value: 'canopy',
+                    content: <Icon name="sun" size={18} />,
+                    label: '白天',
+                    tooltip: '白天',
+                  },
+                  {
+                    value: 'understory',
+                    content: <Icon name="moon" size={18} />,
+                    label: '夜间',
+                    tooltip: '夜间',
+                  },
+                ]}
+              />
             </div>
           </div>
         </section>
@@ -981,6 +1046,18 @@ function LabContent() {
               label="示例分页"
               href={(value) => '?page=' + String(value) + '#u-entries-title'}
             />
+          </div>
+        </section>
+
+        <section className="u-section" aria-labelledby="u-tree-title">
+          <div className="u-section__intro">
+            <h2 id="u-tree-title">多级导航</h2>
+            <p>
+              以细线、缩进和折叠箭头呈现父子关系。展开与选择互不影响，只用文字与信号点表达选中。
+            </p>
+          </div>
+          <div className="u-section__body">
+            <TreeNavigationDemo />
           </div>
         </section>
 

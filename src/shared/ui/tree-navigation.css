@@ -1,0 +1,107 @@
+.oc-tree-nav,
+.oc-tree-nav__children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oc-tree-nav__node {
+  min-width: 0;
+}
+
+.oc-tree-nav__row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 2.75rem;
+}
+
+.oc-tree-nav__toggle,
+.oc-tree-nav__leaf {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  color: var(--u-ink-soft);
+}
+
+.oc-tree-nav__toggle {
+  border: 0;
+  border-radius: var(--u-radius-control);
+  background: transparent;
+}
+
+.oc-tree-nav__toggle:hover,
+.oc-tree-nav__toggle[aria-expanded='true'] {
+  color: var(--u-link);
+}
+
+.oc-tree-nav__chevron {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--u-dur-3) var(--u-ease-switch);
+}
+
+.oc-tree-nav__toggle[aria-expanded='true'] .oc-tree-nav__chevron {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.oc-tree-nav__leaf::before {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--u-line-strong);
+  content: '';
+}
+
+.oc-tree-nav__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.5rem;
+  padding: 0.45rem 0.3rem 0.45rem 0;
+  color: var(--u-ink-soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  transition: color var(--u-dur-2) var(--u-ease-out);
+}
+
+.oc-tree-nav__link:hover,
+.oc-tree-nav__link[aria-current='page'] {
+  color: var(--u-link);
+}
+
+.oc-tree-nav__link[aria-current='page'] {
+  font-weight: 600;
+}
+
+.oc-tree-nav__link[aria-current='page']::after {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--u-link);
+  content: '';
+}
+
+.oc-tree-nav__children {
+  margin-inline-start: 1rem;
+  padding-inline-start: 0.35rem;
+  border-inline-start: 1px solid var(--u-line-strong);
+}
+
+.oc-tree-nav__children[data-deep='true'] {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+.oc-tree-nav__children[hidden] {
+  display: none;
+}

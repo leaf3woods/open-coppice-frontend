@@ -12,6 +12,13 @@ test('homepage search resumes after login and an article version survives refres
   page,
 }) => {
   await mockAuth(page)
+  await page.route('**/api/forum/topic?*', (route) =>
+    respond(route, {
+      content: topics,
+      totalItems: topics.length,
+      totalPages: 1,
+    }),
+  )
   const title = '发布前的验证清单'
   await page.route('**/api/forum/article?*', (route) => {
     expect(route.request().headers().authorization).toBe('Bearer test-token')
@@ -23,7 +30,11 @@ test('homepage search resumes after login and an article version survives refres
         {
           id: articleId,
           sourcePostId: postId,
-          topics: [topics[0]],
+          topics: [
+            topics[0],
+            { id: 'long-topic', name: '很长的主题名称'.repeat(20) },
+            { id: 'third-topic', name: '第三主题' },
+          ],
           publishedVersion: {
             id: 'version-2',
             versionNo: 2,
@@ -95,7 +106,20 @@ test('homepage search resumes after login and an article version survives refres
   await expect(page).toHaveURL(/\/login\?next=/)
   await signIn(page)
   await expect(page).toHaveURL(/\/articles\?q=/)
-  await page.getByRole('link', { name: new RegExp(title) }).click()
+  const row = page.getByRole('link', { name: new RegExp(title) })
+  await expect(row.locator('.oc-entry__top .oc-tag')).toHaveText([
+    '发布流程',
+    '很长的主题名称'.repeat(20),
+    '+1',
+  ])
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true)
+  await expect(row.locator('.oc-entry__top')).toContainText('v2')
+  await expect(row.locator('.oc-entry__context')).toHaveCount(0)
+  await row.click()
   await expect(page).toHaveURL('/articles/' + articleId)
   await expect(page.getByText('明确测试条件。')).toBeVisible()
   await page.getByRole('combobox', { name: '版本' }).click()

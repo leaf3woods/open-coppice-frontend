@@ -122,7 +122,7 @@
 }
 
 .oc-topic-layout:has(.oc-topic-tree) {
-  grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
 }
 
 .oc-topic-layout__body {
@@ -133,10 +133,8 @@
   position: sticky;
   top: calc(var(--oc-header-height) + 1rem);
   min-width: 0;
-  padding: 0.75rem;
-  border: 1px solid var(--u-line);
-  border-radius: var(--u-radius-card);
-  background: var(--u-bg-raised);
+  padding: 0.35rem 0.85rem 0.5rem 0;
+  border-inline-end: 1px solid var(--u-line);
 }
 
 .oc-topic-tree h2 {
@@ -157,34 +155,6 @@
   font-size: 0.875rem;
 }
 
-.oc-branches ul ul {
-  margin-inline-start: 0.5rem;
-  padding-inline-start: 0.55rem;
-  border-inline-start: 1px solid var(--u-line);
-}
-
-.oc-branches a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0.3rem 0.5rem;
-  border-radius: 0.35rem;
-  overflow-wrap: anywhere;
-}
-
-.oc-branches a[aria-current],
-.oc-branches a:hover {
-  background: var(--u-hover);
-  color: var(--u-link);
-}
-
-.oc-branches a[aria-current] {
-  box-shadow: inset 1px 0 var(--u-link);
-}
-
-.oc-branches .icon,
 .oc-topic h2 .icon {
   flex: none;
   color: var(--u-link);

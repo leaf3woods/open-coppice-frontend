@@ -1,9 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { choose, respond, signIn, mockAuth, captcha, topics } from './support'
-async function openThemeMenu(page: Page) {
-  await page.getByRole('button', { name: /切换主题，当前/ }).click()
-  return page.getByRole('menu', { name: '主题外观' })
-}
 test('registers with a captcha, browses topics, and signs out', async ({
   page,
 }) => {
@@ -122,39 +118,44 @@ test('an expired session can sign in again and retry the protected page', async 
   await expect(page.getByRole('link', { name: /复核版本/ })).toBeVisible()
   expect(skillCalls).toBeGreaterThanOrEqual(2)
 })
-test('switches surfaces, can follow the system, and can restore page defaults', async ({
+test('switches surfaces and can follow or freeze the system theme', async ({
   page,
 }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
   const root = page.locator('html')
+  const manual = page.getByRole('group', { name: '明暗切换' })
+  const follow = manual.getByRole('button', { name: '林间（跟随系统）' })
+  await expect(manual.getByRole('button')).toHaveCount(3)
+  await expect(manual).toHaveClass(/(^|\s)oc-segmented-switch(\s|$)/)
+  expect((await manual.boundingBox())?.width).toBeLessThan(240)
+  expect(
+    (await manual.locator('.oc-segmented-switch__thumb').boundingBox())?.width,
+  ).toBeLessThan(80)
+  await expect(follow).toHaveAttribute('aria-pressed', 'true')
+  await expect(follow).toHaveText('林间')
+  await expect(manual.locator('.oc-segmented-switch__thumb')).toHaveCSS(
+    'background-color',
+    'rgb(199, 243, 107)',
+  )
   await expect(root).toHaveAttribute('data-surface', 'understory')
-  let choices = await openThemeMenu(page)
-  await choices
-    .getByRole('menuitemradio', { name: '林冠', exact: true })
-    .click()
+  await manual.getByRole('button', { name: '林冠' }).click()
+  await expect(follow).toHaveAttribute('aria-pressed', 'false')
   await expect(root).toHaveAttribute('data-surface', 'canopy')
-  choices = await openThemeMenu(page)
-  await choices
-    .getByRole('menuitemradio', { name: '林下', exact: true })
-    .click()
+  await manual.getByRole('button', { name: '林下' }).click()
   await expect(root).toHaveAttribute('data-surface', 'understory')
-  choices = await openThemeMenu(page)
-  const system = choices.getByRole('menuitemradio', {
-    name: '跟随系统',
-    exact: true,
-  })
-  await expect(system).toHaveAttribute('aria-checked', 'false')
-  await system.click()
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await expect(root).toHaveAttribute('data-surface', 'understory')
+  await follow.press('Space')
+  await expect(follow).toHaveAttribute('aria-pressed', 'true')
   await page.emulateMedia({ colorScheme: 'light' })
   await expect(root).toHaveAttribute('data-surface', 'canopy')
-  choices = await openThemeMenu(page)
-  await expect(
-    choices.getByRole('menuitemradio', { name: '跟随系统' }),
-  ).toHaveAttribute('aria-checked', 'true')
-  await choices.getByRole('menuitemradio', { name: '跟随页面' }).click()
-  await expect(root).toHaveAttribute('data-surface', 'understory')
+  await expect(follow).toHaveAttribute('aria-pressed', 'true')
+  await manual.getByRole('button', { name: '林冠' }).click()
+  await expect(follow).toHaveAttribute('aria-pressed', 'false')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(root).toHaveAttribute('data-surface', 'canopy')
+  await page.reload()
+  await expect(follow).toHaveAttribute('aria-pressed', 'false')
+  await expect(root).toHaveAttribute('data-surface', 'canopy')
 })
 test('keeps five sections reachable from a single responsive nav with a current destination', async ({
   page,
@@ -251,4 +252,41 @@ test('a manager creates a nested topic and moves it to the root', async ({
   await choose(page, '父主题', '根层级')
   await page.getByRole('button', { name: '确认移动' }).click()
   await expect(page.getByText('dev', { exact: true })).toBeVisible()
+})
+
+test('header uses one damped underline without a selected background', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  await page.route('**/api/skill?*', (route) => respond(route, []))
+  await page.route('**/api/forum/topic?*', (route) =>
+    respond(route, { content: [], totalItems: 0, totalPages: 0 }),
+  )
+  await page.route('**/api/forum/topic/tree', (route) =>
+    respond(route, { canManage: false, items: [] }),
+  )
+  await page.goto('/skills')
+  await signIn(page)
+  const nav = page.getByRole('navigation', { name: '主导航' })
+  const indicator = nav.locator('.oc-sliding-indicator')
+  await expect(indicator).toHaveCount(1)
+  const skills = nav.getByRole('link', { name: 'Skills', exact: true })
+  await expect(skills).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(indicator).toHaveCSS('transition-duration', /0\.34s/)
+  const topic = nav.getByRole('link', { name: '主题' })
+  await topic.click()
+  await expect(topic).toHaveAttribute('aria-current', 'page')
+  await expect(topic).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect
+    .poll(async () => {
+      const line = await indicator.boundingBox()
+      const item = await topic.boundingBox()
+      return line && item
+        ? Math.abs(line.x - item.x - 10) +
+            Math.abs(line.width - item.width + 20)
+        : 100
+    })
+    .toBeLessThan(2)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(indicator).toHaveCSS('transition-duration', '0s')
 })

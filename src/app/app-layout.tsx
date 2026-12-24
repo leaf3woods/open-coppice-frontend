@@ -10,8 +10,9 @@ import { Menu } from '../shared/ui/overlays'
 import { ToastProvider, ToastViewport } from '../shared/ui/toast'
 import { useSession } from '../features/session/session-context'
 import { SurfaceSwitch } from '../shared/ui/surface-switch'
+import { SlidingIndicator } from '../shared/ui/sliding-indicator'
 import { ThemeProvider } from './theme'
-import { useTheme, type ThemeMode } from './theme-context'
+import { useTheme } from './theme-context'
 import '../shared/ui/understory.css'
 import './shell.css'
 
@@ -23,33 +24,11 @@ const navigation: { to: string; label: string; icon: IconName }[] = [
   { to: '/groups', label: '小组', icon: 'group' },
 ] as const
 
-const themeOptions: { id: ThemeMode; label: string; icon: IconName }[] = [
-  { id: 'page', label: '跟随页面', icon: 'article' },
-  { id: 'system', label: '跟随系统', icon: 'system' },
-  { id: 'canopy', label: '林冠', icon: 'sun' },
-  { id: 'understory', label: '林下', icon: 'moon' },
-]
-
-function ThemeMenu() {
-  const { mode, surface, setMode } = useTheme()
-  const active = surface === 'canopy' ? '林冠' : '林下'
+function ThemeControls() {
+  const { mode, setMode } = useTheme()
   return (
     <div className="oc-header-surfaces">
-      <SurfaceSwitch label="明暗切换" surface={surface} onChange={setMode} />
-      <Menu
-        label="主题外观"
-        tooltip="切换主题外观"
-        triggerLabel={`切换主题，当前${active}`}
-        triggerClassName="oc-header__theme"
-        triggerContent={<span className="oc-chevron" aria-hidden="true" />}
-        items={themeOptions.map((option) => ({
-          ...option,
-          checked: option.id === mode,
-          onSelect: () => {
-            setMode(option.id)
-          },
-        }))}
-      />
+      <SurfaceSwitch label="明暗切换" mode={mode} onChange={setMode} />
     </div>
   )
 }
@@ -113,10 +92,15 @@ function SiteShell() {
                 <span>{item.label}</span>
               </NavLink>
             ))}
+            <SlidingIndicator
+              selected={pathname}
+              activeSelector="a[aria-current='page']"
+              inset={10}
+            />
           </nav>
 
           <div className="oc-header__account">
-            <ThemeMenu />
+            <ThemeControls />
             {session ? (
               <Menu
                 label="账号菜单"

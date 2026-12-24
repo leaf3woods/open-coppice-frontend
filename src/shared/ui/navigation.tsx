@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cx } from './cx'
+import { Tag } from './controls'
 import { Icon, type IconName } from './icon'
 
 export function BackLink({
@@ -36,6 +37,7 @@ interface EntryRowProps {
   summary?: string | undefined
   meta?: string | undefined
   context?: string | undefined
+  tags?: readonly { id: string; label: string }[] | undefined
   tagTone?: 'default' | 'quiet' | 'leader' | 'success' | 'danger'
 }
 
@@ -48,6 +50,7 @@ export function EntryRow({
   summary,
   meta,
   context,
+  tags = [],
   tagTone = 'default',
 }: EntryRowProps) {
   return (
@@ -62,11 +65,16 @@ export function EntryRow({
         </span>
       )}
       <span className="oc-entry__copy">
-        {(type ?? meta) && (
+        {(Boolean(type) || Boolean(meta) || tags.length > 0) && (
           <span className="oc-entry__top">
             {type && (
               <span className={cx('oc-tag', `oc-tag--${tagTone}`)}>{type}</span>
             )}
+            {tags.map((tag) => (
+              <Tag key={tag.id} className="oc-entry__tag">
+                <span title={tag.label}>{tag.label}</span>
+              </Tag>
+            ))}
             {meta && !icon && <span className="oc-entry__meta">{meta}</span>}
           </span>
         )}

@@ -582,23 +582,11 @@
 }
 
 .u-tab:hover {
-  background: var(--u-hover);
   color: var(--u-ink);
 }
 
 .u-tab[aria-selected='true'] {
-  color: var(--u-ink);
-}
-
-.u-tabs__indicator {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: calc(100% / 3);
-  height: 2px;
-  background: var(--u-focus);
-  content: '';
-  transition: transform var(--u-dur-3) var(--u-ease-out);
+  color: var(--u-link);
 }
 
 .u-tabpanel {

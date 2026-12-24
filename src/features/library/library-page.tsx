@@ -230,6 +230,7 @@ function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
                       summary={item.summary}
                       meta={item.meta}
                       context={item.context}
+                      tags={item.tags}
                     />
                   </li>
                 ))}

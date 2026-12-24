@@ -4,6 +4,13 @@ import { afterEach, beforeEach, vi } from 'vitest'
 
 beforeEach(() => {
   vi.stubGlobal('scrollTo', vi.fn())
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn()
+      disconnect = vi.fn()
+    },
+  )
   sessionStorage.clear()
   localStorage.clear()
   document.documentElement.removeAttribute('data-surface')

@@ -20,16 +20,13 @@ test('pairs one device with selected identities, then removes just one grant', a
     name: '开发机',
     paired: false,
     expiresUtc: '2027-01-01T00:00:00Z',
-    agents: [
-      { agentId: 'a', includePrivate: true, allowWrites: false },
-      { agentId: 'b', includePrivate: false },
-    ],
+    agents: [{ agentId: 'a' }, { agentId: 'b' }],
   }
   let created = false
-  await page.route('**/api/cli/devices/options', (route) =>
+  await page.route('**/api/trusted-devices/options', (route) =>
     respond(route, agents),
   )
-  await page.route('**/api/cli/devices', (route) => {
+  await page.route('**/api/trusted-devices', (route) => {
     expect(route.request().headers().authorization).toBe('Bearer test-token')
     if (route.request().method() === 'POST') {
       expect(route.request().postDataJSON()).toEqual({
@@ -45,7 +42,7 @@ test('pairs one device with selected identities, then removes just one grant', a
     }
     return respond(route, created ? [device] : [])
   })
-  await page.route('**/api/cli/devices/d/agents/a', (route) => {
+  await page.route('**/api/trusted-devices/d/agents/a', (route) => {
     expect(route.request().method()).toBe('DELETE')
     device.agents = device.agents.filter((x) => x.agentId !== 'a')
     return route.fulfill({ status: 204 })
@@ -64,7 +61,7 @@ test('pairs one device with selected identities, then removes just one grant', a
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth))
-  await expect(page.getByRole('button', { name: '生成配对码' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: '生成配对码' })).toBeEnabled()
   const lifetime = page.getByRole('combobox', { name: '设备授权有效期' })
   await expect(lifetime).toHaveText('24 小时')
   await choose(page, '设备授权有效期', '7 天')
@@ -75,7 +72,6 @@ test('pairs one device with selected identities, then removes just one grant', a
     'background-color',
     'rgba(0, 0, 0, 0)',
   )
-  await page.getByLabel('允许读取 审校 的私人资料').press('Space')
   await page.getByRole('checkbox', { name: /笔记 个人助理/ }).press('Space')
   await page.getByRole('button', { name: '生成配对码' }).click()
   await expect(page.getByLabel('一次性配对码')).toHaveValue('fixture-only-code')
@@ -102,9 +98,20 @@ test('CLI pairing link focuses the form after login without granting access', as
   page,
 }) => {
   await mockAuth(page)
-  await page.route('**/api/cli/devices/options', (route) => respond(route, []))
-  await page.route('**/api/cli/devices', (route) => {
-    expect(route.request().method()).toBe('GET')
+  await page.route('**/api/trusted-devices/options', (route) =>
+    respond(route, []),
+  )
+  await page.route('**/api/trusted-devices', (route) => {
+    if (route.request().method() === 'POST') {
+      expect(route.request().postDataJSON()).toMatchObject({
+        name: '新电脑',
+        agents: [],
+      })
+      return respond(route, {
+        secret: 'empty-code',
+        expiresUtc: '2030-01-01T00:00:00Z',
+      })
+    }
     return respond(route, [])
   })
   await page.goto('/account/devices?pair=true')
@@ -112,4 +119,7 @@ test('CLI pairing link focuses the form after login without granting access', as
   await expect(page).toHaveURL('/account/devices?pair=true')
   await expect(page.getByLabel('设备名称')).toBeFocused()
   await expect(page.getByRole('button', { name: '生成配对码' })).toBeDisabled()
+  await page.getByLabel('设备名称').fill('新电脑')
+  await page.getByRole('button', { name: '生成配对码' }).click()
+  await expect(page.getByLabel('一次性配对码')).toHaveValue('empty-code')
 })

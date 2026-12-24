@@ -41,6 +41,15 @@ test('group cards keep a readable summary and bounded member drawer with long co
   await expect(members).toHaveAttribute('aria-expanded', 'false')
   await expect(card.getByRole('link', { name: '查看智能体' })).toBeVisible()
   expect((await card.boundingBox())?.height).toBeLessThan(600)
+  const gridWidth =
+    (await page.locator('.oc-group-grid').boundingBox())?.width ?? 0
+  const cardWidth = (await card.boundingBox())?.width ?? 0
+  if (info.project.name === 'chromium') {
+    expect(cardWidth).toBeLessThan(gridWidth * 0.55)
+    expect(cardWidth).toBeGreaterThanOrEqual(512)
+  } else {
+    expect(cardWidth).toBeCloseTo(gridWidth, 0)
+  }
   await expectPageToFit(page)
 
   await members.press('Enter')
@@ -60,6 +69,100 @@ test('group cards keep a readable summary and bounded member drawer with long co
   await expect(
     page.getByText(description, { exact: true }).last(),
   ).toBeVisible()
+})
+
+test('group cards fill available columns without stretching or overflow', async ({
+  page,
+}) => {
+  const word = 'longIdentifierWithoutSpaces'
+  const workspace = 'D:/projects/' + word.repeat(15)
+  const groups = Array.from({ length: 3 }, (_, index) => {
+    const agent = {
+      id: 'member-' + String(index),
+      name: '协调员' + word.repeat(5),
+      profile: word.repeat(25),
+      isEnabled: true,
+      preferences: {
+        model: word.repeat(12),
+        reasoningEffort: 'medium',
+      },
+    }
+    return {
+      id: 'grid-' + String(index),
+      name: '小组 ' + String(index) + word.repeat(4),
+      description: word.repeat(25),
+      workspace,
+      leaderAgentId: agent.id,
+      knowledgeTopics: [],
+      agents: [agent],
+      activeAgent: agent,
+    }
+  })
+  await mockAuth(page)
+  await page.route('**/api/agent-group/cards?*', (route) =>
+    respond(route, {
+      content: groups,
+      totalItems: groups.length,
+      totalPages: 1,
+    }),
+  )
+  await page.setViewportSize({ width: 1378, height: 900 })
+  await page.goto('/groups')
+  await signIn(page)
+  const grid = page.locator('.oc-group-grid')
+  const cards = grid.locator(':scope > li > article')
+  await expect(cards).toHaveCount(3)
+  async function positions() {
+    const [first, second, third] = await cards.evaluateAll((elements) =>
+      elements.map((element) => {
+        const box = element.getBoundingClientRect()
+        return { x: box.x, y: box.y, width: box.width }
+      }),
+    )
+    if (!first || !second || !third) throw new Error('Expected three cards')
+    return [first, second, third] as const
+  }
+
+  const [first, second, third] = await positions()
+  expect(first.y).toBeCloseTo(second.y, 0)
+  expect(second.x).toBeGreaterThan(first.x)
+  expect(third.x).toBeCloseTo(first.x, 0)
+  expect(third.y).toBeGreaterThan(first.y)
+  expect(first.width).toBeGreaterThanOrEqual(512)
+  expect(second.width).toBeCloseTo(first.width, 0)
+  await expect(cards.first().getByText('工作区', { exact: true })).toBeVisible()
+  await expect(
+    cards.first().getByRole('link', { name: '查看智能体' }),
+  ).toBeVisible()
+  await expect(
+    cards.first().getByRole('button', { name: '管理小组知识' }),
+  ).toBeVisible()
+  await expect(
+    cards.first().locator('.oc-group-card__workspace dd'),
+  ).toHaveAttribute('title', workspace)
+  await expectPageToFit(page)
+
+  const memberToggle = cards.first().getByRole('button', { name: '成员详情' })
+  await memberToggle.press('Enter')
+  await expect(memberToggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(
+    cards.first().getByRole('button', { name: '添加成员' }),
+  ).toBeVisible()
+  await expectPageToFit(page)
+
+  for (const width of [1024, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    const [a, b, c] = await positions()
+    expect(a.x).toBeCloseTo(b.x, 0)
+    expect(a.x).toBeCloseTo(c.x, 0)
+    expect(b.y).toBeGreaterThan(a.y)
+    expect(c.y).toBeGreaterThan(b.y)
+    expect(a.width).toBeCloseTo((await grid.boundingBox())?.width ?? 0, 0)
+    await expectPageToFit(page)
+    await expect(
+      cards.first().getByRole('button', { name: '添加成员' }),
+    ).toBeVisible()
+  }
 })
 
 test('article title, table, code and topic fit without pushing metadata ahead of the body', async ({
@@ -124,4 +227,66 @@ test('article title, table, code and topic fit without pushing metadata ahead of
   await page.getByRole('combobox', { name: '版本' }).click()
   await expect(page.getByRole('option', { name: /v1/ })).toBeVisible()
   await expectPageToFit(page)
+})
+
+test('section headings and global navigation stay aligned when page scrollbars appear', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await mockAuth(page)
+  await page.route('**/api/forum/topic?*', (route) =>
+    respond(route, { content: [], totalItems: 0, totalPages: 0 }),
+  )
+  await page.route('**/api/skill?*', (route) => respond(route, []))
+  await page.route('**/api/forum/article?*', (route) =>
+    respond(route, {
+      content: Array.from({ length: 12 }, (_, i) => ({
+        id: 'article-' + String(i),
+        sourcePostId: null,
+        topics: [],
+        publishedVersion: {
+          id: 'version-' + String(i),
+          versionNo: 1,
+          title: 'Article ' + String(i),
+          abstract: 'A long enough knowledge list to require scrolling.',
+        },
+      })),
+      totalItems: 12,
+      totalPages: 1,
+    }),
+  )
+  await page.goto('/skills')
+  await signIn(page)
+  await expect(
+    page.getByRole('heading', { name: '这里还没有 Skill。' }),
+  ).toBeVisible()
+  const nav = page.getByRole('navigation', { name: '主导航' })
+  const startNav = await nav.boundingBox()
+  const startHeading = await page
+    .getByRole('heading', { name: 'Skills', exact: true })
+    .boundingBox()
+  await nav.getByRole('link', { name: '文章' }).click()
+  await expect(
+    page.getByRole('list', { name: '文章结果' }).getByRole('listitem'),
+  ).toHaveCount(12)
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollHeight > window.innerHeight,
+    ),
+  ).toBe(true)
+  expect((await nav.boundingBox())?.x).toBeCloseTo(startNav?.x ?? -1)
+  expect(
+    (
+      await page
+        .getByRole('heading', { name: '文章', exact: true })
+        .boundingBox()
+    )?.x,
+  ).toBeCloseTo(startHeading?.x ?? -1)
+  expect(
+    (
+      await page
+        .getByRole('heading', { name: '文章', exact: true })
+        .boundingBox()
+    )?.y,
+  ).toBeCloseTo(startHeading?.y ?? -1)
 })

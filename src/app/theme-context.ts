@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 
-import type { Surface } from '../shared/ui/surface-switch'
-export type ThemeMode = 'page' | 'canopy' | 'understory' | 'system'
+import type { Surface, SurfaceMode } from '../shared/ui/surface-switch'
+export type ThemeMode = SurfaceMode
 
 export interface ThemeValue {
   mode: ThemeMode
