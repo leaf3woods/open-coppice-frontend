@@ -11,7 +11,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: 1.25rem;
-  max-width: 74rem;
+  max-width: 64rem;
   align-items: start;
 }
 .oc-member-badges > li {
@@ -22,7 +22,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 25rem;
+  max-width: 21rem;
   justify-self: center;
   min-width: 0;
 }

@@ -103,6 +103,7 @@ test('recruits the candidate from the same vertical badge directory', async ({
   if (!viewport) throw new Error('Viewport unavailable')
   const widths: number[] = []
   for (const size of [
+    { width: 340, height: 844 },
     { width: 390, height: 844 },
     { width: 600, height: 900 },
     { width: 800, height: 900 },
@@ -115,7 +116,8 @@ test('recruits the candidate from the same vertical badge directory', async ({
       const box = await card.boundingBox()
       if (!box) throw new Error('Badge not visible')
       expect(box.height / box.width).toBeCloseTo(7 / 4, 1)
-      expect(box.width).toBeGreaterThan(300)
+      expect(box.width).toBeGreaterThan(280)
+      expect(box.width).toBeLessThanOrEqual(336)
       if (badge === member) widths.push(box.width)
       for (const face of ['front', 'back', 'back-content']) {
         const dimensions = await badge
