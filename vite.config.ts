@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const target = new URL(
-    env.OPEN_COPPICE_API_TARGET ?? 'https://localhost:7247',
+    env.OPEN_COPPICE_API_TARGET ?? 'http://localhost:5156',
   )
   const localhost = ['localhost', '127.0.0.1', '[::1]'].includes(
     target.hostname,

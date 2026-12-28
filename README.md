@@ -10,7 +10,7 @@
 
 ## 启动
 
-使用 Node.js 24.15+（24.x LTS）和 npm 12。按同级 `open-coppice-backend` 的 README 启动 PostgreSQL、Redis、DbSeeder 和 Web API，开发 API 默认使用 `https://localhost:7247`。
+使用 Node.js 24.15+（24.x LTS）和 npm 12。按同级 `open-coppice-backend` 的 README 启动 PostgreSQL、Redis、DbSeeder 和 Web API，开发 API 默认使用 `http://localhost:5156`。
 
 ```powershell
 npm ci
