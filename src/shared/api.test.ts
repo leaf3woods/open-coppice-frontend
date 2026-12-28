@@ -10,10 +10,10 @@ describe('Open Coppice HTTP contract', () => {
     vi.stubGlobal('fetch', fetch)
 
     await expect(
-      readApi('skill?limit=50', { token: 'test-token', signal }),
+      readApi('skill?pageSize=50', { token: 'test-token', signal }),
     ).resolves.toEqual([])
     const call = fetch.mock.calls[0]
-    expect(call?.[0]).toBe('/api/skill?limit=50')
+    expect(call?.[0]).toBe('/api/skill?pageSize=50')
     expect(new Headers(call?.[1]?.headers).get('Authorization')).toBe(
       'Bearer test-token',
     )

@@ -132,12 +132,8 @@ export async function listContent(
   const search = new URLSearchParams()
   if (keyword) search.set('keyword', keyword)
   if (topicId) search.set('topicId', topicId)
-  if (section === 'skills') {
-    search.set('limit', '50')
-  } else {
-    search.set('pageIndex', String(page - 1))
-    search.set('pageSize', '12')
-  }
+  search.set('pageIndex', String(page - 1))
+  search.set('pageSize', section === 'skills' ? '50' : '12')
   const path = sections[section].path + '?' + search.toString()
   const options = { token, signal }
   switch (section) {
