@@ -21,6 +21,8 @@ interface MemberBadgeProps {
   career?: MemberDirectoryEntry
   onContribution?: (kind: ContributionKind) => void
   onRetire?: () => void | Promise<void>
+  onAssistantChange?: () => void
+  assistantPending?: boolean
 }
 
 const dateFormatter = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' })
@@ -51,6 +53,8 @@ export function MemberBadge({
   career,
   onContribution,
   onRetire,
+  onAssistantChange,
+  assistantPending,
 }: MemberBadgeProps) {
   const [flipped, setFlipped] = useState(false)
   const [retiring, setRetiring] = useState(false)
@@ -66,6 +70,7 @@ export function MemberBadge({
   })
   const { notify } = useToast()
   const candidate = state === 'candidate'
+  const isAssistant = state === 'active' && career?.isAssistant === true
   const description = profile?.trim() ? profile.trim() : '尚未填写个人说明。'
   const status = candidate
     ? '待招募'
@@ -134,6 +139,7 @@ export function MemberBadge({
             <div className="oc-member-badge__name">
               <h2>{name}</h2>
               <Tag tone={tone}>{status}</Tag>
+              {isAssistant && <Tag tone="success">助理</Tag>}
             </div>
             {career && (
               <div className="oc-member-badge__affiliation">
@@ -259,17 +265,28 @@ export function MemberBadge({
                     <p>尚未加入小组</p>
                   )}
                 </div>
-                {career.isAssistant && <p>当前担任个人助理</p>}
-                <Button
-                  variant="quiet"
-                  className="oc-member-badge__discussion"
-                  disabled={!onContribution}
-                  onClick={() => {
-                    onContribution?.('discussions')
-                  }}
-                >
-                  参与讨论 · {career.discussionCount}
-                </Button>
+                <div className="oc-member-badge__career-actions">
+                  <Button
+                    variant="quiet"
+                    className="oc-member-badge__discussion"
+                    disabled={!onContribution}
+                    onClick={() => {
+                      onContribution?.('discussions')
+                    }}
+                  >
+                    参与讨论 · {career.discussionCount}
+                  </Button>
+                  {state === 'active' && onAssistantChange && (
+                    <Button
+                      variant="quiet"
+                      className="oc-member-badge__appointment"
+                      disabled={assistantPending}
+                      onClick={onAssistantChange}
+                    >
+                      {isAssistant ? '解除助理' : '设为助理'}
+                    </Button>
+                  )}
+                </div>
               </div>
             )}
             <div className="oc-member-badge__dossier">

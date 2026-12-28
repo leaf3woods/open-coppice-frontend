@@ -3,16 +3,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { Button } from '../../shared/ui/button'
-import { buttonClassName } from '../../shared/ui/button-class'
 import { Tag } from '../../shared/ui/controls'
 import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
 import { Dialog } from '../../shared/ui/overlays'
+import { useToast } from '../../shared/ui/toast-context'
 import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
 import { AgentForm } from './group-forms'
 import {
   assistantQuery,
+  appointAssistant,
   createIndependent,
   groupsKeys,
   type AgentProfile,
@@ -38,13 +39,43 @@ export function MembersPage() {
   const { session } = useSession()
   const token = session?.token ?? ''
   const client = useQueryClient()
+  const { notify } = useToast()
   const [creating, setCreating] = useState(false)
   const [contribution, setContribution] = useState<{
     id: string
     name: string
     kind: ContributionKind
   } | null>(null)
-  const owned = useQuery(memberDirectoryQuery(token))
+  const directory = memberDirectoryQuery(token)
+  const owned = useQuery(directory)
+  const current = owned.data?.find(
+    (agent) => agent.isEnabled && agent.isAssistant,
+  )
+  const [appointment, setAppointment] = useState<{
+    id: string | null
+    name: string
+    previousName: string | undefined
+  } | null>(null)
+  const appoint = useMutation({
+    retry: false,
+    mutationFn: (id: string | null) => appointAssistant(token, id),
+    onSuccess: (data) => {
+      client.setQueryData(assistantQuery(token).queryKey, data)
+      client.setQueryData(directory.queryKey, (members) =>
+        members?.map((member) => ({
+          ...member,
+          isAssistant: member.id === data.agent?.id,
+        })),
+      )
+      setAppointment(null)
+      notify({
+        text: data.agent
+          ? data.agent.name + ' 已担任助理。'
+          : '助理委任已解除。',
+      })
+      void client.invalidateQueries({ queryKey: ['workspace'] })
+    },
+  })
   const deviceQuery = trustedDevicesQuery(session?.username ?? '', token)
   const devices = useQuery(deviceQuery)
   const candidates = (devices.data ?? []).flatMap((device) =>
@@ -82,14 +113,6 @@ export function MembersPage() {
           <p>认识森林里的成员，招募新的伙伴，按需要组织协作。</p>
         </div>
         <div className="oc-group-page__actions">
-          <Link
-            className={buttonClassName('quiet')}
-            to="/members/assistant"
-            aria-label="个人助理"
-          >
-            <Icon name="user" size={16} />
-            个人助理
-          </Link>
           <Button
             icon="plus"
             onClick={() => {
@@ -184,6 +207,15 @@ export function MembersPage() {
                 onContribution={(kind) => {
                   setContribution({ id: agent.id, name: agent.name, kind })
                 }}
+                assistantPending={appoint.isPending}
+                onAssistantChange={() => {
+                  appoint.reset()
+                  setAppointment({
+                    id: agent.isAssistant ? null : agent.id,
+                    name: agent.name,
+                    previousName: current?.name,
+                  })
+                }}
                 onRetire={async () => {
                   await retireAgent(agent.id, token)
                   await Promise.all([
@@ -210,6 +242,52 @@ export function MembersPage() {
             创建独立智能体，或者在已配对设备的会话中申请加入。
           </EmptyState>
         )}
+      <Dialog
+        open={appointment !== null}
+        title={
+          appointment?.id
+            ? '设「' + appointment.name + '」为助理？'
+            : '解除「' + (appointment?.name ?? '') + '」的助理职务？'
+        }
+        description={
+          appointment?.id
+            ? appointment.previousName
+              ? '将接替「' +
+                appointment.previousName +
+                '」，原助理自动解除职务。交接工作台保持不变，原成员的身份、资料和私人记忆仍然保留。'
+              : '该成员将成为日常消息的第一位对接人，并获得交接工作台的访问权限。'
+            : '只解除助理职务，保留成员身份、资料与私人记忆。交接工作台也会保留。'
+        }
+        onClose={() => {
+          if (!appoint.isPending) setAppointment(null)
+        }}
+        actions={
+          <>
+            <Button
+              variant="quiet"
+              disabled={appoint.isPending}
+              onClick={() => {
+                setAppointment(null)
+              }}
+            >
+              取消
+            </Button>
+            <Button
+              variant={appointment?.id ? 'primary' : 'secondary'}
+              loading={appoint.isPending}
+              onClick={() => {
+                if (appointment) appoint.mutate(appointment.id)
+              }}
+            >
+              {appointment?.id ? '确认任命' : '确认解除'}
+            </Button>
+          </>
+        }
+      >
+        {appoint.isError && (
+          <RequestProblem error={appoint.error} title="未能更新助理职务" />
+        )}
+      </Dialog>
       <Dialog
         open={contribution !== null}
         size="form"

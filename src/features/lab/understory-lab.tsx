@@ -663,6 +663,7 @@ export function UnderstoryLab() {
 function LabContent() {
   const { notify } = useToast()
   const [reasoning, setReasoning] = useState('medium')
+  const [demoAssistant, setDemoAssistant] = useState(true)
   const [params] = useSearchParams()
   const { hash, key } = useLocation()
   useEffect(() => {
@@ -1138,7 +1139,7 @@ function LabContent() {
                     name: '栖枝',
                     isEnabled: true,
                     creationTime: '2026-10-24T00:00:00Z',
-                    isAssistant: false,
+                    isAssistant: demoAssistant,
                     groups: [
                       { id: 'demo', name: '知识小组', isGroupLeader: true },
                     ],
@@ -1147,6 +1148,9 @@ function LabContent() {
                     memoryCount: 23,
                     discussionCount: 9,
                     lastActivityUtc: '2026-12-24T00:00:00Z',
+                  }}
+                  onAssistantChange={() => {
+                    setDemoAssistant((value) => !value)
                   }}
                   onRetire={() => {
                     notify({ text: '这是示例退役，不会修改真实成员。' })

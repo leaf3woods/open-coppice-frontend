@@ -8,6 +8,7 @@ import { SelectField } from '../../shared/ui/select-field'
 import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
 import { KnowledgeAuthoring } from './knowledge-authoring'
+import { AssistantWorkspace } from '../discussions/assistant-workspace'
 import { IndexHeader } from './index-header'
 import { TopicsPage } from './topics-page'
 import { EntryRow, Pagination } from '../../shared/ui/navigation'
@@ -122,10 +123,13 @@ function ContentIndex({ section }: { section: Exclude<Section, 'topics'> }) {
               topics={topics.options}
             />
           ) : (
-            <Link className={buttonClassName()} to={newDiscussionHref}>
-              <Icon name="plus" size={17} />
-              <span className="oc-btn__label">发起讨论</span>
-            </Link>
+            <div className="oc-index__actions">
+              <AssistantWorkspace token={token} topicId={topicId} />
+              <Link className={buttonClassName()} to={newDiscussionHref}>
+                <Icon name="plus" size={17} />
+                <span className="oc-btn__label">发起讨论</span>
+              </Link>
+            </div>
           )
         }
       />

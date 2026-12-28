@@ -33,6 +33,9 @@ export function respond(route: Route, data: unknown, status = 200) {
 }
 
 export async function mockAuth(page: Page, token = 'test-token') {
+  await page.route('**/api/assistant-appointment', (route) =>
+    respond(route, { agent: null, topicId: null, contributorAgentIds: [] }),
+  )
   await page.route('**/api/knowledge/authoring', (route) =>
     respond(route, {
       createArticle: false,

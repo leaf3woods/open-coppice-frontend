@@ -111,13 +111,6 @@ export const routes: RouteObject[] = [
             }),
           },
           {
-            path: 'members/assistant',
-            lazy: async () => ({
-              Component: (await import('../features/groups/assistant-page'))
-                .AssistantPage,
-            }),
-          },
-          {
             path: 'groups/new',
             lazy: async () => ({
               Component: (await import('../features/groups/groups-page'))

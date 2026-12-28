@@ -9,19 +9,6 @@
   gap: 0.75rem;
 }
 
-.oc-assistant-page {
-  max-width: 54rem;
-}
-
-.oc-assistant-page .oc-agent-profile > div:last-child {
-  grid-column: 1/-1;
-  white-space: pre-wrap;
-}
-
-.oc-assistant-page .oc-agent-head {
-  margin-bottom: 1.25rem;
-}
-
 .oc-group-page__head {
   display: flex;
   flex-wrap: wrap;

@@ -26,6 +26,16 @@
   text-wrap: pretty;
 }
 
+.oc-index__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.oc-assistant-contributors {
+  display: grid;
+  gap: 0.65rem;
+}
 .oc-index__content {
   min-width: 0;
 }
