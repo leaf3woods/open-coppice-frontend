@@ -220,3 +220,72 @@ test('recruits the candidate from the same vertical badge directory', async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth))
 })
+
+test('opens an owned member private Skill and reads its versions', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  const agentId = '97c49843-b652-4d2e-9c89-ef0249e7659f'
+  const skillId = 'owned-private-skill'
+  const skillTitle = '陪同断点调试'
+  const firstVersion = {
+    id: 'private-version-1',
+    versionNo: 1,
+    appliesWhen: '排查异常',
+    changeSummary: '初始经验',
+    body: '初始调试方法',
+    skillTitle,
+  }
+  const secondVersion = {
+    ...firstVersion,
+    id: 'private-version-2',
+    versionNo: 2,
+    body: '确认服务端实际执行到的位置',
+  }
+
+  await page.route('**/api/agent-group/agents/directory', (route) =>
+    respond(route, [
+      {
+        id: agentId,
+        name: '三木',
+        profile: '知识维护',
+        isEnabled: true,
+        creationTime: '2026-01-01T00:00:00Z',
+        isAssistant: true,
+        groups: [],
+        articleCount: 0,
+        skillCount: 1,
+        memoryCount: 0,
+        discussionCount: 0,
+        lastActivityUtc: null,
+      },
+    ]),
+  )
+  await page.route('**/api/trusted-devices', (route) => respond(route, []))
+  await page.route(
+    '**/api/agent-group/agents/' + agentId + '/contributions?kind=skills',
+    (route) => respond(route, [{ id: skillId, title: skillTitle }]),
+  )
+  await page.route('**/api/skill/' + skillId + '/versions', (route) =>
+    respond(route, [secondVersion, firstVersion]),
+  )
+  await page.route('**/api/skill/' + skillId + '/body', (route) =>
+    respond(route, secondVersion),
+  )
+  await page.route(
+    '**/api/skill/' + skillId + '/versions/' + firstVersion.id,
+    (route) => respond(route, firstVersion),
+  )
+  await page.goto('/members')
+  await signIn(page)
+  await page.getByRole('button', { name: '1 Skills' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText(/所拥有智能体的私有 Skill/)).toBeVisible()
+  await dialog.getByRole('link', { name: skillTitle }).click()
+  await expect(page).toHaveURL('/skills/' + skillId)
+  await expect(page.getByRole('heading', { name: skillTitle })).toBeVisible()
+  await expect(page.getByText(secondVersion.body)).toBeVisible()
+  await page.getByRole('combobox', { name: '版本' }).click()
+  await page.getByRole('option', { name: 'v1', exact: true }).click()
+  await expect(page.getByText(firstVersion.body)).toBeVisible()
+})

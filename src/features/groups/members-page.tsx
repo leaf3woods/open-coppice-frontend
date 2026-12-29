@@ -360,7 +360,10 @@ function ContributionList({
   return (
     <div className="oc-member-contributions">
       {kind === 'skills' && (
-        <p>仅展示当前有权查看的已发布 Skill；私有 Skill 不展示内容。</p>
+        <p>
+          展示当前有权查看的已发布 Skill，包括所拥有智能体的私有
+          Skill（仅供阅读）。
+        </p>
       )}
       {query.data.length ? (
         <ul>
