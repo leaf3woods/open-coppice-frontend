@@ -120,6 +120,26 @@ function DeviceAccess({ session }: { session: Session }) {
       void client.invalidateQueries({ queryKey, exact: true })
     },
   })
+  const [adding, setAdding] = useState<string | null>(null)
+  const [selection, setSelection] = useState<Grant>({ agentId: '' })
+  const device = devices.data?.find((d) => d.id === adding && d.paired)
+  const available = (options.data ?? []).filter(
+    (a) => !device?.agents.some((g) => g.agentId === a.id),
+  )
+  const selectedAgent = available.find((a) => a.id === selection.agentId)
+  const add = useMutation({
+    retry: false,
+    networkMode: 'always',
+    mutationFn: ({ id, grant }: { id: string; grant: Grant }) =>
+      readApi<Grant>(endpoint + '/' + encodeURIComponent(id) + '/agents', {
+        token,
+        body: grant,
+      }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey, exact: true })
+      setAdding(null)
+    },
+  })
   const labels = new Map(options.data?.map((agent) => [agent.id, agent.name]))
   return (
     <section className="oc-page-frame oc-group-page oc-devices">
@@ -339,6 +359,20 @@ function DeviceAccess({ session }: { session: Session }) {
                     撤销设备
                   </Button>
                 </header>
+                {d.paired && (
+                  <Button
+                    variant="quiet"
+                    disabled={d.agents.length >= 32}
+                    onClick={() => {
+                      add.reset()
+                      setSelection({ agentId: '' })
+                      setAdding(d.id)
+                      void options.refetch()
+                    }}
+                  >
+                    {d.agents.length >= 32 ? '授权已满（32）' : '添加智能体'}
+                  </Button>
+                )}
                 {d.pending && (
                   <div>
                     <h4>申请加入 · {d.pending.name}</h4>
@@ -378,6 +412,100 @@ function DeviceAccess({ session }: { session: Session }) {
           )}
         </section>
       </div>
+      <Dialog
+        open={adding !== null}
+        title="添加智能体"
+        description={
+          device
+            ? '允许「' + device.name + '」使用所选智能体的身份，无需重新配对。'
+            : '设备已失效，请刷新列表。'
+        }
+        onClose={() => {
+          if (!add.isPending) setAdding(null)
+        }}
+        actions={
+          <>
+            <Button
+              variant="quiet"
+              disabled={add.isPending}
+              onClick={() => {
+                setAdding(null)
+              }}
+            >
+              取消
+            </Button>
+            <Button
+              loading={add.isPending}
+              disabled={
+                !device ||
+                !selectedAgent ||
+                options.isError ||
+                options.isFetching ||
+                device.agents.length >= 32
+              }
+              onClick={() => {
+                if (device && selectedAgent)
+                  add.mutate({ id: device.id, grant: selection })
+              }}
+            >
+              确认授权
+            </Button>
+          </>
+        }
+      >
+        {device &&
+          (options.isError ? (
+            <RequestProblem error={options.error} />
+          ) : available.length ? (
+            <>
+              <SelectField
+                id="additional-agent"
+                label="选择智能体"
+                value={selectedAgent?.id ?? ''}
+                disabled={add.isPending}
+                options={[
+                  { value: '', label: '请选择智能体' },
+                  ...available.map((a) => ({ value: a.id, label: a.name })),
+                ]}
+                onChange={(agentId) => {
+                  add.reset()
+                  setSelection({ agentId })
+                }}
+              />
+              {selectedAgent?.groups.length === 1 && (
+                <p>授权小组：{selectedAgent.groups[0]?.name}</p>
+              )}
+              {selectedAgent && selectedAgent.groups.length > 1 && (
+                <SelectField
+                  id="additional-group"
+                  label="授权小组"
+                  value={selection.groupId ?? ''}
+                  disabled={add.isPending}
+                  options={[
+                    { value: '', label: '不指定小组' },
+                    ...selectedAgent.groups.map((g) => ({
+                      value: g.id,
+                      label: g.name,
+                    })),
+                  ]}
+                  onChange={(groupId) => {
+                    setSelection({
+                      agentId: selectedAgent.id,
+                      groupId: groupId || null,
+                    })
+                  }}
+                />
+              )}
+            </>
+          ) : (
+            <p>
+              {options.isFetching
+                ? '正在读取智能体…'
+                : '没有可追加授权的智能体。'}
+            </p>
+          ))}
+        {add.isError && <RequestProblem error={add.error} />}
+      </Dialog>
       <Dialog
         open={target !== null}
         onClose={() => {

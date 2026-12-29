@@ -123,3 +123,50 @@ test('CLI pairing link focuses the form after login without granting access', as
   await page.getByRole('button', { name: '生成配对码' }).click()
   await expect(page.getByLabel('一次性配对码')).toHaveValue('empty-code')
 })
+
+test('adds an existing agent to a paired device without replacing its grants', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  const grants = [{ agentId: 'a' }]
+  await page.route('**/api/trusted-devices/options', (route) =>
+    respond(route, [
+      { id: 'a', name: '三木', groups: [], isAssistant: true, groupName: null },
+      {
+        id: 'b',
+        name: '小林',
+        groups: [{ id: 'rwc', name: 'RWC' }],
+        isAssistant: false,
+        groupName: 'RWC',
+      },
+    ]),
+  )
+  await page.route('**/api/trusted-devices', (route) =>
+    respond(route, [
+      {
+        id: 'd',
+        name: '开发机',
+        paired: true,
+        expiresUtc: '2030-01-01T00:00:00Z',
+        agents: grants,
+      },
+    ]),
+  )
+  await page.route('**/api/trusted-devices/d/agents', (route) => {
+    expect(route.request().method()).toBe('POST')
+    expect(route.request().postDataJSON()).toEqual({ agentId: 'b' })
+    grants.push({ agentId: 'b' })
+    return respond(route, { agentId: 'b', groupId: 'rwc' })
+  })
+  await page.goto('/account/devices')
+  await signIn(page)
+  await page.getByRole('button', { name: '添加智能体' }).click()
+  await expect(page.getByRole('button', { name: '确认授权' })).toBeDisabled()
+  await choose(page, '选择智能体', '小林')
+  await expect(page.getByText('授权小组：RWC')).toBeVisible()
+  await page.getByRole('button', { name: '确认授权' }).click()
+  for (const name of ['三木', '小林'])
+    await expect(
+      page.getByRole('button', { name: '移除授权：' + name }),
+    ).toBeVisible()
+})
