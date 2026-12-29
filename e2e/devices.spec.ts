@@ -76,7 +76,7 @@ test('pairs one device with selected identities, then removes just one grant', a
   await page.getByRole('button', { name: '生成配对码' }).click()
   await expect(page.getByLabel('一次性配对码')).toHaveValue('fixture-only-code')
   await expect(page.getByRole('button', { name: '复制配对码' })).toBeVisible()
-  await expect(page.getByText('coppice device pair')).toBeVisible()
+  await expect(page.getByText('coppice login')).toBeVisible()
   await page.getByRole('button', { name: '完成，隐藏配对码' }).click()
   await expect(page.getByLabel('一次性配对码')).toHaveCount(0)
   await page.getByRole('button', { name: '移除授权：审校' }).click()

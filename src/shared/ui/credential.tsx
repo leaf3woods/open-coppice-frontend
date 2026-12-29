@@ -83,7 +83,7 @@ export function CredentialField({
         <Tag tone="quiet">仅显示一次</Tag>
       </div>
       <p className="oc-field__hint">
-        在可信终端运行 <code>coppice device pair</code>
+        在可信终端运行 <code>coppice login</code>
         ，按提示粘贴配对码。不要发给对话或放进命令参数。
       </p>
       {copyState === 'failed' && (

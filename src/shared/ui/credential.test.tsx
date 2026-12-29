@@ -28,6 +28,6 @@ describe('CredentialField', () => {
     })
     expect(screen.getByText('配对码已复制到剪贴板。')).toBeInTheDocument()
     expect(screen.getByText('仅显示一次')).toBeInTheDocument()
-    expect(screen.getByText('coppice device pair')).toBeInTheDocument()
+    expect(screen.getByText('coppice login')).toBeInTheDocument()
   })
 })
