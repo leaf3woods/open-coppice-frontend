@@ -192,6 +192,47 @@ test('keeps six sections reachable from a single responsive nav with a current d
   await expect(page).toHaveURL('/')
 })
 
+test('topic search ranks complete aliases before partial and description matches', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  const items = [
+    {
+      id: 'description',
+      name: 'A description',
+      code: 'description',
+      parentId: null,
+      description: 'Pagination',
+      aliases: [],
+    },
+    {
+      id: 'partial',
+      name: 'B partial',
+      code: 'partial',
+      parentId: null,
+      description: 'Other',
+      aliases: ['PaginationDto'],
+    },
+    {
+      id: 'exact',
+      name: 'Z exact',
+      code: 'exact',
+      parentId: null,
+      description: 'Other',
+      aliases: ['Pagination', '分页查询'],
+    },
+  ]
+  await page.route('**/api/forum/topic/tree', (route) =>
+    respond(route, { canManage: false, items }),
+  )
+  await page.goto('/topics?q=PAGINATION')
+  await signIn(page)
+  const rows = page.locator('.oc-topic-grid > li h2')
+  await expect(rows).toHaveText(['Z exact', 'B partial', 'A description'])
+  await page.goto('/topics?q=' + encodeURIComponent('分页'))
+  await expect(rows).toHaveText(['Z exact'])
+})
+
 test('a manager creates a nested topic and moves it to the root', async ({
   page,
 }) => {
@@ -222,6 +263,7 @@ test('a manager creates a nested topic and moves it to the root', async ({
       name: '研发',
       codeSegment: 'dev',
       description: '知识',
+      aliases: ['Development', 'Engineering'],
       parentId: 'parent',
     })
     child = {
@@ -230,8 +272,18 @@ test('a manager creates a nested topic and moves it to the root', async ({
       code: 'work.dev',
       parentId: 'parent',
       description: '知识',
-      aliases: [],
+      aliases: ['Development', 'Engineering'],
     }
+    return respond(route, child)
+  })
+  await page.route('**/api/forum/topic/child', (route) => {
+    expect(route.request().postDataJSON()).toEqual({
+      name: '研发',
+      description: '知识',
+      aliases: ['Programming'],
+    })
+    if (!child) throw new Error('Missing topic')
+    child = { ...child, aliases: ['Programming'] }
     return respond(route, child)
   })
   await page.route('**/api/forum/topic/child/move', (route) => {
@@ -246,8 +298,15 @@ test('a manager creates a nested topic and moves it to the root', async ({
   await page.getByLabel('主题名称').fill('研发')
   await page.getByLabel('当前层标识').fill('dev')
   await page.getByLabel('主题说明').fill('知识')
+  await page.getByLabel('别名').fill('Development\nEngineering')
   await page.getByRole('button', { name: '创建主题' }).click()
   await expect(page.getByText('work.dev', { exact: true })).toBeVisible()
+  await expect(page.getByText('别名 · Development · Engineering')).toBeVisible()
+  await page.getByRole('button', { name: '编辑主题' }).click()
+  await expect(page.getByLabel('别名')).toHaveValue('Development\nEngineering')
+  await page.getByLabel('别名').fill('Programming')
+  await page.getByRole('button', { name: '保存主题' }).click()
+  await expect(page.getByText('别名 · Programming')).toBeVisible()
   await page.getByRole('button', { name: '移动主题' }).click()
   await choose(page, '父主题', '根层级')
   await page.getByRole('button', { name: '确认移动' }).click()
