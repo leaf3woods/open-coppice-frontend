@@ -110,3 +110,29 @@
     max-height: 40dvh;
   }
 }
+
+.oc-chat__search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem;
+  align-items: end;
+  margin-top: 1rem;
+}
+.oc-chat__main form {
+  display: grid;
+  gap: 0.45rem;
+}
+.oc-chat__main form > .oc-btn {
+  justify-self: start;
+}
+.oc-chat__continue {
+  font-size: 0.87rem;
+  color: var(--u-link);
+}
+.oc-chat__log article[data-role='context'] {
+  border-left: 2px solid var(--u-copper);
+  padding-left: 1rem;
+  color: var(--u-ink-soft);
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+}

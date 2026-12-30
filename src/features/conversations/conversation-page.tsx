@@ -5,7 +5,7 @@ import { readApi, errorMessage } from '../../shared/api'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { Button } from '../../shared/ui/button'
 import { buttonClassName } from '../../shared/ui/button-class'
-import { TextAreaField } from '../../shared/ui/fields'
+import { TextAreaField, TextField } from '../../shared/ui/fields'
 import { Alert, SkeletonRows } from '../../shared/ui/feedback'
 import { Markdown } from '../../shared/ui/markdown'
 import { Pagination } from '../../shared/ui/navigation'
@@ -33,7 +33,7 @@ interface View {
   interrupted: boolean
   messages: {
     position: number
-    role: 'assistant' | 'user' | 'notice'
+    role: 'assistant' | 'user' | 'notice' | 'context'
     body: string
     sentUtc: string
   }[]
@@ -51,15 +51,32 @@ function stamp(utc: string) {
 export function ConversationPage() {
   const { session } = useSession()
   const { id } = useParams()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const [keyword, setKeyword] = useState('')
+  const [query, setQuery] = useState('')
+  const from = id ? null : params.get('from')
+  const source = useQuery({
+    queryKey: ['workspace', 'conversation', from],
+    enabled: Boolean(from),
+    queryFn: ({ signal }) =>
+      readApi<View>('conversations/' + encodeURIComponent(from ?? ''), {
+        token: session?.token ?? '',
+        signal,
+      }),
+  })
+
   const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1)
   const token = session?.token ?? ''
   useDocumentTitle('个人对话')
-  const index = useQuery({
-    queryKey: ['workspace', 'conversations', page],
+  const index = useQuery<Index>({
+    queryKey: ['workspace', 'conversations', page, query],
+    placeholderData: (previous) => previous,
     queryFn: ({ signal }) =>
       readApi<Index>(
-        'conversations?pageSize=12&pageIndex=' + String(page - 1),
+        'conversations?pageSize=12&pageIndex=' +
+          String(page - 1) +
+          '&keyword=' +
+          encodeURIComponent(query),
         { token, signal },
       ),
   })
@@ -73,13 +90,48 @@ export function ConversationPage() {
       />
     )
   if (!index.data) return <SkeletonRows label="读取对话…" rows={3} />
+  if (from && source.isError) return <RequestProblem error={source.error} />
+  if (from && !source.data)
+    return <SkeletonRows label="读取接续背景…" rows={2} />
+  if (from && source.data?.conversation.assistantId !== index.data.assistantId)
+    return (
+      <p>
+        仅能在同一位助理的对话中接续。<Link to="/conversations">返回对话</Link>
+      </p>
+    )
   return (
     <section className="oc-page-frame oc-chat">
       <aside>
         <Link to="/conversations" className={buttonClassName('secondary')}>
           ＋ 新对话
         </Link>
-        <h2>最近对话</h2>
+        <form
+          className="oc-chat__search"
+          onSubmit={(event) => {
+            event.preventDefault()
+            setQuery(keyword.trim())
+            const next = new URLSearchParams(params)
+            next.delete('page')
+            setParams(next)
+          }}
+        >
+          <TextField
+            id="search-chat"
+            name="keyword"
+            type="search"
+            label="查找历史消息"
+            optional
+            maxLength={120}
+            value={keyword}
+            onChange={(e) => {
+              setKeyword(e.target.value)
+            }}
+          />
+          <Button variant="secondary" type="submit">
+            搜索
+          </Button>
+        </form>
+        <h2>{query ? '搜索结果' : '最近对话'}</h2>
         <nav aria-label="最近对话">
           {index.data.items.content.map((item) => (
             <Link
@@ -95,25 +147,55 @@ export function ConversationPage() {
           ))}
         </nav>
         {!index.data.items.content.length && (
-          <p>发送第一条消息后，对话会保存在这里。</p>
+          <p>
+            {query
+              ? '没有匹配的对话。'
+              : '发送第一条消息后，对话会保存在这里。'}
+          </p>
         )}
         <Pagination
           page={page}
           pages={index.data.items.totalPages}
           label="对话分页"
-          href={(p) => '?page=' + String(p)}
+          href={(p) => {
+            const next = new URLSearchParams(params)
+            next.set('page', String(p))
+            return '?' + next.toString()
+          }}
         />
       </aside>
-      <Chat key={id ?? 'new'} id={id} index={index.data} token={token} />
+      <Chat
+        key={id ?? 'new:' + (from ?? '')}
+        source={from ? source.data : undefined}
+        id={id}
+        index={index.data}
+        token={token}
+      />
     </section>
   )
 }
 
+function handoff(view: View) {
+  const note = view.messages.filter((m) => m.role === 'context').at(-1)?.body
+  if (note) return note
+  const recent = view.messages
+    .filter((m) => m.role === 'user' || m.role === 'assistant')
+    .slice(-4)
+  return [
+    '原对话：' + view.conversation.title,
+    ...recent.map(
+      (m) => (m.role === 'user' ? '用户：' : '助理：') + m.body.slice(0, 1800),
+    ),
+  ].join('\n\n')
+}
+
 function Chat({
+  source,
   id,
   index,
   token,
 }: {
+  source: View | undefined
   id: string | undefined
   index: Index
   token: string
@@ -121,6 +203,10 @@ function Chat({
   const navigate = useNavigate()
   const client = useQueryClient()
   const [body, setBody] = useState('')
+  const [draft, setDraft] = useState<string | undefined>(() =>
+    source ? handoff(source) : undefined,
+  )
+  const [show, setShow] = useState(Boolean(source))
   const [newId] = useState(() => crypto.randomUUID())
   const target = id ?? newId
   const key = ['workspace', 'conversation', target]
@@ -133,6 +219,9 @@ function Chat({
     refetchInterval: (q) => (q.state.data?.busy ? 2000 : false),
   })
   const data = chat.data
+  const saved =
+    data?.messages.filter((m) => m.role === 'context').at(-1)?.body ?? ''
+  const notes = draft ?? saved
   const name = data?.conversation.assistantName ?? index.assistantName
   const sending = useMutation({
     mutationFn: (value: string) =>
@@ -140,6 +229,7 @@ function Chat({
         token,
         body: {
           body: value,
+          context: draft,
           assistantId: index.assistantId,
           revision: data?.revision ?? 0,
         },
@@ -175,6 +265,16 @@ function Chat({
         <h1>
           {data?.conversation.title ?? (name ? '和' + name + '聊聊' : '新对话')}
         </h1>
+        {id &&
+          data?.conversation.assistantId === index.assistantId &&
+          !pending && (
+            <Link
+              className="oc-chat__continue"
+              to={'/conversations?from=' + id}
+            >
+              带着背景另开对话 ↗
+            </Link>
+          )}
       </header>
       <div ref={log} className="oc-chat__log" role="log" aria-label="对话消息">
         {!id && !sending.isPending && index.assistantId && (
@@ -187,13 +287,15 @@ function Chat({
                 ? '你'
                 : m.role === 'notice'
                   ? '系统提示'
-                  : name}{' '}
+                  : m.role === 'context'
+                    ? '你更新了接续背景'
+                    : name}{' '}
               · <time dateTime={m.sentUtc}>{stamp(m.sentUtc)}</time>
             </small>
             {m.role === 'assistant' ? (
               <Markdown source={m.body} />
             ) : (
-              <p>{m.body}</p>
+              <p>{m.body || '已清空'}</p>
             )}
           </article>
         ))}
@@ -231,6 +333,8 @@ function Chat({
               onSuccess: (view) => {
                 client.setQueryData(key, view)
                 setBody('')
+                setDraft(undefined)
+                setShow(false)
                 if (!id)
                   void navigate('/conversations/' + target, { replace: true })
               },
@@ -241,6 +345,35 @@ function Chat({
             <Alert title="请核对最新对话后再发送">
               {errorMessage(sending.error)}
             </Alert>
+          )}
+          <Button
+            aria-expanded={show}
+            variant="quiet"
+            onClick={() => {
+              setShow(!show)
+            }}
+          >
+            {show ? '收起接续背景' : notes ? '查看接续背景' : '添加接续背景'}
+          </Button>
+          {show && (
+            <TextAreaField
+              id="handoff"
+              name="handoff"
+              optional
+              label="接续背景"
+              hint={
+                source
+                  ? '仅带入下方文字。核对目标、决定和未决问题后，随第一条消息保存。'
+                  : '记录已确认的目标与决定。随下一条消息保存，清空可停止带入。'
+              }
+              rows={5}
+              maxLength={8000}
+              value={notes}
+              disabled={pending}
+              onChange={(e) => {
+                setDraft(e.target.value)
+              }}
+            />
           )}
           <TextAreaField
             name="message"
