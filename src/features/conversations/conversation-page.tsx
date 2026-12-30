@@ -14,15 +14,17 @@ import { RequestProblem } from '../session/session-problem'
 import './conversation.css'
 
 interface Summary {
+  isDirect: boolean
   id: string
   title: string
-  assistantId: string
-  assistantName: string
+  agentId: string
+  agentName: string
   updatedUtc: string
 }
 interface Index {
-  assistantId?: string
-  assistantName?: string
+  isDirect: boolean
+  agentId?: string
+  agentName?: string
   canSend: boolean
   items: { content: Summary[]; totalPages: number }
 }
@@ -52,6 +54,10 @@ export function ConversationPage() {
   const { session } = useSession()
   const { id } = useParams()
   const [params, setParams] = useSearchParams()
+  const member = params.get('agentId')
+  const destination = member
+    ? '/conversations?agentId=' + encodeURIComponent(member)
+    : '/conversations'
   const [keyword, setKeyword] = useState('')
   const [query, setQuery] = useState('')
   const from = id ? null : params.get('from')
@@ -69,14 +75,16 @@ export function ConversationPage() {
   const token = session?.token ?? ''
   useDocumentTitle('个人对话')
   const index = useQuery<Index>({
-    queryKey: ['workspace', 'conversations', page, query],
-    placeholderData: (previous) => previous,
+    queryKey: ['workspace', 'conversations', member, page, query],
+    placeholderData: (previous, prev) =>
+      prev?.queryKey[2] === member ? previous : undefined,
     queryFn: ({ signal }) =>
       readApi<Index>(
         'conversations?pageSize=12&pageIndex=' +
           String(page - 1) +
           '&keyword=' +
-          encodeURIComponent(query),
+          encodeURIComponent(query) +
+          (member ? '&agentId=' + encodeURIComponent(member) : ''),
         { token, signal },
       ),
   })
@@ -93,16 +101,20 @@ export function ConversationPage() {
   if (from && source.isError) return <RequestProblem error={source.error} />
   if (from && !source.data)
     return <SkeletonRows label="读取接续背景…" rows={2} />
-  if (from && source.data?.conversation.assistantId !== index.data.assistantId)
+  if (
+    from &&
+    (source.data?.conversation.agentId !== index.data.agentId ||
+      source.data?.conversation.isDirect !== index.data.isDirect)
+  )
     return (
       <p>
-        仅能在同一位助理的对话中接续。<Link to="/conversations">返回对话</Link>
+        仅能在同一位成员的对话中接续。<Link to="/conversations">返回对话</Link>
       </p>
     )
   return (
     <section className="oc-page-frame oc-chat">
       <aside>
-        <Link to="/conversations" className={buttonClassName('secondary')}>
+        <Link to={destination} className={buttonClassName('secondary')}>
           ＋ 新对话
         </Link>
         <form
@@ -131,17 +143,29 @@ export function ConversationPage() {
             搜索
           </Button>
         </form>
+        {member && (
+          <Link className="oc-chat__continue" to="/conversations">
+            全部对话
+          </Link>
+        )}
         <h2>{query ? '搜索结果' : '最近对话'}</h2>
         <nav aria-label="最近对话">
           {index.data.items.content.map((item) => (
             <Link
               key={item.id}
               aria-current={id === item.id ? 'page' : undefined}
-              to={'/conversations/' + item.id + '?page=' + String(page)}
+              to={
+                '/conversations/' +
+                item.id +
+                '?agentId=' +
+                item.agentId +
+                '&page=' +
+                String(page)
+              }
             >
               <strong>{item.title}</strong>
               <small>
-                {item.assistantName} · {stamp(item.updatedUtc)}
+                {item.agentName} · {stamp(item.updatedUtc)}
               </small>
             </Link>
           ))}
@@ -165,7 +189,7 @@ export function ConversationPage() {
         />
       </aside>
       <Chat
-        key={id ?? 'new:' + (from ?? '')}
+        key={id ?? 'new:' + (from ?? '') + ':' + (member ?? '')}
         source={from ? source.data : undefined}
         id={id}
         index={index.data}
@@ -175,18 +199,41 @@ export function ConversationPage() {
   )
 }
 
+const handoffLimit = 8000
+
+function clip(text: string, limit: number) {
+  if (text.length <= limit) return text
+  return text.slice(0, limit).replace(/[\uD800-\uDBFF]$/u, '')
+}
+
 function handoff(view: View) {
-  const note = view.messages.filter((m) => m.role === 'context').at(-1)?.body
-  if (note) return note
+  const note = view.messages.filter((m) => m.role === 'context').at(-1)
+  const noteBody = note?.body ?? ''
+  const seed = clip(
+    noteBody.length > 0 ? noteBody : '原对话：' + view.conversation.title,
+    handoffLimit,
+  )
+  // Keep confirmed notes, then offer later messages for review rather than
+  // silently treating the previous handoff as the latest conversation state.
   const recent = view.messages
-    .filter((m) => m.role === 'user' || m.role === 'assistant')
+    .filter(
+      (m) =>
+        m.position > (note?.position ?? 0) &&
+        (m.role === 'user' || m.role === 'assistant'),
+    )
     .slice(-4)
-  return [
-    '原对话：' + view.conversation.title,
-    ...recent.map(
-      (m) => (m.role === 'user' ? '用户：' : '助理：') + m.body.slice(0, 1800),
-    ),
-  ].join('\n\n')
+  const heading = '\n\n近期原始消息（待核对，非已确认决定）：'
+  let remaining = handoffLimit - seed.length - heading.length
+  const entries: string[] = []
+  for (const message of recent.reverse()) {
+    const prefix = '\n\n' + (message.role === 'user' ? '用户：' : '成员：')
+    if (remaining <= prefix.length) break
+    const entry =
+      prefix + clip(message.body, Math.min(1800, remaining - prefix.length))
+    entries.unshift(entry)
+    remaining -= entry.length
+  }
+  return seed + (entries.length ? heading + entries.join('') : '')
 }
 
 function Chat({
@@ -222,7 +269,8 @@ function Chat({
   const saved =
     data?.messages.filter((m) => m.role === 'context').at(-1)?.body ?? ''
   const notes = draft ?? saved
-  const name = data?.conversation.assistantName ?? index.assistantName
+  const sameRole = data?.conversation.isDirect === index.isDirect
+  const name = data?.conversation.agentName ?? index.agentName
   const sending = useMutation({
     mutationFn: (value: string) =>
       readApi<View>('conversations/' + target + '/messages', {
@@ -230,7 +278,8 @@ function Chat({
         body: {
           body: value,
           context: draft,
-          assistantId: index.assistantId,
+          agentId: index.agentId,
+          isDirect: index.isDirect,
           revision: data?.revision ?? 0,
         },
       }),
@@ -261,23 +310,34 @@ function Chat({
   return (
     <div className="oc-chat__main">
       <header>
-        <small>个人助理 · 私人对话</small>
+        <small>
+          {name ?? '成员'} ·{' '}
+          {(data?.conversation.isDirect ?? index.isDirect)
+            ? '成员私聊'
+            : '个人助理'}
+        </small>
         <h1>
           {data?.conversation.title ?? (name ? '和' + name + '聊聊' : '新对话')}
         </h1>
         {id &&
-          data?.conversation.assistantId === index.assistantId &&
+          sameRole &&
+          data.conversation.agentId === index.agentId &&
           !pending && (
             <Link
               className="oc-chat__continue"
-              to={'/conversations?from=' + id}
+              to={
+                '/conversations?from=' +
+                id +
+                '&agentId=' +
+                data.conversation.agentId
+              }
             >
               带着背景另开对话 ↗
             </Link>
           )}
       </header>
       <div ref={log} className="oc-chat__log" role="log" aria-label="对话消息">
-        {!id && !sending.isPending && index.assistantId && (
+        {!id && !sending.isPending && index.agentId && (
           <p>从一个想法开始。你可以随时回来，接着这段对话聊下去。</p>
         )}
         {data?.messages.map((m) => (
@@ -312,13 +372,15 @@ function Chat({
           </Alert>
         )}
       </div>
-      {!index.assistantId ? (
+      {!index.agentId ? (
         <p>
-          请先到<Link to="/members">成员</Link>页面委任个人助理。
+          {index.isDirect ? '成员当前不可用。' : '尚未委任个人助理。'}
+          <Link to="/members">前往成员页</Link>
         </p>
-      ) : data && data.conversation.assistantId !== index.assistantId ? (
+      ) : data && (!sameRole || data.conversation.agentId !== index.agentId) ? (
         <p>
-          助理已换任，这段对话仅供查阅。
+          {data.conversation.isDirect ? '成员职责已变化' : '助理已换任'}
+          ，这段对话仅供查阅。
           <Link to="/conversations">开始新对话</Link>
         </p>
       ) : !index.canSend ? (
@@ -336,7 +398,13 @@ function Chat({
                 setDraft(undefined)
                 setShow(false)
                 if (!id)
-                  void navigate('/conversations/' + target, { replace: true })
+                  void navigate(
+                    '/conversations/' +
+                      target +
+                      '?agentId=' +
+                      view.conversation.agentId,
+                    { replace: true },
+                  )
               },
             })
           }}
