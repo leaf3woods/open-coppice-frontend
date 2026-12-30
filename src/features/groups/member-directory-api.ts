@@ -5,6 +5,7 @@ import { groupsKeys, type AgentSummary } from './groups-api'
 export interface MemberDirectoryEntry extends AgentSummary {
   creationTime: string
   isAssistant: boolean
+  isPinned: boolean
   groups: { id: string; name: string; isGroupLeader: boolean }[]
   articleCount: number
   skillCount: number
@@ -51,4 +52,15 @@ export function memberContributionsQuery(
 
 export function retireAgent(agentId: string, token: string) {
   return postApi('agent/' + encodeURIComponent(agentId) + '/retire', token)
+}
+
+export function setMemberPin(
+  agentId: string,
+  isPinned: boolean,
+  token: string,
+) {
+  return readApi<boolean>(
+    'agent-group/agents/' + encodeURIComponent(agentId) + '/pin',
+    { token, method: 'PUT', body: { isPinned } },
+  )
 }

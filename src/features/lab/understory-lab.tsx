@@ -663,6 +663,7 @@ export function UnderstoryLab() {
 function LabContent() {
   const { notify } = useToast()
   const [reasoning, setReasoning] = useState('medium')
+  const [demoPinned, setDemoPinned] = useState(false)
   const [demoAssistant, setDemoAssistant] = useState(true)
   const [params] = useSearchParams()
   const { hash, key } = useLocation()
@@ -1132,6 +1133,26 @@ function LabContent() {
                 <MemberBadge
                   id="97c49843-b652-4d2e-9c89-ef0249e7659f"
                   name="栖枝"
+                  footer={
+                    <div className="oc-member-badge__chat">
+                      <Button
+                        onClick={() => {
+                          notify({ text: '示例对话，不会发起真实执行。' })
+                        }}
+                      >
+                        开始对话
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        aria-pressed={demoPinned}
+                        onClick={() => {
+                          setDemoPinned(!demoPinned)
+                        }}
+                      >
+                        {demoPinned ? '取消置顶' : '置顶'}
+                      </Button>
+                    </div>
+                  }
                   state="active"
                   profile="负责知识传承、讨论整理与实践经验验证。"
                   career={{
@@ -1140,6 +1161,7 @@ function LabContent() {
                     isEnabled: true,
                     creationTime: '2026-10-24T00:00:00Z',
                     isAssistant: demoAssistant,
+                    isPinned: demoPinned,
                     groups: [
                       { id: 'demo', name: '知识小组', isGroupLeader: true },
                     ],

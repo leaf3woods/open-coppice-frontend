@@ -23,6 +23,7 @@ interface MemberBadgeProps {
   onRetire?: () => void | Promise<void>
   onAssistantChange?: () => void
   assistantPending?: boolean
+  face?: { flipped: boolean; toggle: () => void }
 }
 
 const dateFormatter = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' })
@@ -55,8 +56,14 @@ export function MemberBadge({
   onRetire,
   onAssistantChange,
   assistantPending,
+  face,
 }: MemberBadgeProps) {
-  const [flipped, setFlipped] = useState(false)
+  const [localFlip, setLocalFlip] = useState(false)
+  const flipped = face?.flipped ?? localFlip
+  function flip() {
+    if (face) face.toggle()
+    else setLocalFlip((value) => !value)
+  }
   const [retiring, setRetiring] = useState(false)
   const [readingProfile, setReadingProfile] = useState(false)
   const retire = useMutation({
@@ -107,7 +114,7 @@ export function MemberBadge({
           if (event.target !== event.currentTarget) return
           if (event.key !== 'Enter' && event.key !== ' ') return
           event.preventDefault()
-          setFlipped((value) => !value)
+          flip()
         }}
         onClick={(event) => {
           if (!(event.target instanceof Element)) return
@@ -118,7 +125,7 @@ export function MemberBadge({
           )
             return
           if (window.getSelection()?.toString()) return
-          setFlipped((value) => !value)
+          flip()
         }}
       >
         <div
@@ -140,6 +147,10 @@ export function MemberBadge({
               <h2>{name}</h2>
               <Tag tone={tone}>{status}</Tag>
               {isAssistant && <Tag tone="success">助理</Tag>}
+              {state === 'active' &&
+                career?.groups.some((g) => g.isGroupLeader) && (
+                  <Tag tone="leader">组长</Tag>
+                )}
             </div>
             {career && (
               <div className="oc-member-badge__affiliation">

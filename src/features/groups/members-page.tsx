@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useDocumentTitle } from '../../shared/use-document-title'
+import { buttonClassName } from '../../shared/ui/button-class'
 import { Button } from '../../shared/ui/button'
 import { Tag } from '../../shared/ui/controls'
 import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
@@ -23,6 +24,8 @@ import './groups.css'
 import { MemberBadge } from './member-badge'
 import {
   memberDirectoryQuery,
+  setMemberPin,
+  type MemberDirectoryEntry,
   memberContributionsQuery,
   retireAgent,
   type ContributionKind,
@@ -40,6 +43,7 @@ export function MembersPage() {
   const token = session?.token ?? ''
   const client = useQueryClient()
   const { notify } = useToast()
+  const [faces, setFaces] = useState<Record<string, boolean>>({})
   const [creating, setCreating] = useState(false)
   const [contribution, setContribution] = useState<{
     id: string
@@ -48,6 +52,34 @@ export function MembersPage() {
   } | null>(null)
   const directory = memberDirectoryQuery(token)
   const owned = useQuery(directory)
+  const pin = useMutation({
+    mutationFn: (agent: MemberDirectoryEntry) =>
+      setMemberPin(agent.id, !agent.isPinned, token),
+    onSuccess: () => client.invalidateQueries({ queryKey: directory.queryKey }),
+  })
+  const priority = (agent: MemberDirectoryEntry) =>
+    !agent.isEnabled
+      ? 3
+      : agent.isAssistant
+        ? 0
+        : agent.groups.some((group) => group.isGroupLeader)
+          ? 1
+          : agent.isPinned
+            ? 2
+            : 3
+  const members = owned.data ?? []
+  const sections = [
+    {
+      title: '助理、组长与置顶成员',
+      items: members
+        .filter((agent) => priority(agent) < 3)
+        .sort((a, b) => priority(a) - priority(b)),
+    },
+    {
+      title: '其他成员',
+      items: members.filter((agent) => priority(agent) === 3),
+    },
+  ]
   const current = owned.data?.find(
     (agent) => agent.isEnabled && agent.isAssistant,
   )
@@ -110,7 +142,7 @@ export function MembersPage() {
       <header className="oc-group-page__head">
         <div>
           <h1>成员</h1>
-          <p>认识森林里的成员，招募新的伙伴，按需要组织协作。</p>
+          <p>选择一位成员开始对话，或将常用成员置顶。</p>
         </div>
         <div className="oc-group-page__actions">
           <Button
@@ -148,91 +180,147 @@ export function MembersPage() {
       {(owned.isPending || devices.isPending) && (
         <SkeletonRows label="正在读取成员和招募申请…" rows={2} />
       )}
-      {(candidates.length > 0 || !!owned.data?.length) && (
-        <ul className="oc-member-badges" aria-label="成员工牌">
-          {candidates.map(({ device, proposal }) => (
-            <li key={'candidate-' + proposal.id}>
-              <MemberBadge
-                name={proposal.name}
-                id={proposal.id}
-                profile={proposal.profile}
-                state="candidate"
-                footer={
-                  <>
-                    <span>来自 {device.name} · 招募后允许该设备使用此成员</span>
-                    <div className="oc-member-badge__actions">
-                      <Button
-                        onClick={() => {
-                          decide.mutate({
-                            deviceId: device.id,
-                            requestId: proposal.id,
-                            approve: true,
-                          })
-                        }}
-                        disabled={decide.isPending}
-                        loading={
-                          decide.isPending &&
-                          decide.variables.requestId === proposal.id &&
-                          decide.variables.approve
-                        }
-                      >
-                        招募
-                      </Button>
-                      <Button
-                        variant="quiet"
-                        disabled={decide.isPending}
-                        onClick={() => {
-                          decide.mutate({
-                            deviceId: device.id,
-                            requestId: proposal.id,
-                            approve: false,
-                          })
-                        }}
-                      >
-                        拒绝
-                      </Button>
-                    </div>
-                  </>
-                }
-              />
-            </li>
-          ))}
-          {owned.data?.map((agent) => (
-            <li key={'member-' + agent.id}>
-              <MemberBadge
-                name={agent.name}
-                id={agent.id}
-                profile={agent.profile ?? null}
-                career={agent}
-                onContribution={(kind) => {
-                  setContribution({ id: agent.id, name: agent.name, kind })
-                }}
-                assistantPending={appoint.isPending}
-                onAssistantChange={() => {
-                  appoint.reset()
-                  setAppointment({
-                    id: agent.isAssistant ? null : agent.id,
-                    name: agent.name,
-                    previousName: current?.name,
-                  })
-                }}
-                onRetire={async () => {
-                  await retireAgent(agent.id, token)
-                  await Promise.all([
-                    client.invalidateQueries({ queryKey: groupsKeys.all }),
-                    client.invalidateQueries({
-                      queryKey: assistantQuery(token).queryKey,
-                    }),
-                    client.invalidateQueries({
-                      queryKey: deviceQuery.queryKey,
-                    }),
-                  ])
-                }}
-                state={agent.isEnabled ? 'active' : 'disabled'}
-              />
-            </li>
-          ))}
-        </ul>
+      {pin.isError && <RequestProblem error={pin.error} />}
+      {candidates.length > 0 && (
+        <section className="oc-member-section">
+          <h2>待招募</h2>
+          <ul className="oc-member-badges" aria-label="待招募">
+            {candidates.map(({ device, proposal }) => (
+              <li key={'candidate-' + proposal.id}>
+                <MemberBadge
+                  name={proposal.name}
+                  id={proposal.id}
+                  profile={proposal.profile}
+                  state="candidate"
+                  footer={
+                    <>
+                      <span>
+                        来自 {device.name} · 招募后允许该设备使用此成员
+                      </span>
+                      <div className="oc-member-badge__actions">
+                        <Button
+                          onClick={() => {
+                            decide.mutate({
+                              deviceId: device.id,
+                              requestId: proposal.id,
+                              approve: true,
+                            })
+                          }}
+                          disabled={decide.isPending}
+                          loading={
+                            decide.isPending &&
+                            decide.variables.requestId === proposal.id &&
+                            decide.variables.approve
+                          }
+                        >
+                          招募
+                        </Button>
+                        <Button
+                          variant="quiet"
+                          disabled={decide.isPending}
+                          onClick={() => {
+                            decide.mutate({
+                              deviceId: device.id,
+                              requestId: proposal.id,
+                              approve: false,
+                            })
+                          }}
+                        >
+                          拒绝
+                        </Button>
+                      </div>
+                    </>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {sections.map(
+        (section) =>
+          section.items.length > 0 && (
+            <section className="oc-member-section" key={section.title}>
+              <h2>
+                {section.title} <span>{section.items.length}</span>
+              </h2>
+              <ul className="oc-member-badges" aria-label={section.title}>
+                {section.items.map((agent) => (
+                  <li key={'member-' + agent.id}>
+                    <MemberBadge
+                      name={agent.name}
+                      id={agent.id}
+                      profile={agent.profile ?? null}
+                      career={agent}
+                      face={{
+                        flipped: faces[agent.id] ?? false,
+                        toggle: () => {
+                          setFaces((previous) => ({
+                            ...previous,
+                            [agent.id]: !previous[agent.id],
+                          }))
+                        },
+                      }}
+                      footer={
+                        agent.isEnabled ? (
+                          <div className="oc-member-badge__chat">
+                            <Link
+                              className={buttonClassName()}
+                              to={'/conversations?agentId=' + agent.id}
+                            >
+                              <Icon name="discussion" size={15} />
+                              开始对话
+                            </Link>
+                            <Button
+                              variant="quiet"
+                              aria-pressed={agent.isPinned}
+                              disabled={pin.isPending}
+                              onClick={() => {
+                                pin.mutate(agent)
+                              }}
+                            >
+                              {agent.isPinned ? '取消置顶' : '置顶'}
+                            </Button>
+                          </div>
+                        ) : undefined
+                      }
+                      onContribution={(kind) => {
+                        setContribution({
+                          id: agent.id,
+                          name: agent.name,
+                          kind,
+                        })
+                      }}
+                      assistantPending={appoint.isPending}
+                      onAssistantChange={() => {
+                        appoint.reset()
+                        setAppointment({
+                          id: agent.isAssistant ? null : agent.id,
+                          name: agent.name,
+                          previousName: current?.name,
+                        })
+                      }}
+                      onRetire={async () => {
+                        await retireAgent(agent.id, token)
+                        await Promise.all([
+                          client.invalidateQueries({
+                            queryKey: groupsKeys.all,
+                          }),
+                          client.invalidateQueries({
+                            queryKey: assistantQuery(token).queryKey,
+                          }),
+                          client.invalidateQueries({
+                            queryKey: deviceQuery.queryKey,
+                          }),
+                        ])
+                      }}
+                      state={agent.isEnabled ? 'active' : 'disabled'}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ),
       )}
       {owned.isSuccess &&
         devices.isSuccess &&
