@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { useDocumentTitle } from '../../shared/use-document-title'
-import { buttonClassName } from '../../shared/ui/button-class'
 import { Button } from '../../shared/ui/button'
 import { Tag } from '../../shared/ui/controls'
 import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
@@ -22,8 +21,6 @@ import {
 import { decideRecruitment, trustedDevicesQuery } from './trusted-devices-api'
 import './groups.css'
 import { MemberBadge } from './member-badge'
-import { MemberConversationDialog } from '../conversations/conversation-page'
-import { memberChatUrl } from '../conversations/member-chat-url'
 import {
   memberDirectoryQuery,
   setMemberPin,
@@ -70,8 +67,6 @@ export function MembersPage() {
             ? 2
             : 3
   const members = owned.data ?? []
-  const [params] = useSearchParams()
-  const chatMember = params.get('chat')
   const sections = [
     {
       title: '助理、组长与置顶成员',
@@ -146,7 +141,7 @@ export function MembersPage() {
       <header className="oc-group-page__head">
         <div>
           <h1>成员</h1>
-          <p>选择一位成员开始对话，或将常用成员置顶。</p>
+          <p>在这里管理成员和常用成员；实际工作在本地 CLI 中进行。</p>
         </div>
         <div className="oc-group-page__actions">
           <Button
@@ -267,15 +262,7 @@ export function MembersPage() {
                       }}
                       footer={
                         agent.isEnabled ? (
-                          <div className="oc-member-badge__chat">
-                            <Link
-                              className={buttonClassName()}
-                              to={memberChatUrl(agent.id)}
-                              preventScrollReset
-                            >
-                              <Icon name="discussion" size={15} />
-                              开始对话
-                            </Link>
+                          <div className="oc-member-badge__pin">
                             <Button
                               variant="quiet"
                               aria-pressed={agent.isPinned}
@@ -335,12 +322,6 @@ export function MembersPage() {
             创建独立智能体，或者在已配对设备的会话中申请加入。
           </EmptyState>
         )}
-      {chatMember && (
-        <MemberConversationDialog
-          member={chatMember}
-          name={members.find((agent) => agent.id === chatMember)?.name}
-        />
-      )}
       <Dialog
         open={appointment !== null}
         title={

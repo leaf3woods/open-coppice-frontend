@@ -1134,14 +1134,7 @@ function LabContent() {
                   id="97c49843-b652-4d2e-9c89-ef0249e7659f"
                   name="栖枝"
                   footer={
-                    <div className="oc-member-badge__chat">
-                      <Button
-                        onClick={() => {
-                          notify({ text: '示例对话，不会发起真实执行。' })
-                        }}
-                      >
-                        开始对话
-                      </Button>
+                    <div className="oc-member-badge__pin">
                       <Button
                         variant="quiet"
                         aria-pressed={demoPinned}

@@ -372,17 +372,13 @@
   color: var(--u-ink-soft);
   font: 0.78rem var(--u-font-mono);
 }
-.oc-member-badge__chat {
+.oc-member-badge__pin {
   display: flex;
   align-items: center;
   gap: 0.3rem;
 }
-.oc-member-badge__chat .oc-btn {
+.oc-member-badge__pin .oc-btn {
   min-height: 2.75rem;
   font-size: 0.81rem;
   padding-inline: 0.6rem;
-}
-.oc-member-badge__chat a {
-  flex: 1;
-  gap: 0.4rem;
 }
