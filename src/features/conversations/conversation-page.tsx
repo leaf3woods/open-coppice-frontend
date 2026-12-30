@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { readApi, errorMessage } from '../../shared/api'
-import { useDocumentTitle } from '../../shared/use-document-title'
 import { Button } from '../../shared/ui/button'
 import { buttonClassName } from '../../shared/ui/button-class'
 import { TextAreaField, TextField } from '../../shared/ui/fields'
 import { Alert, SkeletonRows } from '../../shared/ui/feedback'
 import { Markdown } from '../../shared/ui/markdown'
 import { Pagination } from '../../shared/ui/navigation'
+import { Dialog } from '../../shared/ui/overlays'
 import { useSession } from '../session/session-context'
 import { RequestProblem } from '../session/session-problem'
+import { memberChatUrl } from './member-chat-url'
 import './conversation.css'
 
 interface Summary {
@@ -50,17 +51,37 @@ function stamp(utc: string) {
   })
 }
 
-export function ConversationPage() {
+export function MemberConversationDialog({
+  member,
+  name,
+}: {
+  member: string
+  name: string | undefined
+}) {
+  const navigate = useNavigate()
+  return (
+    <Dialog
+      open
+      size="wide"
+      title={name ? '与' + name + '对话' : '成员对话'}
+      closeLabel="关闭对话"
+      onClose={() => {
+        void navigate('/members', { replace: true, preventScrollReset: true })
+      }}
+    >
+      <ConversationPanel key={member} member={member} />
+    </Dialog>
+  )
+}
+
+function ConversationPanel({ member }: { member: string }) {
   const { session } = useSession()
-  const { id } = useParams()
   const [params, setParams] = useSearchParams()
-  const member = params.get('agentId')
-  const destination = member
-    ? '/conversations?agentId=' + encodeURIComponent(member)
-    : '/conversations'
+  const requestedId = params.get('chatId') ?? undefined
+  const destination = memberChatUrl(member, { fresh: true })
   const [keyword, setKeyword] = useState('')
   const [query, setQuery] = useState('')
-  const from = id ? null : params.get('from')
+  const from = requestedId ? null : params.get('chatFrom')
   const source = useQuery({
     queryKey: ['workspace', 'conversation', from],
     enabled: Boolean(from),
@@ -71,9 +92,11 @@ export function ConversationPage() {
       }),
   })
 
-  const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1)
+  const page = Math.max(
+    1,
+    Number.parseInt(params.get('chatPage') ?? '1', 10) || 1,
+  )
   const token = session?.token ?? ''
-  useDocumentTitle('个人对话')
   const index = useQuery<Index>({
     queryKey: ['workspace', 'conversations', member, page, query],
     placeholderData: (previous, prev) =>
@@ -84,10 +107,24 @@ export function ConversationPage() {
           String(page - 1) +
           '&keyword=' +
           encodeURIComponent(query) +
-          (member ? '&agentId=' + encodeURIComponent(member) : ''),
+          '&agentId=' +
+          encodeURIComponent(member),
         { token, signal },
       ),
   })
+  // Restore the latest thread on entry, unless the user explicitly starts a new one.
+  const id =
+    requestedId ??
+    (!from && !params.has('chatNew') && !query
+      ? index.data?.items.content[0]?.id
+      : undefined)
+  useEffect(() => {
+    if (!requestedId && id) {
+      const next = new URLSearchParams(params)
+      next.set('chatId', id)
+      setParams(next, { replace: true, preventScrollReset: true })
+    }
+  }, [id, requestedId, params, setParams])
   if (index.isError)
     return (
       <RequestProblem
@@ -108,11 +145,11 @@ export function ConversationPage() {
   )
     return (
       <p>
-        仅能在同一位成员的对话中接续。<Link to="/conversations">返回对话</Link>
+        仅能在同一位成员的对话中接续。<Link to={destination}>返回对话</Link>
       </p>
     )
   return (
-    <section className="oc-page-frame oc-chat">
+    <section className="oc-chat">
       <aside>
         <Link to={destination} className={buttonClassName('secondary')}>
           ＋ 新对话
@@ -123,8 +160,8 @@ export function ConversationPage() {
             event.preventDefault()
             setQuery(keyword.trim())
             const next = new URLSearchParams(params)
-            next.delete('page')
-            setParams(next)
+            next.delete('chatPage')
+            setParams(next, { preventScrollReset: true })
           }}
         >
           <TextField
@@ -143,25 +180,14 @@ export function ConversationPage() {
             搜索
           </Button>
         </form>
-        {member && (
-          <Link className="oc-chat__continue" to="/conversations">
-            全部对话
-          </Link>
-        )}
         <h2>{query ? '搜索结果' : '最近对话'}</h2>
         <nav aria-label="最近对话">
           {index.data.items.content.map((item) => (
             <Link
               key={item.id}
               aria-current={id === item.id ? 'page' : undefined}
-              to={
-                '/conversations/' +
-                item.id +
-                '?agentId=' +
-                item.agentId +
-                '&page=' +
-                String(page)
-              }
+              to={memberChatUrl(member, { id: item.id, page })}
+              preventScrollReset
             >
               <strong>{item.title}</strong>
               <small>
@@ -183,17 +209,18 @@ export function ConversationPage() {
           label="对话分页"
           href={(p) => {
             const next = new URLSearchParams(params)
-            next.set('page', String(p))
+            next.set('chatPage', String(p))
             return '?' + next.toString()
           }}
         />
       </aside>
       <Chat
-        key={id ?? 'new:' + (from ?? '') + ':' + (member ?? '')}
+        key={id ?? 'new:' + (from ?? '') + ':' + member}
         source={from ? source.data : undefined}
         id={id}
         index={index.data}
         token={token}
+        member={member}
       />
     </section>
   )
@@ -241,11 +268,13 @@ function Chat({
   id,
   index,
   token,
+  member,
 }: {
   source: View | undefined
   id: string | undefined
   index: Index
   token: string
+  member: string
 }) {
   const navigate = useNavigate()
   const client = useQueryClient()
@@ -307,6 +336,13 @@ function Chat({
       />
     )
   if (id && !data) return <SkeletonRows label="读取消息…" rows={4} />
+  if (data && data.conversation.agentId !== member)
+    return (
+      <p>
+        这段对话不属于当前成员。
+        <Link to={memberChatUrl(member, { fresh: true })}>返回对话</Link>
+      </p>
+    )
   return (
     <div className="oc-chat__main">
       <header>
@@ -325,12 +361,8 @@ function Chat({
           !pending && (
             <Link
               className="oc-chat__continue"
-              to={
-                '/conversations?from=' +
-                id +
-                '&agentId=' +
-                data.conversation.agentId
-              }
+              to={memberChatUrl(member, { from: id })}
+              preventScrollReset
             >
               带着背景另开对话 ↗
             </Link>
@@ -381,10 +413,10 @@ function Chat({
         <p>
           {data.conversation.isDirect ? '成员职责已变化' : '助理已换任'}
           ，这段对话仅供查阅。
-          <Link to="/conversations">开始新对话</Link>
+          <Link to={memberChatUrl(member, { fresh: true })}>开始新对话</Link>
         </p>
       ) : !index.canSend ? (
-        <p>当前账号未启用站内托管执行，请联系管理员。</p>
+        <p>本机执行仅向管理员及以上角色开放。你仍可浏览知识和成员资源。</p>
       ) : (
         <form
           onSubmit={(e) => {
@@ -398,13 +430,10 @@ function Chat({
                 setDraft(undefined)
                 setShow(false)
                 if (!id)
-                  void navigate(
-                    '/conversations/' +
-                      target +
-                      '?agentId=' +
-                      view.conversation.agentId,
-                    { replace: true },
-                  )
+                  void navigate(memberChatUrl(member, { id: target }), {
+                    replace: true,
+                    preventScrollReset: true,
+                  })
               },
             })
           }}

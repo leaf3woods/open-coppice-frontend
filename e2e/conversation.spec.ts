@@ -5,6 +5,10 @@ test('assistant chat persists across refresh and prevents sending to a replaceme
   page,
 }) => {
   await mockAuth(page)
+  await page.route('**/api/trusted-devices', (route) => respond(route, []))
+  await page.route('**/api/agent-group/agents/directory', (route) =>
+    respond(route, []),
+  )
   let agentId = 'a'
   let id = ''
   const updatedUtc = '2026-12-30T00:00:00Z'
@@ -61,12 +65,13 @@ test('assistant chat persists across refresh and prevents sending to a replaceme
     }
     return respond(route, view())
   })
-  await page.goto('/conversations')
+  await page.goto('/members?chat=a')
   await signIn(page)
   await page.getByLabel('发给三木').fill('记住三阶段计划')
   await page.getByRole('button', { name: '发送' }).click()
   await expect(page.getByText('先让成员能够工作。')).toBeVisible()
-  await expect(page).toHaveURL(/conversations\/.+/)
+  await expect(page).toHaveURL(/members\?chat=a&chatId=.+/)
+  await expect(page.getByRole('dialog', { name: /对话/ })).toBeVisible()
   agentId = 'b'
   await page.reload()
   await expect(page.getByText('先让成员能够工作。')).toBeVisible()
@@ -81,6 +86,10 @@ test('search and review a handoff before opening a separate conversation', async
   page,
 }) => {
   await mockAuth(page)
+  await page.route('**/api/trusted-devices', (route) => respond(route, []))
+  await page.route('**/api/agent-group/agents/directory', (route) =>
+    respond(route, []),
+  )
   const updatedUtc = '2026-12-30T00:00:00Z'
   const summary = {
     id: 'old',
@@ -135,7 +144,7 @@ test('search and review a handoff before opening a separate conversation', async
       ],
     })
   })
-  await page.goto('/conversations')
+  await page.goto('/members?chat=a')
   await signIn(page)
   await page.getByLabel('查找历史消息').fill('阶段')
   await page.getByRole('button', { name: '搜索', exact: true }).click()
@@ -149,4 +158,33 @@ test('search and review a handoff before opening a separate conversation', async
   await page.getByLabel('发给三木').fill('继续')
   await page.getByRole('button', { name: '发送' }).click()
   await expect(page.getByText('继续第一阶段')).toBeVisible()
+})
+
+test('ordinary accounts can inspect member history but cannot start the local runtime', async ({
+  page,
+}) => {
+  await mockAuth(page)
+  await page.route('**/api/trusted-devices', (route) => respond(route, []))
+  await page.route('**/api/agent-group/agents/directory', (route) =>
+    respond(route, []),
+  )
+  let posts = 0
+  await page.route('**/api/conversations**', (route) => {
+    if (route.request().method() === 'POST') posts++
+    return respond(route, {
+      agentId: 'a',
+      agentName: '三木',
+      isDirect: false,
+      canSend: false,
+      items: { content: [], totalPages: 0 },
+    })
+  })
+  await page.goto('/members?chat=a')
+  await signIn(page)
+  await expect(page.getByRole('dialog', { name: /对话/ })).toBeVisible()
+  await expect(page.getByText(/本机执行仅向管理员及以上角色开放/)).toBeVisible()
+  await expect(page.getByRole('button', { name: '发送' })).toHaveCount(0)
+  await page.getByRole('button', { name: '关闭对话' }).click()
+  await expect(page).toHaveURL('/members')
+  expect(posts).toBe(0)
 })

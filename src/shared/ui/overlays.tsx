@@ -225,7 +225,7 @@ export function Menu({
 }
 
 interface DialogProps {
-  size?: 'compact' | 'form'
+  size?: 'compact' | 'form' | 'wide'
   open: boolean
   onClose: () => void
   title: ReactNode

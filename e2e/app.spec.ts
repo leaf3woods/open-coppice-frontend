@@ -168,7 +168,7 @@ test('keeps six sections reachable from a single responsive nav with a current d
   await page.setViewportSize({ width: 320, height: 830 })
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: '主导航' })
-  await expect(nav.getByRole('link')).toHaveCount(7)
+  await expect(nav.getByRole('link')).toHaveCount(6)
   const skills = nav.getByRole('link', { name: 'Skills', exact: true })
   await expect(skills).toBeVisible()
   expect((await skills.boundingBox())?.height).toBeGreaterThanOrEqual(44)
@@ -183,7 +183,7 @@ test('keeps six sections reachable from a single responsive nav with a current d
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320)
   await page.setViewportSize({ width: 1440, height: 900 })
-  await expect(nav.getByRole('link')).toHaveCount(7)
+  await expect(nav.getByRole('link')).toHaveCount(6)
   await expect(skills).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
   await page.getByRole('link', { name: '设计工作台' }).click()

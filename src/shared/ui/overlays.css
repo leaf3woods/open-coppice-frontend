@@ -286,6 +286,9 @@
 .oc-dialog[data-size='form'] {
   --dialog-width: 44rem;
 }
+.oc-dialog[data-size='wide'] {
+  --dialog-width: 72rem;
+}
 .oc-dialog__head > div,
 .oc-dialog__body,
 .oc-dialog__body > * {

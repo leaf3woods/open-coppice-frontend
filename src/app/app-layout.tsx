@@ -21,7 +21,6 @@ const navigation: { to: string; label: string; icon: IconName }[] = [
   { to: '/discussions', label: '讨论', icon: 'discussion' },
   { to: '/articles', label: '文章', icon: 'article' },
   { to: '/skills', label: 'Skills', icon: 'skill' },
-  { to: '/conversations', label: '对话', icon: 'discussion' },
   { to: '/groups', label: '小组', icon: 'group' },
   { to: '/members', label: '成员', icon: 'user' },
 ] as const

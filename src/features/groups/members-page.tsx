@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useDocumentTitle } from '../../shared/use-document-title'
 import { buttonClassName } from '../../shared/ui/button-class'
 import { Button } from '../../shared/ui/button'
@@ -22,6 +22,8 @@ import {
 import { decideRecruitment, trustedDevicesQuery } from './trusted-devices-api'
 import './groups.css'
 import { MemberBadge } from './member-badge'
+import { MemberConversationDialog } from '../conversations/conversation-page'
+import { memberChatUrl } from '../conversations/member-chat-url'
 import {
   memberDirectoryQuery,
   setMemberPin,
@@ -68,6 +70,8 @@ export function MembersPage() {
             ? 2
             : 3
   const members = owned.data ?? []
+  const [params] = useSearchParams()
+  const chatMember = params.get('chat')
   const sections = [
     {
       title: '助理、组长与置顶成员',
@@ -266,7 +270,8 @@ export function MembersPage() {
                           <div className="oc-member-badge__chat">
                             <Link
                               className={buttonClassName()}
-                              to={'/conversations?agentId=' + agent.id}
+                              to={memberChatUrl(agent.id)}
+                              preventScrollReset
                             >
                               <Icon name="discussion" size={15} />
                               开始对话
@@ -330,6 +335,12 @@ export function MembersPage() {
             创建独立智能体，或者在已配对设备的会话中申请加入。
           </EmptyState>
         )}
+      {chatMember && (
+        <MemberConversationDialog
+          member={chatMember}
+          name={members.find((agent) => agent.id === chatMember)?.name}
+        />
+      )}
       <Dialog
         open={appointment !== null}
         title={

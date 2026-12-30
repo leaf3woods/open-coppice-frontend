@@ -296,6 +296,15 @@ test('pins a regular member and starts a private chat with that member', async (
   await mockAuth(page)
   const id = '97c49843-b652-4d2e-9c89-ef0249e7659f'
   let pinned = false
+  let conversationId = ''
+  const chatSummary = () => ({
+    id: conversationId,
+    agentId: id,
+    agentName: '小林',
+    isDirect: true,
+    title: '你好',
+    updatedUtc: '2026-01-01T00:00:00Z',
+  })
   const common = {
     isEnabled: true,
     groups: [],
@@ -341,22 +350,22 @@ test('pins a regular member and starts a private chat with that member', async (
         agentName: '小林',
         isDirect: true,
         canSend: true,
-        items: { content: [], totalPages: 0 },
+        items: {
+          content: conversationId ? [chatSummary()] : [],
+          totalPages: conversationId ? 1 : 0,
+        },
       })
     }
-    if (url.pathname.endsWith('/messages'))
+    if (url.pathname.endsWith('/messages')) {
       expect(route.request().postDataJSON()).toMatchObject({
         agentId: id,
         isDirect: true,
         body: '你好',
       })
+      conversationId = url.pathname.split('/')[3] ?? ''
+    }
     return respond(route, {
-      conversation: {
-        agentId: id,
-        agentName: '小林',
-        isDirect: true,
-        title: '你好',
-      },
+      conversation: chatSummary(),
       revision: 2,
       messages: [
         {
@@ -378,8 +387,19 @@ test('pins a regular member and starts a private chat with that member', async (
   await page.reload()
   await top.getByRole('button', { name: '取消置顶' }).click()
   await ordinary.getByRole('link', { name: '开始对话' }).click()
+  await expect(page.getByRole('dialog', { name: '与小林对话' })).toBeVisible()
+  await expect(page).toHaveURL(/members\?chat=/)
   await expect(page.getByRole('heading', { name: '和小林聊聊' })).toBeVisible()
   await page.getByLabel('发给小林').fill('你好')
   await page.getByRole('button', { name: '发送' }).click()
   await expect(page.getByText('我是小林。')).toBeVisible()
+  await page.getByRole('button', { name: '关闭对话' }).click()
+  await expect(page).toHaveURL('/members')
+  await expect(page.getByRole('dialog', { name: '与小林对话' })).toHaveCount(0)
+  await ordinary.getByRole('link', { name: '开始对话' }).click()
+  await expect(page.getByRole('dialog', { name: '与小林对话' })).toBeVisible()
+  await expect(page.getByText('我是小林。')).toBeVisible()
+  await expect(page).toHaveURL(new RegExp('chatId=' + conversationId))
+  await page.getByRole('link', { name: /新对话/ }).click()
+  await expect(page.getByRole('heading', { name: '和小林聊聊' })).toBeVisible()
 })
