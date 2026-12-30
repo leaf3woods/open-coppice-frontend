@@ -141,6 +141,7 @@ export function GroupWorkspaceCard({
             description: saved.description ?? null,
             instructions: saved.instructions ?? null,
             workspace: saved.workspace ?? null,
+            projectRepositories: saved.projectRepositories ?? [],
           },
       )
       setEditing(false)

@@ -20,7 +20,14 @@ export function GroupForm({
   submit,
   cancel,
 }: {
-  group?: Pick<Group, 'name' | 'description' | 'workspace' | 'instructions'>
+  group?: Pick<
+    Group,
+    | 'name'
+    | 'description'
+    | 'workspace'
+    | 'instructions'
+    | 'projectRepositories'
+  >
   pending: boolean
   error: unknown
   submit: (fields: GroupFields) => void
@@ -39,6 +46,10 @@ export function GroupForm({
           instructions: fieldValue(fields, 'instructions').trim() || null,
           description: fieldValue(fields, 'description').trim() || null,
           workspace: fieldValue(fields, 'workspace').trim() || null,
+          projectRepositories: fieldValue(fields, 'projectRepositories')
+            .split(/\r?\n/)
+            .map((value) => value.trim())
+            .filter(Boolean),
         })
       }}
     >
@@ -63,6 +74,17 @@ export function GroupForm({
         defaultValue={group?.workspace ?? ''}
         placeholder="例如 projects/release"
         hint="留空使用默认目录。也可选已有目录：填写绝对路径，或填写相对默认目录的路径。若宿主设置了允许范围，所选目录须在范围内。"
+      />
+      <TextAreaField
+        id="group-project-repositories"
+        name="projectRepositories"
+        label="绑定项目"
+        optional
+        rows={3}
+        maxLength={16000}
+        defaultValue={group?.projectRepositories?.join('\n') ?? ''}
+        placeholder="github.com/owner/repository"
+        hint="每行一个 Git 仓库地址（HTTPS、SSH 或 host/owner/repo）。本地 CLI 新会话自动使用该小组组长，须先授权设备访问该组长。"
       />
       <TextAreaField
         id="group-description"

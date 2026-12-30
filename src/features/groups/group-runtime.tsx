@@ -90,6 +90,14 @@ export function GroupRuntimeCard({
               {orFallback(group.workspace, '未设置')}
             </dd>
           </div>
+          <div className="oc-group-card__workspace">
+            <dt>绑定项目</dt>
+            <dd title={group.projectRepositories?.join('\n')}>
+              {group.projectRepositories?.length
+                ? String(group.projectRepositories.length) + ' 个仓库'
+                : '未绑定'}
+            </dd>
+          </div>
           {onKnowledge && (
             <div>
               <dt>知识</dt>

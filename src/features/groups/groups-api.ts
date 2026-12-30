@@ -4,6 +4,7 @@ import { deleteApi, readApi } from '../../shared/api'
 export interface GroupFields {
   instructions: string | null
   workspace: string | null
+  projectRepositories: string[]
   name: string
   description: string | null
 }
@@ -11,6 +12,7 @@ export interface GroupFields {
 export interface Group {
   instructions?: string | null
   workspace?: string | null
+  projectRepositories?: string[]
   id: string
   name: string
   description?: string | null
