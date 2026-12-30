@@ -55,6 +55,14 @@ export const routes: RouteObject[] = [
       {
         Component: RequireSession,
         children: [
+          {
+            path: 'conversations/:id?',
+            lazy: async () => ({
+              Component: (
+                await import('../features/conversations/conversation-page')
+              ).ConversationPage,
+            }),
+          },
           libraryRoute('topics'),
           libraryRoute('discussions'),
           libraryRoute('articles'),

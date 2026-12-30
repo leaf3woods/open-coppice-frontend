@@ -27,7 +27,7 @@ function safeNext(value: string | null) {
   }
   if (
     value &&
-    /^\/(topics|discussions|articles|skills|groups|members)(?:\/|\?|$)/.test(
+    /^\/(topics|discussions|articles|skills|conversations|groups|members)(?:\/|\?|$)/.test(
       value,
     ) &&
     !value.includes('\\')

@@ -1,0 +1,112 @@
+.oc-chat {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  gap: clamp(1.4rem, 5vw, 5rem);
+  padding-block: 2rem;
+  color: var(--u-ink);
+}
+.oc-chat aside {
+  min-width: 0;
+}
+.oc-chat aside h2 {
+  font-size: 0.84rem;
+  margin: 1.6rem 0 0.7rem;
+  color: var(--u-ink-soft);
+}
+.oc-chat aside nav[aria-label='最近对话'] a {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.85rem 0.7rem;
+  border-left: 3px solid transparent;
+  text-decoration: none;
+  color: inherit;
+}
+.oc-chat aside a strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.92rem;
+}
+.oc-chat aside a[aria-current='page'],
+.oc-chat aside nav a:hover {
+  background: var(--u-hover);
+  border-color: var(--u-link);
+}
+.oc-chat small,
+.oc-chat aside p,
+.oc-chat__log > p {
+  font-size: 0.8rem;
+  color: var(--u-ink-soft);
+  line-height: 1.7;
+}
+.oc-chat__main {
+  min-width: 0;
+  max-width: 52rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.oc-chat h1 {
+  font: 600 clamp(1.4rem, 3vw, 2rem)/1.4 var(--u-font-display);
+  margin: 0.35rem 0;
+  overflow-wrap: anywhere;
+}
+.oc-chat__log {
+  min-height: 12rem;
+  max-height: 52dvh;
+  overflow: auto;
+  border-block: 1px solid var(--u-line);
+  padding: 1.4rem 0.45rem;
+  scrollbar-gutter: stable;
+}
+.oc-chat__log article {
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.oc-chat__log article + * {
+  margin-top: 1.5rem;
+}
+.oc-chat__log article p {
+  margin: 0.3rem 0;
+}
+.oc-chat__log article[data-role='user'] {
+  width: fit-content;
+  max-width: 87%;
+  margin-left: auto;
+  background: var(--u-bg-raised);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--u-radius-card);
+}
+.oc-chat__log article[data-role='user'] p {
+  white-space: pre-wrap;
+}
+.oc-chat__log article[data-role='notice'] {
+  color: var(--u-danger);
+}
+.oc-chat footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+}
+@media (max-width: 720px) {
+  .oc-chat {
+    display: flex;
+    flex-direction: column;
+    padding-block: 1rem;
+  }
+  .oc-chat aside nav[aria-label='最近对话'] {
+    display: flex;
+    overflow: auto;
+  }
+  .oc-chat aside nav[aria-label='最近对话'] a {
+    flex: 0 0 12rem;
+    min-width: 0;
+  }
+  .oc-chat aside h2 {
+    margin: 0.6rem 0 0;
+  }
+  .oc-chat__log {
+    max-height: 40dvh;
+  }
+}
