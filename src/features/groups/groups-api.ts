@@ -1,24 +1,15 @@
 import { queryOptions } from '@tanstack/react-query'
 import { deleteApi, readApi } from '../../shared/api'
 
-export interface GroupProject {
-  id?: string
-  name: string
-  description: string | null
-  instructions: string | null
-  repositories: string[]
-}
-
 export interface GroupFields {
   instructions: string | null
-  projects: GroupProject[]
   name: string
   description: string | null
 }
 
 export interface Group {
   instructions?: string | null
-  projects?: GroupProject[]
+  maintainedTopics?: KnowledgeTopic[]
   id: string
   name: string
   description?: string | null

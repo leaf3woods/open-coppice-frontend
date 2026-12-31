@@ -62,7 +62,7 @@
 
 .oc-group-card__summary,
 .oc-group-card__title a,
-.oc-group-card__projects dd,
+.oc-group-card__maintained dd,
 .oc-agent-view__summary,
 .oc-agent-view__name-row h3,
 .oc-agent-view__meta dd {
@@ -463,7 +463,7 @@
   }
 }
 
-.oc-group-card__projects dd {
+.oc-group-card__maintained dd {
   display: block;
   white-space: nowrap;
   overflow: hidden;

@@ -66,7 +66,7 @@ export function GroupKnowledge({
       open
       size="form"
       title="小组知识"
-      description="成员先看已发布文章的摘要，按需读取正文。自省和全局主题自动加入，子主题需单独选择。关联不改变阅读权限。"
+      description="勾选小组关注的主题。维护的主题会自动加入知识索引。关注不会授予仓库访问权。"
       onClose={() => {
         if (!save.isPending) close()
       }}

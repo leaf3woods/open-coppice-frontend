@@ -27,22 +27,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-.oc-project-list,
-.oc-project-list fieldset {
-  display: grid;
-  min-width: 0;
-  gap: 0.875rem;
-}
-.oc-project-list fieldset {
-  border: 1px solid currentColor;
-  border-color: color-mix(in srgb, currentColor 22%, transparent);
-  padding: 1rem;
-}
-.oc-project-list p {
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-.oc-project-list button {
-  justify-self: start;
-}

@@ -15,6 +15,7 @@ import { EmptyState, SkeletonRows } from '../../shared/ui/feedback'
 import { Icon } from '../../shared/ui/icon'
 import { IndexHeader } from './index-header'
 import { TreeNavigation } from '../../shared/ui/tree-navigation'
+import { TopicParticipation } from './topic-participation'
 import { sections, type Topic } from './library-api'
 
 const href = (id: string) => '/topics?topic=' + encodeURIComponent(id)
@@ -180,6 +181,14 @@ export function TopicsPage() {
                     </p>
                   )}
                   {links(current)}
+                  {!['global', 'introspection'].includes(current.code) &&
+                    !current.code.startsWith('assistant-') && (
+                      <TopicParticipation
+                        key={current.id}
+                        id={current.id}
+                        token={token}
+                      />
+                    )}
                   {result.data.canManage &&
                     !builtIn.has(current.code) &&
                     !current.code.startsWith('assistant-') && (

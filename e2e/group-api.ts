@@ -15,7 +15,6 @@ interface GroupRecord {
   name: string
   instructions?: string | null
   description: string | null
-  projects?: unknown
   leaderAgentId: string | null
 }
 
@@ -87,7 +86,6 @@ export async function mockGroupApi(
           name: textField(body.name),
           instructions: nullableText(body.instructions),
           description: nullableText(body.description),
-          projects: body.projects,
           leaderAgentId: null,
         }
         return respond(route, group, 201)
@@ -174,7 +172,6 @@ export async function mockGroupApi(
           name: textField(body.name, group.name),
           instructions: nullableText(body.instructions),
           description: nullableText(body.description),
-          projects: body.projects,
         }
         return respond(route, group)
       }

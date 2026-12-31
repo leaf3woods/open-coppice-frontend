@@ -20,18 +20,12 @@ export function GroupForm({
   submit,
   cancel,
 }: {
-  group?: Pick<Group, 'name' | 'description' | 'instructions' | 'projects'>
+  group?: Pick<Group, 'name' | 'description' | 'instructions'>
   pending: boolean
   error: unknown
   submit: (fields: GroupFields) => void
   cancel: string | (() => void)
 }) {
-  const [projects, setProjects] = useState(() =>
-    (group?.projects ?? []).map((project, index) => ({
-      key: project.id ?? String(index),
-      project,
-    })),
-  )
   return (
     <form
       className="oc-group-form"
@@ -44,18 +38,6 @@ export function GroupForm({
           name,
           instructions: fieldValue(fields, 'instructions').trim() || null,
           description: fieldValue(fields, 'description').trim() || null,
-          projects: projects.map(({ key, project }) => ({
-            ...(project.id ? { id: project.id } : {}),
-            name: fieldValue(fields, key + '-name').trim(),
-            description:
-              fieldValue(fields, key + '-description').trim() || null,
-            instructions:
-              fieldValue(fields, key + '-instructions').trim() || null,
-            repositories: fieldValue(fields, key + '-repositories')
-              .split(/\r?\n/)
-              .map((line) => line.trim())
-              .filter(Boolean),
-          })),
         })
       }}
     >
@@ -91,85 +73,6 @@ export function GroupForm({
         hint="所有成员都会收到这些要求。可用 Markdown 写下共同遵守的流程和检查项。"
         placeholder="例如，评审数据库变更时，检查历史数据兼容性和回滚步骤。"
       />
-      <section className="oc-project-list" aria-label="小组项目">
-        <h3>项目</h3>
-        <p>
-          新对话根据主仓库识别项目，由已获设备授权的本组组长接手。每个仓库只能归属一个项目。
-        </p>
-        {projects.map(({ key, project }, index) => (
-          <fieldset key={key} disabled={pending}>
-            <legend>项目 {index + 1}</legend>
-            <TextField
-              id={key + '-name'}
-              name={key + '-name'}
-              label="项目名称"
-              required
-              pattern=".*\S.*"
-              maxLength={200}
-              defaultValue={project.name}
-            />
-            <TextAreaField
-              id={key + '-repositories'}
-              name={key + '-repositories'}
-              label="Git 仓库"
-              optional
-              rows={3}
-              maxLength={16416}
-              defaultValue={project.repositories.join('\n')}
-              placeholder="github.com/owner/repository"
-              hint="每行一个地址，支持 HTTPS、SSH 或 host/owner/repo。请勿填写凭据。"
-            />
-            <TextAreaField
-              id={key + '-description'}
-              name={key + '-description'}
-              label="项目描述"
-              optional
-              rows={2}
-              maxLength={2000}
-              defaultValue={project.description ?? ''}
-            />
-            <TextAreaField
-              id={key + '-instructions'}
-              name={key + '-instructions'}
-              label="项目工作要求"
-              optional
-              rows={3}
-              maxLength={8000}
-              defaultValue={project.instructions ?? ''}
-            />
-            <Button
-              type="button"
-              variant="quiet"
-              onClick={() => {
-                setProjects(projects.filter((item) => item.key !== key))
-              }}
-            >
-              移除项目
-            </Button>
-          </fieldset>
-        ))}
-        <Button
-          type="button"
-          variant="quiet"
-          disabled={pending || projects.length >= 64}
-          onClick={() => {
-            setProjects([
-              ...projects,
-              {
-                key: crypto.randomUUID(),
-                project: {
-                  name: '',
-                  repositories: [],
-                  description: null,
-                  instructions: null,
-                },
-              },
-            ])
-          }}
-        >
-          添加项目
-        </Button>
-      </section>
       {Boolean(error) && <RequestProblem error={error} title="没能保存小组" />}
       <div className="oc-form-actions">
         <Button type="submit" loading={pending}>

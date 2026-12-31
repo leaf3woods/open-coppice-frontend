@@ -90,7 +90,7 @@ test('group cards fill available columns without stretching or overflow', async 
       id: 'grid-' + String(index),
       name: '小组 ' + String(index) + word.repeat(4),
       description: word.repeat(25),
-      projects: [{ name: projectName, repositories: [] }],
+      maintainedTopics: [{ id: 'topic-1', name: projectName }],
       leaderAgentId: agent.id,
       knowledgeTopics: [],
       agents: [agent],
@@ -129,7 +129,7 @@ test('group cards fill available columns without stretching or overflow', async 
   expect(third.y).toBeGreaterThan(first.y)
   expect(first.width).toBeGreaterThanOrEqual(512)
   expect(second.width).toBeCloseTo(first.width, 0)
-  await expect(cards.first().getByText('项目', { exact: true })).toBeVisible()
+  await expect(cards.first().getByText('维护', { exact: true })).toBeVisible()
   await expect(
     cards.first().getByRole('link', { name: '查看智能体' }),
   ).toBeVisible()
@@ -137,7 +137,7 @@ test('group cards fill available columns without stretching or overflow', async 
     cards.first().getByRole('button', { name: '管理小组知识' }),
   ).toBeVisible()
   await expect(
-    cards.first().locator('.oc-group-card__projects dd'),
+    cards.first().locator('.oc-group-card__maintained dd'),
   ).toHaveAttribute('title', projectName)
   await expectPageToFit(page)
 

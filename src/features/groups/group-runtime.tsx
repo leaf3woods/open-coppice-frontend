@@ -84,19 +84,30 @@ export function GroupRuntimeCard({
             <dt>队长</dt>
             <dd>{leader?.name ?? '按任务自动协调'}</dd>
           </div>
-          <div className="oc-group-card__projects">
-            <dt>项目</dt>
+          <div className="oc-group-card__maintained">
+            <dt>维护</dt>
             <dd
-              title={group.projects?.map((project) => project.name).join('\n')}
+              title={group.maintainedTopics
+                ?.map((topic) => topic.name)
+                .join('\n')}
             >
-              {group.projects?.length
-                ? group.projects.map((project) => project.name).join('、')
-                : '未关联'}
+              {group.maintainedTopics?.length ? (
+                group.maintainedTopics.map((topic, index) => (
+                  <span key={topic.id}>
+                    {index > 0 && '、'}
+                    <Link to={'/topics?topic=' + encodeURIComponent(topic.id)}>
+                      {topic.name}
+                    </Link>
+                  </span>
+                ))
+              ) : (
+                <Link to="/topics">前往主题</Link>
+              )}
             </dd>
           </div>
           {onKnowledge && (
             <div>
-              <dt>知识</dt>
+              <dt>关注</dt>
               <dd>
                 <ActionButton
                   className="oc-knowledge-trigger"

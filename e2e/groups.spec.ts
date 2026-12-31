@@ -27,22 +27,12 @@ test('creates and edits a Group and an Agent without losing the group route', as
   await expect(dialog).toBeVisible()
   await expect(dialog.getByLabel(/小组工作要求/)).toHaveValue('先验证回滚步骤')
   await dialog.getByLabel('小组名称').fill('发布小组')
-  await dialog.getByRole('button', { name: '添加项目' }).click()
-  await dialog.getByLabel('项目名称').fill('发布平台')
-  await dialog
-    .getByLabel(/Git 仓库/)
-    .fill('github.com/owner/backend\ngit@github.com:owner/frontend.git')
-
-  await expect(dialog.getByLabel('工作区')).toHaveCount(0)
-  await dialog.getByRole('button', { name: '添加项目' }).click()
-  await dialog.getByLabel('项目名称').nth(1).fill('临时项目')
-  await dialog.getByRole('button', { name: '移除项目' }).nth(1).click()
-  await expect(dialog.getByLabel('项目名称')).toHaveValue('发布平台')
+  await expect(dialog.getByLabel(/Git 仓库/)).toHaveCount(0)
   await dialog.getByRole('button', { name: '保存小组' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { name: '发布小组' })).toBeVisible()
   await expect(page.locator('.oc-group-card__facts').first()).toContainText(
-    '发布平台',
+    '维护',
   )
   expect(groupApi.calls.groupUpdates).toEqual([
     {
@@ -50,17 +40,6 @@ test('creates and edits a Group and an Agent without losing the group route', as
       instructions: '先验证回滚步骤',
 
       description: '复核发布流程',
-      projects: [
-        {
-          name: '发布平台',
-          description: null,
-          instructions: null,
-          repositories: [
-            'github.com/owner/backend',
-            'git@github.com:owner/frontend.git',
-          ],
-        },
-      ],
     },
   ])
 
@@ -241,11 +220,7 @@ test('edits a group from its card in the group grid', async ({ page }) => {
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await dialog.getByLabel('小组名称').fill('发布小组')
-  await dialog.getByRole('button', { name: '添加项目' }).click()
-  await dialog.getByLabel('项目名称').fill('发布平台')
-  await dialog
-    .getByLabel(/Git 仓库/)
-    .fill('github.com/owner/backend\ngit@github.com:owner/frontend.git')
+  await expect(dialog.getByLabel(/Git 仓库/)).toHaveCount(0)
   await dialog.getByRole('button', { name: '保存小组' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { name: '发布小组' })).toBeVisible()
@@ -254,18 +229,6 @@ test('edits a group from its card in the group grid', async ({ page }) => {
       name: '发布小组',
       instructions: null,
       description: '复核发布流程。',
-
-      projects: [
-        {
-          name: '发布平台',
-          description: null,
-          instructions: null,
-          repositories: [
-            'github.com/owner/backend',
-            'git@github.com:owner/frontend.git',
-          ],
-        },
-      ],
     },
   ])
   for (const width of [1440, 390]) {
