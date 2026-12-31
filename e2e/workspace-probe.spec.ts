@@ -16,7 +16,6 @@ test('workspace dialogs have room for long content without clipping controls', a
         name: '林间试验组',
         description:
           '从运行记录核对发布条件，把可复用的验证方法沉淀为小组知识。',
-        workspace: 'projects/' + 'open-coppice/'.repeat(14),
         leaderAgentId: 'agent-1',
       },
       agents: [

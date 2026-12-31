@@ -20,19 +20,18 @@ export function GroupForm({
   submit,
   cancel,
 }: {
-  group?: Pick<
-    Group,
-    | 'name'
-    | 'description'
-    | 'workspace'
-    | 'instructions'
-    | 'projectRepositories'
-  >
+  group?: Pick<Group, 'name' | 'description' | 'instructions' | 'projects'>
   pending: boolean
   error: unknown
   submit: (fields: GroupFields) => void
   cancel: string | (() => void)
 }) {
+  const [projects, setProjects] = useState(() =>
+    (group?.projects ?? []).map((project, index) => ({
+      key: project.id ?? String(index),
+      project,
+    })),
+  )
   return (
     <form
       className="oc-group-form"
@@ -45,11 +44,18 @@ export function GroupForm({
           name,
           instructions: fieldValue(fields, 'instructions').trim() || null,
           description: fieldValue(fields, 'description').trim() || null,
-          workspace: fieldValue(fields, 'workspace').trim() || null,
-          projectRepositories: fieldValue(fields, 'projectRepositories')
-            .split(/\r?\n/)
-            .map((value) => value.trim())
-            .filter(Boolean),
+          projects: projects.map(({ key, project }) => ({
+            ...(project.id ? { id: project.id } : {}),
+            name: fieldValue(fields, key + '-name').trim(),
+            description:
+              fieldValue(fields, key + '-description').trim() || null,
+            instructions:
+              fieldValue(fields, key + '-instructions').trim() || null,
+            repositories: fieldValue(fields, key + '-repositories')
+              .split(/\r?\n/)
+              .map((line) => line.trim())
+              .filter(Boolean),
+          })),
         })
       }}
     >
@@ -62,29 +68,6 @@ export function GroupForm({
         pattern=".*\S.*"
         autoComplete="off"
         defaultValue={group?.name}
-      />
-      <TextField
-        id="group-workspace"
-        name="workspace"
-        label="工作区"
-        optional
-        maxLength={1024}
-        autoComplete="off"
-        spellCheck={false}
-        defaultValue={group?.workspace ?? ''}
-        placeholder="例如 projects/release"
-        hint="留空使用默认目录。也可选已有目录：填写绝对路径，或填写相对默认目录的路径。若宿主设置了允许范围，所选目录须在范围内。"
-      />
-      <TextAreaField
-        id="group-project-repositories"
-        name="projectRepositories"
-        label="绑定项目"
-        optional
-        rows={3}
-        maxLength={16000}
-        defaultValue={group?.projectRepositories?.join('\n') ?? ''}
-        placeholder="github.com/owner/repository"
-        hint="每行一个 Git 仓库地址（HTTPS、SSH 或 host/owner/repo）。本地 CLI 新会话自动使用该小组组长，须先授权设备访问该组长。"
       />
       <TextAreaField
         id="group-description"
@@ -108,6 +91,85 @@ export function GroupForm({
         hint="所有成员都会收到这些要求。可用 Markdown 写下共同遵守的流程和检查项。"
         placeholder="例如，评审数据库变更时，检查历史数据兼容性和回滚步骤。"
       />
+      <section className="oc-project-list" aria-label="小组项目">
+        <h3>项目</h3>
+        <p>
+          新对话根据主仓库识别项目，由已获设备授权的本组组长接手。每个仓库只能归属一个项目。
+        </p>
+        {projects.map(({ key, project }, index) => (
+          <fieldset key={key} disabled={pending}>
+            <legend>项目 {index + 1}</legend>
+            <TextField
+              id={key + '-name'}
+              name={key + '-name'}
+              label="项目名称"
+              required
+              pattern=".*\S.*"
+              maxLength={200}
+              defaultValue={project.name}
+            />
+            <TextAreaField
+              id={key + '-repositories'}
+              name={key + '-repositories'}
+              label="Git 仓库"
+              optional
+              rows={3}
+              maxLength={16416}
+              defaultValue={project.repositories.join('\n')}
+              placeholder="github.com/owner/repository"
+              hint="每行一个地址，支持 HTTPS、SSH 或 host/owner/repo。请勿填写凭据。"
+            />
+            <TextAreaField
+              id={key + '-description'}
+              name={key + '-description'}
+              label="项目描述"
+              optional
+              rows={2}
+              maxLength={2000}
+              defaultValue={project.description ?? ''}
+            />
+            <TextAreaField
+              id={key + '-instructions'}
+              name={key + '-instructions'}
+              label="项目工作要求"
+              optional
+              rows={3}
+              maxLength={8000}
+              defaultValue={project.instructions ?? ''}
+            />
+            <Button
+              type="button"
+              variant="quiet"
+              onClick={() => {
+                setProjects(projects.filter((item) => item.key !== key))
+              }}
+            >
+              移除项目
+            </Button>
+          </fieldset>
+        ))}
+        <Button
+          type="button"
+          variant="quiet"
+          disabled={pending || projects.length >= 64}
+          onClick={() => {
+            setProjects([
+              ...projects,
+              {
+                key: crypto.randomUUID(),
+                project: {
+                  name: '',
+                  repositories: [],
+                  description: null,
+                  instructions: null,
+                },
+              },
+            ])
+          }}
+        >
+          添加项目
+        </Button>
+      </section>
       {Boolean(error) && <RequestProblem error={error} title="没能保存小组" />}
       <div className="oc-form-actions">
         <Button type="submit" loading={pending}>

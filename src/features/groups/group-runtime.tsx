@@ -84,18 +84,14 @@ export function GroupRuntimeCard({
             <dt>队长</dt>
             <dd>{leader?.name ?? '按任务自动协调'}</dd>
           </div>
-          <div className="oc-group-card__workspace">
-            <dt>工作区</dt>
-            <dd title={group.workspace ?? undefined}>
-              {orFallback(group.workspace, '未设置')}
-            </dd>
-          </div>
-          <div className="oc-group-card__workspace">
-            <dt>绑定项目</dt>
-            <dd title={group.projectRepositories?.join('\n')}>
-              {group.projectRepositories?.length
-                ? String(group.projectRepositories.length) + ' 个仓库'
-                : '未绑定'}
+          <div className="oc-group-card__projects">
+            <dt>项目</dt>
+            <dd
+              title={group.projects?.map((project) => project.name).join('\n')}
+            >
+              {group.projects?.length
+                ? group.projects.map((project) => project.name).join('、')
+                : '未关联'}
             </dd>
           </div>
           {onKnowledge && (

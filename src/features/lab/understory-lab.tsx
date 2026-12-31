@@ -620,7 +620,7 @@ function GroupDemo() {
       group={{
         id: 'demo',
         name: 'open-coppice 小组',
-        workspace: 'projects/open-coppice',
+        projects: [],
         description: '维护知识库，复核版本与发布流程。',
         agents,
         leaderAgentId: leaderId,

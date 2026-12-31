@@ -23,7 +23,6 @@ test('group cards keep a readable summary and bounded member drawer with long co
       id: groupId,
       name: '发布工程组',
       description,
-      workspace: 'projects/' + 'longprojectpath'.repeat(20),
       leaderAgentId: agentId,
     },
     agents: Array.from({ length: 22 }, (_, index) => ({
@@ -75,7 +74,7 @@ test('group cards fill available columns without stretching or overflow', async 
   page,
 }) => {
   const word = 'longIdentifierWithoutSpaces'
-  const workspace = 'D:/projects/' + word.repeat(15)
+  const projectName = 'Project ' + word.repeat(7)
   const groups = Array.from({ length: 3 }, (_, index) => {
     const agent = {
       id: 'member-' + String(index),
@@ -91,7 +90,7 @@ test('group cards fill available columns without stretching or overflow', async 
       id: 'grid-' + String(index),
       name: '小组 ' + String(index) + word.repeat(4),
       description: word.repeat(25),
-      workspace,
+      projects: [{ name: projectName, repositories: [] }],
       leaderAgentId: agent.id,
       knowledgeTopics: [],
       agents: [agent],
@@ -130,7 +129,7 @@ test('group cards fill available columns without stretching or overflow', async 
   expect(third.y).toBeGreaterThan(first.y)
   expect(first.width).toBeGreaterThanOrEqual(512)
   expect(second.width).toBeCloseTo(first.width, 0)
-  await expect(cards.first().getByText('工作区', { exact: true })).toBeVisible()
+  await expect(cards.first().getByText('项目', { exact: true })).toBeVisible()
   await expect(
     cards.first().getByRole('link', { name: '查看智能体' }),
   ).toBeVisible()
@@ -138,8 +137,8 @@ test('group cards fill available columns without stretching or overflow', async 
     cards.first().getByRole('button', { name: '管理小组知识' }),
   ).toBeVisible()
   await expect(
-    cards.first().locator('.oc-group-card__workspace dd'),
-  ).toHaveAttribute('title', workspace)
+    cards.first().locator('.oc-group-card__projects dd'),
+  ).toHaveAttribute('title', projectName)
   await expectPageToFit(page)
 
   const memberToggle = cards.first().getByRole('button', { name: '成员详情' })

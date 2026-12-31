@@ -14,7 +14,7 @@ test('creates and edits a Group and an Agent without losing the group route', as
   await page.getByRole('link', { name: '创建小组', exact: true }).click()
   await expect(page).toHaveURL('/groups/new')
   await page.getByLabel('小组名称').fill(' 发布小组 ')
-  await page.getByLabel(/工作区/).fill('release')
+
   await page.getByLabel(/描述/).fill('复核发布流程')
   await page.getByLabel(/小组工作要求/).fill('  先验证回滚步骤  ')
   await page.getByRole('button', { name: '创建小组' }).click()
@@ -27,25 +27,39 @@ test('creates and edits a Group and an Agent without losing the group route', as
   await expect(dialog).toBeVisible()
   await expect(dialog.getByLabel(/小组工作要求/)).toHaveValue('先验证回滚步骤')
   await dialog.getByLabel('小组名称').fill('发布小组')
+  await dialog.getByRole('button', { name: '添加项目' }).click()
+  await dialog.getByLabel('项目名称').fill('发布平台')
   await dialog
-    .getByLabel('绑定项目')
+    .getByLabel(/Git 仓库/)
     .fill('github.com/owner/backend\ngit@github.com:owner/frontend.git')
-  await dialog.getByLabel(/工作区/).fill('release/next')
+
+  await expect(dialog.getByLabel('工作区')).toHaveCount(0)
+  await dialog.getByRole('button', { name: '添加项目' }).click()
+  await dialog.getByLabel('项目名称').nth(1).fill('临时项目')
+  await dialog.getByRole('button', { name: '移除项目' }).nth(1).click()
+  await expect(dialog.getByLabel('项目名称')).toHaveValue('发布平台')
   await dialog.getByRole('button', { name: '保存小组' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { name: '发布小组' })).toBeVisible()
   await expect(page.locator('.oc-group-card__facts').first()).toContainText(
-    'release/next',
+    '发布平台',
   )
   expect(groupApi.calls.groupUpdates).toEqual([
     {
       name: '发布小组',
       instructions: '先验证回滚步骤',
-      workspace: 'release/next',
+
       description: '复核发布流程',
-      projectRepositories: [
-        'github.com/owner/backend',
-        'git@github.com:owner/frontend.git',
+      projects: [
+        {
+          name: '发布平台',
+          description: null,
+          instructions: null,
+          repositories: [
+            'github.com/owner/backend',
+            'git@github.com:owner/frontend.git',
+          ],
+        },
       ],
     },
   ])
@@ -136,7 +150,7 @@ test('sets and clears a leader, then removes the member with confirmation', asyn
       id: groupId,
       name: '复核小组',
       description: '复核发布流程。',
-      workspace: 'release',
+
       leaderAgentId: null,
     },
     agents: [
@@ -214,7 +228,7 @@ test('edits a group from its card in the group grid', async ({ page }) => {
       id: groupId,
       name: '复核小组',
       description: '复核发布流程。',
-      workspace: 'release',
+
       leaderAgentId: null,
     },
   })
@@ -227,8 +241,10 @@ test('edits a group from its card in the group grid', async ({ page }) => {
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await dialog.getByLabel('小组名称').fill('发布小组')
+  await dialog.getByRole('button', { name: '添加项目' }).click()
+  await dialog.getByLabel('项目名称').fill('发布平台')
   await dialog
-    .getByLabel('绑定项目')
+    .getByLabel(/Git 仓库/)
     .fill('github.com/owner/backend\ngit@github.com:owner/frontend.git')
   await dialog.getByRole('button', { name: '保存小组' }).click()
   await expect(dialog).toBeHidden()
@@ -238,10 +254,17 @@ test('edits a group from its card in the group grid', async ({ page }) => {
       name: '发布小组',
       instructions: null,
       description: '复核发布流程。',
-      workspace: 'release',
-      projectRepositories: [
-        'github.com/owner/backend',
-        'git@github.com:owner/frontend.git',
+
+      projects: [
+        {
+          name: '发布平台',
+          description: null,
+          instructions: null,
+          repositories: [
+            'github.com/owner/backend',
+            'git@github.com:owner/frontend.git',
+          ],
+        },
       ],
     },
   ])
@@ -269,7 +292,7 @@ test('loads a populated grid in one request and fetches only newly selected memb
     group: {
       id: groupId,
       name: '复核小组',
-      workspace: 'release',
+
       description: null,
       leaderAgentId: agentId,
     },
@@ -312,7 +335,7 @@ test('card navigation preserves the selected member and separates edit from prev
       id: groupId,
       name: '回归小组',
       description: '复核发布。',
-      workspace: null,
+
       leaderAgentId: agentId,
     },
     agents: [
@@ -378,7 +401,7 @@ test('adds an independent agent and preserves it after disbanding', async ({
       id: groupId,
       name: '研发组',
       description: null,
-      workspace: null,
+
       leaderAgentId: null,
     },
   })
